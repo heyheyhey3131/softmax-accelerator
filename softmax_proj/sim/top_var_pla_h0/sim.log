@@ -1,0 +1,262 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_top --nolog -R -testplusarg "STIM=stim.txt" -testplusarg "OUT=rtl_out.txt"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\top_var_pla_h0
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_top/xsim_script.tcl
+# xsim {snap_top} -testplusarg STIM=stim.txt -testplusarg OUT=rtl_out.txt -autoloadwcfg -runall
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+run -all
+CYC mode=0 iters=2 len=8 cyc_min=71 cyc_max=71 per_min=72 per_max=72 cnt=88 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=22 s_out=23
+CYC mode=0 iters=2 len=64 cyc_min=239 cyc_max=239 per_min=240 per_max=240 cnt=88 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=22 s_out=79
+CYC mode=0 iters=2 len=128 cyc_min=431 cyc_max=431 per_min=432 per_max=432 cnt=88 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=143
+CYC mode=0 iters=2 len=256 cyc_min=815 cyc_max=815 per_min=816 per_max=816 cnt=88 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=22 s_out=271
+CYC mode=0 iters=3 len=8 cyc_min=81 cyc_max=81 per_min=82 per_max=82 cnt=88 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=32 s_out=23
+CYC mode=0 iters=3 len=64 cyc_min=249 cyc_max=249 per_min=250 per_max=250 cnt=88 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=32 s_out=79
+CYC mode=0 iters=3 len=128 cyc_min=441 cyc_max=441 per_min=442 per_max=442 cnt=88 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=32 s_out=143
+CYC mode=0 iters=3 len=256 cyc_min=825 cyc_max=825 per_min=826 per_max=826 cnt=88 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=32 s_out=271
+CYC mode=0 iters=4 len=8 cyc_min=91 cyc_max=91 per_min=92 per_max=92 cnt=331 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=42 s_out=23
+CYC mode=0 iters=4 len=64 cyc_min=259 cyc_max=259 per_min=260 per_max=260 cnt=331 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=42 s_out=79
+CYC mode=0 iters=4 len=128 cyc_min=451 cyc_max=451 per_min=452 per_max=452 cnt=331 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=42 s_out=143
+CYC mode=0 iters=4 len=256 cyc_min=835 cyc_max=835 per_min=836 per_max=836 cnt=331 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=42 s_out=271
+COVER pla h=0 seg_hit=16 seg_total=16
+COVMISS pla h=1 idx=0
+COVMISS pla h=1 idx=1
+COVMISS pla h=1 idx=2
+COVMISS pla h=1 idx=3
+COVMISS pla h=1 idx=4
+COVMISS pla h=1 idx=5
+COVMISS pla h=1 idx=6
+COVMISS pla h=1 idx=7
+COVMISS pla h=1 idx=8
+COVMISS pla h=1 idx=9
+COVMISS pla h=1 idx=10
+COVMISS pla h=1 idx=11
+COVMISS pla h=1 idx=12
+COVMISS pla h=1 idx=13
+COVMISS pla h=1 idx=14
+COVMISS pla h=1 idx=15
+COVMISS pla h=1 idx=16
+COVMISS pla h=1 idx=17
+COVMISS pla h=1 idx=18
+COVMISS pla h=1 idx=19
+COVMISS pla h=1 idx=20
+COVMISS pla h=1 idx=21
+COVMISS pla h=1 idx=22
+COVMISS pla h=1 idx=23
+COVMISS pla h=1 idx=24
+COVMISS pla h=1 idx=25
+COVMISS pla h=1 idx=26
+COVMISS pla h=1 idx=27
+COVMISS pla h=1 idx=28
+COVMISS pla h=1 idx=29
+COVMISS pla h=1 idx=30
+COVMISS pla h=1 idx=31
+COVER pla h=1 seg_hit=0 seg_total=32
+COVMISS pla h=2 idx=0
+COVMISS pla h=2 idx=1
+COVMISS pla h=2 idx=2
+COVMISS pla h=2 idx=3
+COVMISS pla h=2 idx=4
+COVMISS pla h=2 idx=5
+COVMISS pla h=2 idx=6
+COVMISS pla h=2 idx=7
+COVMISS pla h=2 idx=8
+COVMISS pla h=2 idx=9
+COVMISS pla h=2 idx=10
+COVMISS pla h=2 idx=11
+COVMISS pla h=2 idx=12
+COVMISS pla h=2 idx=13
+COVMISS pla h=2 idx=14
+COVMISS pla h=2 idx=15
+COVMISS pla h=2 idx=16
+COVMISS pla h=2 idx=17
+COVMISS pla h=2 idx=18
+COVMISS pla h=2 idx=19
+COVMISS pla h=2 idx=20
+COVMISS pla h=2 idx=21
+COVMISS pla h=2 idx=22
+COVMISS pla h=2 idx=23
+COVMISS pla h=2 idx=24
+COVMISS pla h=2 idx=25
+COVMISS pla h=2 idx=26
+COVMISS pla h=2 idx=27
+COVMISS pla h=2 idx=28
+COVMISS pla h=2 idx=29
+COVMISS pla h=2 idx=30
+COVMISS pla h=2 idx=31
+COVMISS pla h=2 idx=32
+COVMISS pla h=2 idx=33
+COVMISS pla h=2 idx=34
+COVMISS pla h=2 idx=35
+COVMISS pla h=2 idx=36
+COVMISS pla h=2 idx=37
+COVMISS pla h=2 idx=38
+COVMISS pla h=2 idx=39
+COVMISS pla h=2 idx=40
+COVMISS pla h=2 idx=41
+COVMISS pla h=2 idx=42
+COVMISS pla h=2 idx=43
+COVMISS pla h=2 idx=44
+COVMISS pla h=2 idx=45
+COVMISS pla h=2 idx=46
+COVMISS pla h=2 idx=47
+COVMISS pla h=2 idx=48
+COVMISS pla h=2 idx=49
+COVMISS pla h=2 idx=50
+COVMISS pla h=2 idx=51
+COVMISS pla h=2 idx=52
+COVMISS pla h=2 idx=53
+COVMISS pla h=2 idx=54
+COVMISS pla h=2 idx=55
+COVMISS pla h=2 idx=56
+COVMISS pla h=2 idx=57
+COVMISS pla h=2 idx=58
+COVMISS pla h=2 idx=59
+COVMISS pla h=2 idx=60
+COVMISS pla h=2 idx=61
+COVMISS pla h=2 idx=62
+COVMISS pla h=2 idx=63
+COVER pla h=2 seg_hit=0 seg_total=64
+COVMISS pla h=3 idx=0
+COVMISS pla h=3 idx=1
+COVMISS pla h=3 idx=2
+COVMISS pla h=3 idx=3
+COVMISS pla h=3 idx=4
+COVMISS pla h=3 idx=5
+COVMISS pla h=3 idx=6
+COVMISS pla h=3 idx=7
+COVMISS pla h=3 idx=8
+COVMISS pla h=3 idx=9
+COVMISS pla h=3 idx=10
+COVMISS pla h=3 idx=11
+COVMISS pla h=3 idx=12
+COVMISS pla h=3 idx=13
+COVMISS pla h=3 idx=14
+COVMISS pla h=3 idx=15
+COVMISS pla h=3 idx=16
+COVMISS pla h=3 idx=17
+COVMISS pla h=3 idx=18
+COVMISS pla h=3 idx=19
+COVMISS pla h=3 idx=20
+COVMISS pla h=3 idx=21
+COVMISS pla h=3 idx=22
+COVMISS pla h=3 idx=23
+COVMISS pla h=3 idx=24
+COVMISS pla h=3 idx=25
+COVMISS pla h=3 idx=26
+COVMISS pla h=3 idx=27
+COVMISS pla h=3 idx=28
+COVMISS pla h=3 idx=29
+COVMISS pla h=3 idx=30
+COVMISS pla h=3 idx=31
+COVMISS pla h=3 idx=32
+COVMISS pla h=3 idx=33
+COVMISS pla h=3 idx=34
+COVMISS pla h=3 idx=35
+COVMISS pla h=3 idx=36
+COVMISS pla h=3 idx=37
+COVMISS pla h=3 idx=38
+COVMISS pla h=3 idx=39
+COVMISS pla h=3 idx=40
+COVMISS pla h=3 idx=41
+COVMISS pla h=3 idx=42
+COVMISS pla h=3 idx=43
+COVMISS pla h=3 idx=44
+COVMISS pla h=3 idx=45
+COVMISS pla h=3 idx=46
+COVMISS pla h=3 idx=47
+COVMISS pla h=3 idx=48
+COVMISS pla h=3 idx=49
+COVMISS pla h=3 idx=50
+COVMISS pla h=3 idx=51
+COVMISS pla h=3 idx=52
+COVMISS pla h=3 idx=53
+COVMISS pla h=3 idx=54
+COVMISS pla h=3 idx=55
+COVMISS pla h=3 idx=56
+COVMISS pla h=3 idx=57
+COVMISS pla h=3 idx=58
+COVMISS pla h=3 idx=59
+COVMISS pla h=3 idx=60
+COVMISS pla h=3 idx=61
+COVMISS pla h=3 idx=62
+COVMISS pla h=3 idx=63
+COVMISS pla h=3 idx=64
+COVMISS pla h=3 idx=65
+COVMISS pla h=3 idx=66
+COVMISS pla h=3 idx=67
+COVMISS pla h=3 idx=68
+COVMISS pla h=3 idx=69
+COVMISS pla h=3 idx=70
+COVMISS pla h=3 idx=71
+COVMISS pla h=3 idx=72
+COVMISS pla h=3 idx=73
+COVMISS pla h=3 idx=74
+COVMISS pla h=3 idx=75
+COVMISS pla h=3 idx=76
+COVMISS pla h=3 idx=77
+COVMISS pla h=3 idx=78
+COVMISS pla h=3 idx=79
+COVMISS pla h=3 idx=80
+COVMISS pla h=3 idx=81
+COVMISS pla h=3 idx=82
+COVMISS pla h=3 idx=83
+COVMISS pla h=3 idx=84
+COVMISS pla h=3 idx=85
+COVMISS pla h=3 idx=86
+COVMISS pla h=3 idx=87
+COVMISS pla h=3 idx=88
+COVMISS pla h=3 idx=89
+COVMISS pla h=3 idx=90
+COVMISS pla h=3 idx=91
+COVMISS pla h=3 idx=92
+COVMISS pla h=3 idx=93
+COVMISS pla h=3 idx=94
+COVMISS pla h=3 idx=95
+COVMISS pla h=3 idx=96
+COVMISS pla h=3 idx=97
+COVMISS pla h=3 idx=98
+COVMISS pla h=3 idx=99
+COVMISS pla h=3 idx=100
+COVMISS pla h=3 idx=101
+COVMISS pla h=3 idx=102
+COVMISS pla h=3 idx=103
+COVMISS pla h=3 idx=104
+COVMISS pla h=3 idx=105
+COVMISS pla h=3 idx=106
+COVMISS pla h=3 idx=107
+COVMISS pla h=3 idx=108
+COVMISS pla h=3 idx=109
+COVMISS pla h=3 idx=110
+COVMISS pla h=3 idx=111
+COVMISS pla h=3 idx=112
+COVMISS pla h=3 idx=113
+COVMISS pla h=3 idx=114
+COVMISS pla h=3 idx=115
+COVMISS pla h=3 idx=116
+COVMISS pla h=3 idx=117
+COVMISS pla h=3 idx=118
+COVMISS pla h=3 idx=119
+COVMISS pla h=3 idx=120
+COVMISS pla h=3 idx=121
+COVMISS pla h=3 idx=122
+COVMISS pla h=3 idx=123
+COVMISS pla h=3 idx=124
+COVMISS pla h=3 idx=125
+COVMISS pla h=3 idx=126
+COVMISS pla h=3 idx=127
+COVER pla h=3 seg_hit=0 seg_total=128
+COVER iexp z_hit=0 z_total=24
+COVER online renorm_events=0 renorm_max_shift=0
+COVER clamp_events=86694 sat_events=52 sat_cnt_port=52 prot_events=0 nr_checks=2472
+SUMMARY vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+RESULT: PASS
+$finish called at time : 5116202500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 377
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:12 . Memory (MB): peak = 224.719 ; gain = 0.000
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  1 17:12:37 2026...

@@ -1,0 +1,12 @@
+period_ns=3.5
+part=xc7z020clg400-1
+generics=
+max_dsp=-1
+io_delay_ns=0.700
+wns_ns=-0.393
+whs_ns=0.059
+wns_startpoint=err_tlast_reg/C
+wns_endpoint=err_tlast
+wns_logic_levels=0
+wns_datapath_delay=1.491
+tns_failing_endpoints=38

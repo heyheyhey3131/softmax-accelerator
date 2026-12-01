@@ -1,0 +1,7 @@
+https://doi.org/10.1109/tvlsi.2022.3224011 | Approximate Softmax Functions for Energy-Efficient Deep Neural Networks | 2022 | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | Ke Chen, Yue Gao
+https://doi.org/10.3390/electronics14122337 | Hardware Accelerator for Approximation-Based Softmax and Layer Normalization in Transformers | 2025 | Electronics | Raehyeong Kim, Dayoung Lee
+https://doi.org/10.3390/mi17010084 | Hardware-Oriented Approximations of Softmax and RMSNorm for Efficient Transformer Inference | 2026 | Micromachines | Yiwen Kang, Dong Wang
+https://doi.org/10.1109/tcsii.2023.3265710 | TEA-S: A Tiny and Efficient Architecture for PLAC-Based Softmax in Transformers | 2023 | IEEE Transactions on Circuits & Systems II Express Briefs | Zhengyu Mei, Hongxi Dong
+https://doi.org/10.1007/s11432-024-4137-4 | Hardware-oriented algorithms for softmax and layer normalization of large language models | 2024 | Science China Information Sciences | Wenjie Li, Dongxu Lyu
+https://doi.org/10.1109/tvlsi.2025.3566433 | ReHIT: Reconfigurable High-Radix Iterative-Taylor Architecture for Ultraprecise Logarithm/Exponential Functions in FPGA-Based Softmax Accelerators | 2025 | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | Yangyi Zhang, Xianglong Wang
+https://doi.org/10.1109/apccas67402.2025.11377242 | FPGA Implementation and Analysis on Parallel and Pipeline Approximate Softmax for Transformer | 2025 | IEEE Asia Pacific Conference on Circuits and Systems (APCCAS) | Abdullah Celep, Trio Adiono

@@ -1,0 +1,25 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_gate --nolog -tclbatch iexp_n128.tcl -onfinish stop -testplusarg "STIM=iexp_n128.stim" -testplusarg "OUT=iexp_n128.out"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\gate_full
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_gate/xsim_script.tcl
+# xsim {snap_gate} -testplusarg STIM=iexp_n128.stim -testplusarg OUT=iexp_n128.out -autoloadwcfg -tclbatch {iexp_n128.tcl} -onfinish stop
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+source iexp_n128.tcl
+## open_saif iexp_n128.saif
+## log_saif [get_objects -r /tb_softmax_top/dut/*]
+## run all
+CYC mode=1 iters=4 len=128 cyc_min=457 cyc_max=457 per_min=458 per_max=458 cnt=120 s_load=0 s_max=0 s_exp=0 s_sum=0 s_recip=0 s_out=0
+COVER sat_events=0 sat_cnt_port=0
+SUMMARY vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+RESULT: PASS
+$finish called at time : 275037500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 377
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:35 . Memory (MB): peak = 224.703 ; gain = 0.000
+## close_saif
+## quit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  1 17:42:40 2026...

@@ -1,0 +1,26 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xelab.bat --nolog -timescale 1ns/1ps -s snap_top tb_softmax_top
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\wave
+Vivado Simulator 2019.2
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Applications/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -s snap_top tb_softmax_top 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.softmax_max
+Compiling module work.softmax_in_buf
+Compiling module work.softmax_sub_clamp
+Compiling module work.softmax_pla_rom
+Compiling module work.softmax_exp_pla
+Compiling module work.softmax_exp_iexp
+Compiling module work.softmax_exp_unit(EN_PLA=1'b1,EN_...
+Compiling module work.softmax_recip
+Compiling module work.softmax_mul25
+Compiling module work.softmax_requant
+Compiling module work.softmax_out_fifo
+Compiling module work.softmax_top(FIX_MODE=-1,FIX_H=-1...
+Compiling module work.tb_softmax_top
+Built simulation snapshot snap_top

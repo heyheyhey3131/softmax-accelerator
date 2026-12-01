@@ -1,0 +1,18 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xvlog.bat --nolog -d NETLIST D:\Agent_Projects\xyf_final_proj\softmax_proj\syn\full\softmax_top_funcsim.v D:\Agent_Projects\xyf_final_proj\softmax_proj\tb\tb_softmax_top.v D:\Applications\Xilinx\Vivado\2019.2\data\verilog\src\glbl.v
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\gate_full
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full/softmax_top_funcsim.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_exp_iexp
+INFO: [VRFC 10-311] analyzing module softmax_exp_pla
+INFO: [VRFC 10-311] analyzing module softmax_exp_unit
+INFO: [VRFC 10-311] analyzing module softmax_in_buf
+INFO: [VRFC 10-311] analyzing module softmax_max
+INFO: [VRFC 10-311] analyzing module softmax_mul25
+INFO: [VRFC 10-311] analyzing module softmax_out_fifo
+INFO: [VRFC 10-311] analyzing module softmax_recip
+INFO: [VRFC 10-311] analyzing module softmax_requant
+INFO: [VRFC 10-311] analyzing module softmax_sub_clamp
+INFO: [VRFC 10-311] analyzing module softmax_top
+INFO: [VRFC 10-311] analyzing module glbl
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_softmax_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Applications/Xilinx/Vivado/2019.2/data/verilog/src/glbl.v" into library work

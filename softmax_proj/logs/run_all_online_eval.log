@@ -1,0 +1,5 @@
+[online_eval] N=8 done
+[online_eval] N=64 done
+[online_eval] N=128 done
+[online_eval] N=256 done
+[online_eval] worst MAX abs = 0.003906 (1.00 LSB), top-1 min = 1.0000 -> results/online_eval.md

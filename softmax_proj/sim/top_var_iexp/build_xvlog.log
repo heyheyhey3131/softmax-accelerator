@@ -1,0 +1,31 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xvlog.bat --nolog D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_in_buf.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_max.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_sub_clamp.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_pla_rom.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_exp_pla.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_exp_iexp.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_exp_unit.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_mul25.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_recip.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_requant.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_out_fifo.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_online_acc.v D:\Agent_Projects\xyf_final_proj\softmax_proj\rtl\softmax_top.v D:\Agent_Projects\xyf_final_proj\softmax_proj\tb\tb_softmax_top.v
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\top_var_iexp
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_in_buf.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_in_buf
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_max.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_max
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_sub_clamp.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_sub_clamp
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_pla_rom.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_pla_rom
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_exp_pla.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_exp_pla
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_exp_iexp.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_exp_iexp
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_exp_unit.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_exp_unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_mul25.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_mul25
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_recip.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_recip
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_requant.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_requant
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_out_fifo.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_out_fifo
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_online_acc.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_online_acc
+INFO: [VRFC 10-311] analyzing module softmax_exp2_lut
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/rtl/softmax_top.v" into library work
+INFO: [VRFC 10-311] analyzing module softmax_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_softmax_top

@@ -1,0 +1,12 @@
+period_ns=5.0
+part=xc7z020clg400-1
+generics=
+max_dsp=-1
+io_delay_ns=1.0
+wns_ns=-0.761
+whs_ns=0.055
+wns_startpoint=u_exp/g_iexp.u_iexp/z_4_reg[0]/C
+wns_endpoint=u_exp/g_iexp.u_iexp/l_5_reg[15]/D
+wns_logic_levels=10
+wns_datapath_delay=5.732
+tns_failing_endpoints=25
