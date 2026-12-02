@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Tue Dec  1 17:32:37 2026
+| Date             : Wed Dec  2 21:19:05 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_online/power.rpt
 | Design           : softmax_top
@@ -30,10 +30,10 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.129        |
+| Total On-Chip Power (W)  | 0.128        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.026        |
+| Dynamic (W)              | 0.025        |
 | Device Static (W)        | 0.103        |
 | Effective TJA (C/W)      | 11.5         |
 | Max Ambient (C)          | 83.5         |
@@ -52,19 +52,19 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.018 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |     1913 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      854 |     53200 |            1.61 |
+| Clocks                   |     0.017 |        3 |       --- |             --- |
+| Slice Logic              |     0.002 |     1896 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      852 |     53200 |            1.60 |
 |   CARRY4                 |    <0.001 |       69 |     13300 |            0.52 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
-|   Register               |    <0.001 |      732 |    106400 |            0.69 |
+|   Register               |    <0.001 |      715 |    106400 |            0.67 |
 |   Others                 |     0.000 |       27 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        4 |     17400 |            0.02 |
 |   F7/F8 Muxes            |     0.000 |       18 |     53200 |            0.03 |
-| Signals                  |     0.003 |     1426 |       --- |             --- |
+| Signals                  |     0.002 |     1405 |       --- |             --- |
 | DSPs                     |     0.004 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
-| Total                    |     0.129 |          |           |                 |
+| Total                    |     0.128 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.034 |       0.026 |      0.007 |
+| Vccint    |       1.000 |     0.033 |       0.025 |      0.007 |
 | Vccaux    |       1.800 |     0.010 |       0.000 |      0.010 |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -150,13 +150,13 @@ Table of Contents
 +-------------------+-----------+
 | Name              | Power (W) |
 +-------------------+-----------+
-| softmax_top       |     0.026 |
+| softmax_top       |     0.025 |
 |   g_online.u_on   |     0.002 |
-|   u_exp           |     0.009 |
+|   u_exp           |     0.008 |
 |     g_iexp.u_iexp |     0.005 |
-|     g_pla.u_pla   |     0.003 |
+|     g_pla.u_pla   |     0.002 |
 |   u_fifo          |     0.001 |
-|   u_in_buf        |     0.002 |
+|   u_in_buf        |     0.001 |
 |   u_mul           |     0.006 |
 |   u_recip         |     0.004 |
 +-------------------+-----------+

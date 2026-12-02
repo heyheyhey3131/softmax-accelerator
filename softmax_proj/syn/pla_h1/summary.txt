@@ -3,10 +3,13 @@ part=xc7z020clg400-1
 generics=FIX_MODE=0 FIX_H=0
 max_dsp=-1
 io_delay_ns=1.000
-wns_ns=0.772
-whs_ns=0.111
+wns_ns=0.659
+whs_ns=0.096
 wns_startpoint=acc_reg[11]/C
 wns_endpoint=u_recip/k_r_reg[0]/D
 wns_logic_levels=5
-wns_datapath_delay=4.245
+wns_datapath_delay=4.357
 tns_failing_endpoints=0
+input_delay_ports=31
+input_delay_missing=0
+io_delay_applied=tcl_after_synth

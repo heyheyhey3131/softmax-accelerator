@@ -72,7 +72,8 @@ python scripts/run_all.py --only report
 .\run_synth.bat --all                # 全变体 Vivado OOC 综合+实现（默认 3 并发且启动错峰 25s，约 20 分钟）
 .\run_synth.bat --collect            # 不重跑 Vivado，仅从 syn/*/ 重新汇总 results/synth_summary.*
 .\run_sweep.bat                      # h / iters 设计空间扫描 + RTL 关键点复核 + Pareto/误差图
-python scripts/run_power.py          # 布线后网表门级功能仿真 + SAIF 活动率标注功耗
+python scripts/run_power.py                        # full 的 SAIF，结果 results/power_saif.*
+python scripts/run_power.py --variant full_online  # online 的 SAIF，结果 results/power_saif_full_online.*
 python scripts/whatif_tree.py        # N=256 字面归约树综合代价实验
 python scripts/baseline_cpu.py       # 本机 CPU 基线实测（FP32 numpy / 定点复现 / golden 整数 / sgemm）
 python scripts/online_eval.py        # 加分项 online 单 pass 的定点误差单独评估（需先有回归与综合结果）
@@ -99,7 +100,8 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 | `cycles.csv` | `run_regression.py` | TB 实测各模式下 cycles/vector、帧周期及各 FSM 状态拍数 |
 | `synth_summary.md` / `synth_summary.csv` | `run_synth.py` | 各综合/实现变体的时序、资源、Fmax 与矢量无关功耗 |
 | `modules.md` | `make_tables.py` | 主设计 `full` 实现后分模块资源占用（来自 `util_route_hier.rpt`） |
-| `power_saif.md` / `power_saif.csv` | `run_power.py` | 布线后网表门级 bit-exact 校验与 SAIF 标注功耗 |
+| `power_saif.md` / `power_saif.csv` | `run_power.py` | full 网表门级 bit-exact 校验与 SAIF 标注功耗 |
+| `power_saif_full_online.md` / `.csv` | `run_power.py --variant full_online` | online 网表的 SAIF；匹配数是 read_saif 的 Design nets matched |
 | `perf_energy.md` / `perf_energy.csv` / `metrics.json` | `make_tables.py` | 200 MHz 吞吐、GOPS、pJ/op、GOPS/W（总功耗与仅动态两口径） |
 | `cpu_baseline.md` / `.csv` / `.json` | `baseline_cpu.py` | 本机单线程 CPU 基线吞吐与 sgemm 参照 |
 | `compare.md` | `make_tables.py` | CPU 基线、已发表工作、本设计的三级对比表 |
@@ -124,8 +126,9 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 
 ## 已知限制与使用说明
 
-1. **工作点选择**：资料包默认 `h=0.5` 最坏输出误差约 2.44 LSB，不满足 `MAX ≤ 1/256` 指标；满足指标需配置 `h≤0.25`（推荐 `cfg_h=2` 即 `h=0.25`，`cfg_iters=4`，相对 `h=0.5` 仅增加 4 个 LUT）。`i-exp` 最坏误差 1.20 LSB（N=256 attn 边界略超 1 LSB）。
+1. **工作点选择**：资料包默认 `h=0.5` 最坏输出误差约 2.44 LSB，不满足 `MAX ≤ 1/256` 指标；验收配置是 `cfg_h=2`（h=0.25）、`cfg_iters=4`、`cfg_mode=0`。TB 复位默认已是 `cfg_h=2`，激励文件仍逐帧写入 h。P99≤0.5 LSB 在 N=8/64 未闭合。`i-exp` 最坏误差 1.20 LSB。
 2. **输出和归一化**：Q0.8 逐元素 round-half-up 舍入使输出和略偏离 1（N=256 attn 平均偏差约 0.019），本设计未做余数吸收修正。
-3. **功耗与基线口径**：FPGA 功耗为 Vivado `report_power` 估算值（含布线后网表 SAIF 活动率标注，无上板实测与 I/O 缓冲）；CPU 功耗按标称 PBP 28 W 估算，仅作量级对比；未做 GPU 基线与 ASIC 后端。
-4. **工具使用注意事项**：Windows 下 Vivado 并发启动限 ≤2~3 个且需错峰 25 s（`run_synth.py` 已内置处理）；通过 `.bat` 调用 `xsim` 时含 `=` 的参数需加引号（`scripts/common.py` 已处理）。
-5. **online 路线的函数语义**：base-2 softmax 等价于 softmax(x·ln2)，不是 e 底 softmax 的近似；用于注意力归一化需把 1/ln2 折进输入缩放或微调模型（报告 §5.6）。默认构建（`EN_ONLINE=0`）不含该路径，行为与 MVP 逐位一致。
+3. **功耗与基线口径**：FPGA 功耗为 Vivado `report_power` 估算值（不是上板实测，不含 I/O 缓冲）。h=0.25 与 online 均已有 SAIF（`power_saif.*` 与 `power_saif_full_online.*`）；h=0.5 负载仅作对照。CPU 功耗按标称 PBP 28 W 估算。未做 GPU 基线与 ASIC 后端。
+4. **接口时序**：`remove_from_collection` 不能写进 XDC（Vivado 2019.2 会丢弃整句 `set_input_delay`，见 `logs/failures/F5_input_delay_xdc/`）。当前脚本在综合后用 Tcl 施加输入 delay，并以 `check_timing` 的 `no input delay = 0` 为通过条件。修复前的 WNS 不能称为完整接口时序。
+5. **工具使用注意事项**：Windows 下 Vivado 并发启动限 ≤2~3 个且需错峰 25 s（`run_synth.py` 已内置处理）；通过 `.bat` 调用 `xsim` 时含 `=` 的参数需加引号（`scripts/common.py` 已处理）。
+6. **online 路线的函数语义**：base-2 softmax 等价于 softmax(x·ln2)，不是 e 底 softmax 的近似；用于注意力归一化需把 1/ln2 折进输入缩放或微调模型（报告 §5.6）。默认构建（`EN_ONLINE=0`）不含该路径，行为与 MVP 逐位一致。

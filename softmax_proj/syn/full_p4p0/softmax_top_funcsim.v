@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Tue Dec  1 17:36:16 2026
+// Date        : Wed Dec  2 21:23:00 2026
 // Host        : ILFONVTE running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim
 //               D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_p4p0/softmax_top_funcsim.v
@@ -1620,7 +1620,7 @@ module softmax_exp_iexp
         .I2(\u_3_reg_n_0_[4] ),
         .I3(uh[0]),
         .O(\hl_4[7]_i_5_n_0 ));
-  (* \PinAttr:I1:HOLD_DETOUR  = "157" *) 
+  (* \PinAttr:I1:HOLD_DETOUR  = "156" *) 
   LUT6 #(
     .INIT(64'h1777808088000000)) 
     \hl_4[7]_i_6 
@@ -1631,6 +1631,7 @@ module softmax_exp_iexp
         .I4(uh[3]),
         .I5(\u_3_reg_n_0_[4] ),
         .O(\hl_4[7]_i_6_n_0 ));
+  (* \PinAttr:I4:HOLD_DETOUR  = "156" *) 
   LUT6 #(
     .INIT(64'h6A959595956A6A6A)) 
     \hl_4[7]_i_7 
@@ -7239,6 +7240,8 @@ module softmax_exp_pla
         .D(zero_a_reg_0),
         .Q(zero_a),
         .R(1'b0));
+  (* \PinAttr:I2:HOLD_DETOUR  = "190" *) 
+  (* SOFT_HLUTNM = "soft_lutpair33" *) 
   LUT3 #(
     .INIT(8'hB8)) 
     zero_b_i_1
@@ -7252,7 +7255,8 @@ module softmax_exp_pla
         .D(zero_b_i_1_n_0),
         .Q(zero_b),
         .R(1'b0));
-  (* SOFT_HLUTNM = "soft_lutpair32" *) 
+  (* \PinAttr:I0:HOLD_DETOUR  = "190" *) 
+  (* SOFT_HLUTNM = "soft_lutpair33" *) 
   LUT3 #(
     .INIT(8'hB8)) 
     zero_c_i_1
@@ -7280,6 +7284,7 @@ module softmax_exp_pla
         .D(zero_d_i_1_n_0),
         .Q(zero_d),
         .R(1'b0));
+  (* SOFT_HLUTNM = "soft_lutpair32" *) 
   LUT3 #(
     .INIT(8'hB8)) 
     zero_e_i_1
@@ -7623,7 +7628,6 @@ module softmax_exp_unit
        (.I0(vld_7),
         .I1(zero_7),
         .O(ls_80));
-  (* \PinAttr:I1:HOLD_DETOUR  = "184" *) 
   LUT2 #(
     .INIT(4'h2)) 
     \rem_2[8]_i_1 
@@ -7693,7 +7697,6 @@ module softmax_exp_unit
        (.I0(vld_6),
         .I1(zero_6),
         .O(l_70));
-  (* \PinAttr:I3:HOLD_DETOUR  = "184" *) 
   LUT4 #(
     .INIT(16'hBF80)) 
     zero_1_i_1
@@ -9719,7 +9722,6 @@ module softmax_out_fifo
         .I4(m_axis_tready),
         .I5(busy),
         .O(\dout_reg[8]_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair51" *) 
   LUT3 #(
     .INIT(8'h69)) 
     \credit[1]_i_1 
@@ -9727,7 +9729,7 @@ module softmax_out_fifo
         .I1(\credit[4]_i_2_n_0 ),
         .I2(\credit_reg[0] [1]),
         .O(D[0]));
-  (* SOFT_HLUTNM = "soft_lutpair51" *) 
+  (* SOFT_HLUTNM = "soft_lutpair49" *) 
   LUT4 #(
     .INIT(16'h78E1)) 
     \credit[2]_i_1 
@@ -9736,6 +9738,7 @@ module softmax_out_fifo
         .I2(\credit_reg[0] [2]),
         .I3(\credit_reg[0] [1]),
         .O(D[1]));
+  (* SOFT_HLUTNM = "soft_lutpair49" *) 
   LUT5 #(
     .INIT(32'h7F80FE01)) 
     \credit[3]_i_1 
@@ -9964,7 +9967,7 @@ module softmax_out_fifo
         .I1(rd_ptr_reg[1]),
         .I2(rd_ptr_reg[0]),
         .O(p_0_in[2]));
-  (* SOFT_HLUTNM = "soft_lutpair50" *) 
+  (* SOFT_HLUTNM = "soft_lutpair51" *) 
   LUT4 #(
     .INIT(16'h6AAA)) 
     \rd_ptr[3]_i_1 
@@ -9973,7 +9976,7 @@ module softmax_out_fifo
         .I2(rd_ptr_reg[1]),
         .I3(rd_ptr_reg[2]),
         .O(p_0_in[3]));
-  (* SOFT_HLUTNM = "soft_lutpair50" *) 
+  (* SOFT_HLUTNM = "soft_lutpair51" *) 
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
     \rd_ptr[4]_i_1 
@@ -10051,7 +10054,8 @@ module softmax_out_fifo
         .I1(wr_ptr_reg[1]),
         .I2(wr_ptr_reg[0]),
         .O(p_0_in__0[2]));
-  (* SOFT_HLUTNM = "soft_lutpair49" *) 
+  (* \PinAttr:I2:HOLD_DETOUR  = "195" *) 
+  (* SOFT_HLUTNM = "soft_lutpair50" *) 
   LUT4 #(
     .INIT(16'h6AAA)) 
     \wr_ptr[3]_i_1 
@@ -10060,7 +10064,8 @@ module softmax_out_fifo
         .I2(wr_ptr_reg[1]),
         .I3(wr_ptr_reg[2]),
         .O(p_0_in__0[3]));
-  (* SOFT_HLUTNM = "soft_lutpair49" *) 
+  (* \PinAttr:I2:HOLD_DETOUR  = "195" *) 
+  (* SOFT_HLUTNM = "soft_lutpair50" *) 
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
     \wr_ptr[4]_i_1 
@@ -10597,7 +10602,6 @@ module softmax_recip
         .D(\FSM_sequential_st[2]_i_1_n_0 ),
         .Q(st[2]),
         .R(\FSM_sequential_st_reg[0]_0 ));
-  (* \PinAttr:I1:HOLD_DETOUR  = "155" *) 
   LUT5 #(
     .INIT(32'hAAAAAA6A)) 
     i__carry__0_i_1
@@ -12705,7 +12709,7 @@ module softmax_sub_clamp
         .I4(sc_u[10]),
         .I5(\t_a_reg[5] [1]),
         .O(\h_q_reg[1] [4]));
-  (* SOFT_HLUTNM = "soft_lutpair33" *) 
+  (* SOFT_HLUTNM = "soft_lutpair34" *) 
   LUT5 #(
     .INIT(32'hFBF80000)) 
     \idx_a[5]_i_1 
@@ -12715,7 +12719,7 @@ module softmax_sub_clamp
         .I3(sc_u[11]),
         .I4(\t_a_reg[5] [1]),
         .O(\h_q_reg[1] [5]));
-  (* SOFT_HLUTNM = "soft_lutpair33" *) 
+  (* SOFT_HLUTNM = "soft_lutpair34" *) 
   LUT4 #(
     .INIT(16'hA800)) 
     \idx_a[6]_i_1 
@@ -12846,6 +12850,7 @@ module softmax_sub_clamp
        (.I0(\n_reg[12]_0 ),
         .I1(\n_reg[12]_1 ),
         .O(\n_reg[10]_0 [0]));
+  (* \PinAttr:I4:HOLD_DETOUR  = "190" *) 
   LUT5 #(
     .INIT(32'hB8BBB888)) 
     \rem_1[5]_i_1 
@@ -12902,6 +12907,7 @@ module softmax_sub_clamp
         .I3(\n_reg[12]_1 ),
         .I4(sc_n[8]),
         .O(\n_reg[10]_0 [4]));
+  (* \PinAttr:I4:HOLD_DETOUR  = "190" *) 
   LUT5 #(
     .INIT(32'hB8BBB888)) 
     \rem_1[9]_i_1 
@@ -12966,7 +12972,7 @@ module softmax_sub_clamp
         .DI({DI,Q[6:4]}),
         .O({O,s_carry__0_n_5,s_carry__0_n_6,s_carry__0_n_7}),
         .S(\u_reg[11]_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair38" *) 
+  (* SOFT_HLUTNM = "soft_lutpair39" *) 
   LUT4 #(
     .INIT(16'h8870)) 
     \t_a[5]_i_1 
@@ -12975,7 +12981,7 @@ module softmax_sub_clamp
         .I2(sc_u[5]),
         .I3(sc_u[12]),
         .O(D[0]));
-  (* SOFT_HLUTNM = "soft_lutpair37" *) 
+  (* SOFT_HLUTNM = "soft_lutpair38" *) 
   LUT4 #(
     .INIT(16'h4430)) 
     \t_a[6]_i_1 
@@ -12984,7 +12990,7 @@ module softmax_sub_clamp
         .I2(sc_u[6]),
         .I3(sc_u[12]),
         .O(D[1]));
-  (* SOFT_HLUTNM = "soft_lutpair37" *) 
+  (* SOFT_HLUTNM = "soft_lutpair38" *) 
   LUT4 #(
     .INIT(16'h0098)) 
     \t_a[7]_i_1 
@@ -13000,7 +13006,7 @@ module softmax_sub_clamp
         .I1(sc_vld),
         .I2(sc_zero),
         .O(mode_q_reg));
-  (* SOFT_HLUTNM = "soft_lutpair38" *) 
+  (* SOFT_HLUTNM = "soft_lutpair39" *) 
   LUT3 #(
     .INIT(8'h04)) 
     \t_a[8]_i_2 
@@ -13056,14 +13062,14 @@ module softmax_sub_clamp
         .D(s_carry__0_n_7),
         .Q(sc_u[9]),
         .R(1'b0));
-  (* SOFT_HLUTNM = "soft_lutpair40" *) 
+  (* SOFT_HLUTNM = "soft_lutpair41" *) 
   LUT2 #(
     .INIT(4'h8)) 
     vld_1_i_1
        (.I0(sc_vld),
         .I1(mode_q),
         .O(vld_i0));
-  (* SOFT_HLUTNM = "soft_lutpair40" *) 
+  (* SOFT_HLUTNM = "soft_lutpair41" *) 
   LUT2 #(
     .INIT(4'h2)) 
     vld_a_i_1
@@ -13917,7 +13923,6 @@ module softmax_top
         .I2(s_axis_tvalid),
         .I3(s_axis_tready),
         .O(n_last));
-  (* SOFT_HLUTNM = "soft_lutpair70" *) 
   LUT3 #(
     .INIT(8'h2A)) 
     \n_last_cfg[0]_i_1 
@@ -13925,7 +13930,6 @@ module softmax_top
         .I1(cfg_N[0]),
         .I2(\n_last_cfg[7]_i_4_n_0 ),
         .O(n_last_c[0]));
-  (* SOFT_HLUTNM = "soft_lutpair66" *) 
   LUT4 #(
     .INIT(16'h82AA)) 
     \n_last_cfg[1]_i_1 
@@ -13934,7 +13938,6 @@ module softmax_top
         .I2(cfg_N[0]),
         .I3(\n_last_cfg[7]_i_4_n_0 ),
         .O(n_last_c[1]));
-  (* SOFT_HLUTNM = "soft_lutpair66" *) 
   LUT5 #(
     .INIT(32'hAAA2222A)) 
     \n_last_cfg[2]_i_1 
@@ -13954,7 +13957,6 @@ module softmax_top
         .I4(cfg_N[0]),
         .I5(\n_last_cfg[7]_i_4_n_0 ),
         .O(n_last_c[3]));
-  (* SOFT_HLUTNM = "soft_lutpair70" *) 
   LUT4 #(
     .INIT(16'h82AA)) 
     \n_last_cfg[4]_i_1 
@@ -13988,7 +13990,6 @@ module softmax_top
         .I1(cfg_N[1]),
         .I2(cfg_N[2]),
         .O(\n_last_cfg[5]_i_2_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair68" *) 
   LUT4 #(
     .INIT(16'h28AA)) 
     \n_last_cfg[6]_i_1 
@@ -13997,7 +13998,6 @@ module softmax_top
         .I2(\n_last_cfg[7]_i_3_n_0 ),
         .I3(\n_last_cfg[7]_i_4_n_0 ),
         .O(n_last_c[6]));
-  (* SOFT_HLUTNM = "soft_lutpair68" *) 
   LUT5 #(
     .INIT(32'h8288AAAA)) 
     \n_last_cfg[7]_i_1 
@@ -14143,14 +14143,14 @@ module softmax_top
     \rd_cnt[0]_i_1 
        (.I0(raddr[0]),
         .O(\rd_cnt[0]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair72" *) 
+  (* SOFT_HLUTNM = "soft_lutpair67" *) 
   LUT2 #(
     .INIT(4'h6)) 
     \rd_cnt[1]_i_1 
        (.I0(raddr[0]),
         .I1(raddr[1]),
         .O(\rd_cnt[1]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair72" *) 
+  (* SOFT_HLUTNM = "soft_lutpair67" *) 
   LUT3 #(
     .INIT(8'h6A)) 
     \rd_cnt[2]_i_1 
@@ -14744,13 +14744,15 @@ module softmax_top
         .D(issue),
         .Q(v1),
         .R(u_exp_n_0));
-  (* SOFT_HLUTNM = "soft_lutpair73" *) 
+  (* \PinAttr:I0:HOLD_DETOUR  = "189" *) 
+  (* SOFT_HLUTNM = "soft_lutpair68" *) 
   LUT1 #(
     .INIT(2'h1)) 
     \wr_cnt[0]_i_1 
        (.I0(waddr[0]),
         .O(wr_cnt0[0]));
-  (* SOFT_HLUTNM = "soft_lutpair73" *) 
+  (* \PinAttr:I0:HOLD_DETOUR  = "189" *) 
+  (* SOFT_HLUTNM = "soft_lutpair68" *) 
   LUT2 #(
     .INIT(4'h6)) 
     \wr_cnt[1]_i_1 

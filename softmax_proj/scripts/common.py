@@ -91,11 +91,16 @@ def read_text(path):
         return f.read()
 
 
+def _md_cell(value):
+    """Escape pipes so md2docx does not split a cell. Backslash is consumed by split_row."""
+    return str(value).replace("\\", "\\\\").replace("|", "\\|")
+
+
 def md_table(header, rows):
-    out = ["| " + " | ".join(str(h) for h in header) + " |",
+    out = ["| " + " | ".join(_md_cell(h) for h in header) + " |",
            "|" + "|".join("---" for _ in header) + "|"]
     for r in rows:
-        out.append("| " + " | ".join(str(c) for c in r) + " |")
+        out.append("| " + " | ".join(_md_cell(c) for c in r) + " |")
     return "\n".join(out) + "\n"
 
 def setup_mpl():

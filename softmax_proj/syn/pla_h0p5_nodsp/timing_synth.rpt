@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec  1 17:30:57 2026
+| Date         : Wed Dec  2 21:17:27 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/pla_h0p5_nodsp/timing_synth.rpt
 | Design       : softmax_top
@@ -76,7 +76,7 @@ Table of Contents
 
 5. checking no_input_delay
 --------------------------
- There are 26 input ports with no input delay specified. (HIGH)
+ There are 0 input ports with no input delay specified.
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
@@ -128,7 +128,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-     -3.294     -132.471                     79                 1625        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
+     -3.294     -132.471                     79                 1755        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
 
 
 Timing constraints are not met.
@@ -151,7 +151,7 @@ clk    {0.000 2.500}        5.000           200.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk                -3.294     -132.471                     79                 1625        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
+clk                -3.294     -132.471                     79                 1755        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
 
 
 ------------------------------------------------------------------------------------------------

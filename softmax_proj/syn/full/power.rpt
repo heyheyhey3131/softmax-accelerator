@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Tue Dec  1 17:26:08 2026
+| Date             : Wed Dec  2 21:12:30 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full/power.rpt
 | Design           : softmax_top
@@ -54,7 +54,7 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.014 |        3 |       --- |             --- |
 | Slice Logic              |     0.002 |     1555 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      635 |     53200 |            1.19 |
+|   LUT as Logic           |     0.002 |      634 |     53200 |            1.19 |
 |   CARRY4                 |    <0.001 |       61 |     13300 |            0.46 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   Register               |    <0.001 |      613 |    106400 |            0.58 |

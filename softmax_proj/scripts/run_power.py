@@ -3,7 +3,8 @@
 """
 run_power.py —— 布线后网表的门级功能仿真 + SAIF 活动率标注功耗。
 
-  python scripts/run_power.py                 # 主设计 syn/full（需先 run_synth.py --only full）
+  python scripts/run_power.py                       # 主设计 syn/full
+  python scripts/run_power.py --variant full_online # online 单 pass，输出 power_saif_full_online.*
 
 流程（每个负载一次）：
   1) xsim 编译 syn/full/softmax_top_funcsim.v（write_verilog -mode funcsim，unisim 原语）
@@ -13,6 +14,7 @@ run_power.py —— 布线后网表的门级功能仿真 + SAIF 活动率标注�
   3) Vivado 打开 post_route.dcp，read_saif 后 report_power → power_<workload>.rpt。
 输出：results/power_saif.csv / .md，日志在 sim/gate_full/。
 """
+import argparse
 import csv
 import os
 import re
@@ -25,14 +27,19 @@ from common import (RES_DIR, ROOT, SIM_DIR, SYN_DIR, TB_DIR, VIVADO_BIN, md_tabl
 import gen_vectors as gv
 import softmax_ref as ref
 
-VARIANT = "full"
 # workload name -> (mode, hcode, iters, N, distribution, frames)
 WORKLOADS = {
+    # hcode 1 = h=0.5（资料包默认，MAX 2.44 LSB，不是验收工作点）
     "pla_n128":  (0, 1, 4, 128, "attn", 120),
     "pla_n8":    (0, 1, 4, 8, "attn", 600),
     "pla_n256":  (0, 1, 4, 256, "attn", 60),
     "iexp_n128": (1, 1, 4, 128, "attn", 120),
     "pla_n128_uniform": (0, 1, 4, 128, "uniform", 120),
+    # 验收工作点 h=0.25，与上面的 h=0.5 负载分开，避免把不达标配置的能耗写成推荐能效
+    "pla_n128_h025": (0, 2, 4, 128, "attn", 120),
+}
+ONLINE_WORKLOADS = {
+    "online_n128": (3, 0, 4, 128, "attn", 120),
 }
 
 
@@ -40,17 +47,32 @@ def log(msg):
     print("[power %s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
+def saif_fresh(saif, netlist, dcp):
+    if not os.path.exists(saif):
+        return False
+    ts = os.path.getmtime(saif)
+    return ts >= os.path.getmtime(netlist) and ts >= os.path.getmtime(dcp)
+
+
 def main():
-    syn = os.path.join(SYN_DIR, VARIANT)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", default="full")
+    ap.add_argument("--reuse-saif", action="store_true")
+    a = ap.parse_args()
+    variant = a.variant
+    workloads = ONLINE_WORKLOADS if variant == "full_online" else WORKLOADS
+    if variant not in ("full", "full_online"):
+        sys.exit("unsupported variant: " + variant)
+    syn = os.path.join(SYN_DIR, variant)
     netlist = os.path.join(syn, "softmax_top_funcsim.v")
     dcp = os.path.join(syn, "post_route.dcp")
     if not (os.path.exists(netlist) and os.path.exists(dcp)):
-        sys.exit("run 'python scripts/run_synth.py --only %s' first" % VARIANT)
-    wd = os.path.join(SIM_DIR, "gate_" + VARIANT)
+        sys.exit("run 'python scripts/run_synth.py --only %s' first" % variant)
+    wd = os.path.join(SIM_DIR, "gate_" + variant)
     os.makedirs(wd, exist_ok=True)
     glbl = os.path.join(os.path.dirname(VIVADO_BIN), "data", "verilog", "src", "glbl.v")
 
-    reuse = "--reuse-saif" in sys.argv          # only redo the power reports from existing SAIF files
+    reuse = a.reuse_saif
     rc = 0
     if not reuse:
         rc, _ = run_cmd([tool("xvlog"), "--nolog", "-d", "NETLIST", netlist, os.path.join(TB_DIR, "tb_softmax_top.v"), glbl],
@@ -60,10 +82,10 @@ def main():
                          "-debug", "typical", "-s", "snap_gate", "tb_softmax_top", "glbl"],
                         wd, os.path.join(wd, "build_xelab.log"))
     if rc != 0:
-        sys.exit("gate-level build failed, see sim/gate_%s/build_*.log" % VARIANT)
+        sys.exit("gate-level build failed, see sim/gate_%s/build_*.log" % variant)
 
     rows = []
-    for name, (mode, hcode, iters, n, dist, frames) in WORKLOADS.items():
+    for name, (mode, hcode, iters, n, dist, frames) in workloads.items():
         rng = np.random.default_rng([gv.BASE_SEED, 555, n, mode])
         w = gv.StimWriter(os.path.join(wd, name + ".stim"), 0)
         for _ in range(frames):
@@ -73,17 +95,31 @@ def main():
             f.write("open_saif %s.saif\n" % name)
             f.write("log_saif [get_objects -r /tb_softmax_top/dut/*]\n")
             f.write("run all\nclose_saif\nquit\n")
-        if not (reuse and os.path.exists(os.path.join(wd, name + ".saif"))):
+        saif = os.path.join(wd, name + ".saif")
+        sim_log = os.path.join(wd, name + "_sim.log")
+        if reuse:
+            if not saif_fresh(saif, netlist, dcp):
+                sys.exit("stale or missing %s; rerun without --reuse-saif" % saif)
+            sec = 0
+            rc = 0
+        else:
+            if os.path.exists(sim_log):
+                os.remove(sim_log)
             rc, sec = run_cmd([tool("xsim"), "snap_gate", "--nolog", "-tclbatch", name + ".tcl", "-onfinish", "stop",
                                "-testplusarg", "STIM=%s.stim" % name, "-testplusarg", "OUT=%s.out" % name],
-                              wd, os.path.join(wd, name + "_sim.log"))
-        else:
-            sec = 0
-        txt = read_text(os.path.join(wd, name + "_sim.log"))
-        gate_ok = bool(re.search(r"^RESULT: PASS", txt, re.M))
+                              wd, sim_log)
+        txt = read_text(sim_log) if os.path.exists(sim_log) else ""
+        gate_ok = (rc == 0) and bool(re.search(r"^RESULT: PASS", txt, re.M))
         m = re.search(r"^SUMMARY (.*)$", txt, re.M)
         log("%-18s gate-level sim %s (%s) %.0fs" % (name, "PASS" if gate_ok else "FAIL", m.group(1) if m else "", sec))
         rpt = os.path.join(wd, "power_%s.rpt" % name)
+        if not gate_ok:
+            log("%-18s skip power report because gate sim failed" % name)
+            rows.append(dict(workload=name, mode=ref.MODE_NAME[mode], hcode=hcode, n=n, dist=dist, frames=frames,
+                             gate_sim="FAIL", p_total_w="", p_dynamic_w="", p_static_w="", confidence="", saif_matched=""))
+            continue
+        if os.path.exists(rpt):
+            os.remove(rpt)
         rc, sec = run_cmd([tool("vivado"), "-mode", "batch", "-nojournal", "-log", os.path.join(wd, name + "_vivado.log"),
                            "-source", os.path.join(ROOT, "scripts", "power_saif.tcl"),
                            "-tclargs", dcp, os.path.join(wd, name + ".saif"), rpt],
@@ -94,7 +130,9 @@ def main():
         def grab(pat, text=p):
             mm = re.search(pat, text)
             return mm.group(1) if mm else ""
-        row = dict(workload=name, mode=ref.MODE_NAME[mode], n=n, dist=dist, frames=frames,
+        if rc != 0 or not os.path.exists(rpt):
+            log("%-18s power report failed rc=%d" % (name, rc))
+        row = dict(workload=name, mode=ref.MODE_NAME[mode], hcode=hcode, n=n, dist=dist, frames=frames,
                    gate_sim="PASS" if gate_ok else "FAIL",
                    p_total_w=grab(r"Total On-Chip Power \(W\)\s*\|\s*([\d.]+)"),
                    p_dynamic_w=grab(r"Dynamic \(W\)\s*\|\s*([\d.]+)"),
@@ -106,20 +144,24 @@ def main():
             (name, row["p_total_w"], row["p_dynamic_w"], row["p_static_w"], row["confidence"], row["saif_matched"], sec))
 
     os.makedirs(RES_DIR, exist_ok=True)
-    with open(os.path.join(RES_DIR, "power_saif.csv"), "w", encoding="utf-8", newline="") as f:
+    stem = "power_saif" if variant == "full" else "power_saif_" + variant
+    with open(os.path.join(RES_DIR, stem + ".csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)
-    md = ["# 门级仿真 + SAIF 标注功耗（自动生成：scripts/run_power.py）\n",
-          "布线后功能网表（syn/%s/softmax_top_funcsim.v）在同一自校验 TB 下仿真（200 MHz，背靠背帧，iters=4），" % VARIANT,
-          "仿真翻转率经 read_saif 标注到布线后设计，再 report_power。\n",
-          md_table(["负载", "路线", "N", "分布", "帧数", "网表仿真(bit-exact)", "总功耗(W)", "动态(W)", "静态(W)", "置信度", "SAIF 匹配"],
-                   [[r["workload"], r["mode"], r["n"], r["dist"], r["frames"], r["gate_sim"], r["p_total_w"],
+    md = ["# 门级仿真 + SAIF 标注功耗（自动生成：scripts/run_power.py，变体 %s）\n" % variant,
+          "布线后功能网表（syn/%s/softmax_top_funcsim.v）在同一自校验 TB 下仿真（200 MHz，背靠背帧，iters=4），" % variant,
+          "仿真翻转率经 read_saif 标注到布线后设计，再 report_power。",
+          "“SAIF 匹配”取自 read_saif 的 Design nets matched，不是 report_power 里的网络总数；两者口径不同。",
+          "PLA 的 hcode=1 是资料包默认 h=0.5；hcode=2 是验收工作点 h=0.25。online 负载 cfg_mode=3。",
+          "这些数字是 Vivado 估算，不是上板实测。\n",
+          md_table(["负载", "路线", "hcode", "N", "分布", "帧数", "网表仿真(bit-exact)", "总功耗(W)", "动态(W)", "静态(W)", "置信度", "SAIF 匹配"],
+                   [[r["workload"], r["mode"], r["hcode"], r["n"], r["dist"], r["frames"], r["gate_sim"], r["p_total_w"],
                      r["p_dynamic_w"], r["p_static_w"], r["confidence"], r["saif_matched"]] for r in rows])]
-    with open(os.path.join(RES_DIR, "power_saif.md"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(RES_DIR, stem + ".md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(md) + "\n")
     ok = all(r["gate_sim"] == "PASS" and r["p_total_w"] for r in rows)
-    log("-> results/power_saif.md  (%s)" % ("OK" if ok else "INCOMPLETE"))
+    log("-> results/%s.md  (%s)" % (stem, "OK" if ok else "INCOMPLETE"))
     sys.exit(0 if ok else 1)
 
 

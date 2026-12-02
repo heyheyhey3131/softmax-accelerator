@@ -1,0 +1,15 @@
+period_ns=5.0
+part=xc7z020clg400-1
+generics=EN_ONLINE=1
+max_dsp=-1
+io_delay_ns=1.000
+wns_ns=0.389
+whs_ns=-0.134
+wns_startpoint=g_online.u_on/ds_b_reg[4]/C
+wns_endpoint=g_online.u_on/s20_reg[28]/D
+wns_logic_levels=12
+wns_datapath_delay=4.615
+tns_failing_endpoints=0
+input_delay_ports=31
+input_delay_missing=0
+io_delay_applied=tcl_after_synth

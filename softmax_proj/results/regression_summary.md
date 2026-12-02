@@ -1,6 +1,6 @@
 # 仿真回归汇总（自动生成：scripts/run_regression.py）
 
-- 时间：2026-12-01 17:23:09；仿真器：Vivado xsim 2019.2；随机种子基值 20261201（固定）
+- 时间：2026-12-02 21:09:01；仿真器：Vivado xsim 2019.2；随机种子基值 20261201（固定）
 - 规模：156505 条向量，17725639 个输出元素；模式 full
 - 总结论：**PASS（全部 bit-exact）**
 
@@ -9,7 +9,7 @@
 | 测试 | 记录数 | 结果 | TB 汇总 |
 |---|---|---|---|
 | exp_unit | 20520 | PASS | pla_checked=16416/16416 iexp_checked=4104/4104 errs=0 |
-| recip | 13104 | PASS | recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0 | recip latency (start->done, iters=4): min=42 max=42 cycles |
+| recip | 13104 | PASS | recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0；recip latency (start->done, iters=4): min=42 max=42 cycles |
 
 ## 2. 顶层回归（轨 1：RTL vs golden_model 整数输出 bit-exact）
 

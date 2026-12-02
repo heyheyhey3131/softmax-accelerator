@@ -37,7 +37,7 @@ module tb_softmax_top;
     // ------------------------------------------------------------ DUT
     reg  [9:0]  cfg_N     = 10'd8;
     reg  [1:0]  cfg_mode  = 2'd0;
-    reg  [2:0]  cfg_h     = 3'd1;
+    reg  [2:0]  cfg_h     = 3'd2;   // acceptance default h=0.25; stim overwrites this per frame
     reg  [2:0]  cfg_iters = 3'd4;
     reg         start     = 1'b0;
     wire        busy, done, err_sat, err_tlast;

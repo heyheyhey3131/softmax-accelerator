@@ -1,0 +1,7 @@
+run_all finished 2026-12-02 15:50:10
+failed steps: none
+
+[run_all 15:50:10] report     OK  (57s)  log: logs/run_all_report.log
+
+===== report =====
+[report] D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.md (61199 chars) and D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.docx written; 220 values filled

@@ -8,16 +8,18 @@ md2docx.py —— 把 report/report.md 导出为 report/report.docx（python-doc
 
   python scripts/md2docx.py [report/report.md] [report/report.docx]
 """
+import datetime
 import os
 import re
 import sys
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.text.paragraph import Paragraph
 
 CJK_FONT = "宋体"
 CJK_HEAD = "黑体"
@@ -91,12 +93,101 @@ def add_table(doc, rows):
 
 
 def split_row(line):
+    """Split a markdown table row. `\\|` is a literal pipe inside a cell."""
     line = line.strip()
     if line.startswith("|"):
         line = line[1:]
     if line.endswith("|"):
         line = line[:-1]
-    return [c.strip() for c in line.split("|")]
+    cells, buf, esc = [], [], False
+    for ch in line:
+        if esc:
+            buf.append(ch)
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == "|":
+            cells.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    cells.append("".join(buf).strip())
+    return cells
+
+
+def _fld(kind):
+    el = OxmlElement("w:fldChar")
+    el.set(qn("w:fldCharType"), kind)
+    return el
+
+
+def add_page_field(paragraph):
+    run = paragraph.add_run()
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " PAGE "
+    run._r.append(_fld("begin"))
+    run._r.append(instr)
+    run._r.append(_fld("end"))
+    set_font(run, size=9)
+
+
+def add_toc(doc):
+    h = doc.add_heading(level=2)
+    h.paragraph_format.space_before = Pt(8)
+    h.paragraph_format.space_after = Pt(4)
+    set_font(h.add_run("目录"), size=12.5, bold=True, color=(0, 0, 0), cjk=CJK_HEAD)
+    par = doc.add_paragraph()
+    set_font(par.add_run("__TOC_STATIC__"), size=9)
+
+
+def fill_static_toc(doc):
+    headings = []
+    for p in doc.paragraphs:
+        if p.style.name in ("Heading 1", "Heading 2"):
+            t = p.text.strip()
+            if t and t != "目录":
+                headings.append((p.style.name, t))
+    for p in doc.paragraphs:
+        if p.text.strip() == "__TOC_STATIC__":
+            anchor = p._element
+            parent = anchor.getparent()
+            cursor = anchor
+            for style_name, title in headings:
+                new_el = OxmlElement("w:p")
+                cursor.addnext(new_el)
+                cursor = new_el
+                np = Paragraph(new_el, doc)
+                np.paragraph_format.space_after = Pt(1)
+                np.paragraph_format.space_before = Pt(0)
+                if style_name == "Heading 2":
+                    np.paragraph_format.left_indent = Cm(0.5)
+                    set_font(np.add_run(title), size=9)
+                else:
+                    set_font(np.add_run(title), size=10, bold=True)
+            parent.remove(anchor)
+            break
+
+
+def set_metadata(doc):
+    cp = doc.core_properties
+    cp.title = "面向 Transformer 的 Softmax 算子定点加速电路"
+    cp.subject = "先进数字集成电路设计 课程作业 题13"
+    cp.category = "课程设计报告"
+    cp.comments = "数据由 scripts/build_report.py 从 results/ 自动填入；不手抄、不编造。"
+    author = os.environ.get("REPORT_AUTHOR", "")
+    if author:
+        cp.author = author
+    now = datetime.datetime.now()
+    cp.created = now
+    cp.modified = now
+
+
+def enable_update_fields(doc):
+    settings = doc.settings.element
+    el = OxmlElement("w:updateFields")
+    el.set(qn("w:val"), "true")
+    settings.append(el)
 
 
 def convert(md_path, docx_path):
@@ -109,6 +200,13 @@ def convert(md_path, docx_path):
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(2.2)
     sec.top_margin = sec.bottom_margin = Cm(2.2)
+    footer = sec.footer
+    footer.is_linked_to_previous = False
+    fp = footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    set_font(fp.add_run("题 13 · Softmax 加速器 · "), size=9)
+    add_page_field(fp)
+    enable_update_fields(doc)
     st = doc.styles["Normal"]
     st.font.name = LATIN_FONT
     st.font.size = Pt(10.5)
@@ -116,6 +214,7 @@ def convert(md_path, docx_path):
 
     i, n = 0, len(lines)
     fig_no = 0
+    toc_done = False
     while i < n:
         line = lines[i]
         s = line.strip()
@@ -138,10 +237,16 @@ def convert(md_path, docx_path):
         m = re.match(r"^(#{1,4})\s+(.*)$", s)
         if m:                                                     # heading
             level = len(m.group(1))
+            title = m.group(2).replace("`", "")
+            if title.startswith("摘要") and not toc_done:
+                br = doc.add_paragraph().add_run()
+                br.add_break(WD_BREAK.PAGE)
+                add_toc(doc)
+                toc_done = True
             h = doc.add_heading(level=level)
             h.paragraph_format.space_before = Pt(12 if level <= 2 else 8)
             h.paragraph_format.space_after = Pt(6)
-            set_font(h.add_run(m.group(2)), size={1: 18, 2: 15, 3: 12.5, 4: 11}[level], bold=True,
+            set_font(h.add_run(title), size={1: 18, 2: 15, 3: 12.5, 4: 11}[level], bold=True,
                      color=(0, 0, 0), cjk=CJK_HEAD)
             if level == 1:
                 h.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -205,6 +310,8 @@ def convert(md_path, docx_path):
         par.paragraph_format.space_after = Pt(4)
         par.paragraph_format.line_spacing = 1.25
         add_inline(par, "".join(buf))
+    fill_static_toc(doc)
+    set_metadata(doc)
     doc.save(docx_path)
     return docx_path
 

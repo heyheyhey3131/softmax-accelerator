@@ -73,8 +73,19 @@ def run_variant(name):
         if os.path.exists(os.path.join(outdir, "summary.txt")):
             os.remove(os.path.join(outdir, "summary.txt"))
         rc, sec = run_cmd(cmd, outdir, os.path.join(outdir, "run_stdout.log"))
+        vl = read_text(os.path.join(outdir, "vivado.log")) if os.path.exists(os.path.join(outdir, "vivado.log")) else ""
+        if re.search(r"Designutils 20-1307", vl) or re.search(r"^ERROR:", vl, re.M):
+            log("%-15s constraint/error check failed (20-1307 or ERROR in vivado.log)" % name)
+            rc = 1
+        sp = os.path.join(outdir, "summary.txt")
+        if os.path.exists(sp):
+            kv = dict(line.strip().split("=", 1) for line in read_text(sp).splitlines() if "=" in line)
+            miss = kv.get("input_delay_missing")
+            if miss is None or miss != "0":
+                log("%-15s input_delay_missing=%s (must be 0)" % (name, miss))
+                rc = 1
         log("%-15s finished rc=%d in %.0fs%s" % (name, rc, sec, "" if attempt == 1 else " (retry)"))
-        if rc == 0 and os.path.exists(os.path.join(outdir, "summary.txt")):
+        if rc == 0 and os.path.exists(sp):
             break
         if attempt == 1:
             keep = os.path.join(outdir, "vivado_failed_attempt1.log")
@@ -130,7 +141,24 @@ def collect(name):
     vl = read_text(os.path.join(outdir, "vivado.log"))
     r["crit_warnings"] = len(re.findall(r"^CRITICAL WARNING", vl, re.M))
     r["errors"] = len(re.findall(r"^ERROR", vl, re.M))
-    r["ok"] = (r["wns_ns"] >= 0 and r["whs_ns"] >= 0 and r["errors"] == 0)
+    tr_path = os.path.join(outdir, "timing_route.rpt")
+    tr = read_text(tr_path) if os.path.exists(tr_path) else ""
+    def nports(pat, text):
+        mm = re.search(pat, text)
+        return int(mm.group(1)) if mm else None
+    if "input_delay_missing" in kv:
+        r["in_delay_missing"] = kv["input_delay_missing"]
+    else:
+        n_in = nports(r"There are (\d+) input ports with no input delay specified", tr)
+        r["in_delay_missing"] = str(n_in) if n_in is not None else "n/a"
+    n_out = nports(r"There are (\d+) ports with no output delay specified", tr)
+    r["out_delay_missing"] = n_out if n_out is not None else "n/a"
+    # Historical variants without the field stay "n/a": their WNS is internal/output
+    # only and must not be quoted as full-interface timing.
+    r["constraint_ok"] = (r["in_delay_missing"] == "0" and r["out_delay_missing"] == 0
+                          and r["crit_warnings"] == 0 and r["errors"] == 0
+                          and "Designutils 20-1307" not in vl)
+    r["ok"] = (r["wns_ns"] >= 0 and r["whs_ns"] >= 0 and r["errors"] == 0 and r["constraint_ok"])
     return r
 
 
@@ -139,19 +167,22 @@ def write_summary(rows):
     keys = ["variant", "desc", "generics", "max_dsp", "period_ns", "wns_ns", "whs_ns", "fail_endpoints", "fmax_mhz",
             "lut", "lut_logic", "lut_mem", "ff", "dsp", "bram_tile", "f7", "f8", "carry4", "slice",
             "p_total_w", "p_dynamic_w", "p_static_w", "p_confidence", "wns_logic_levels", "wns_from", "wns_to",
-            "crit_warnings", "errors", "ok"]
+            "crit_warnings", "errors", "in_delay_missing", "out_delay_missing", "constraint_ok", "ok"]
     with open(os.path.join(RES_DIR, "synth_summary.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         wr.writeheader()
         for r in rows:
             wr.writerow(r)
     md = ["# 综合/实现汇总（自动生成：scripts/run_synth.py）\n",
-          "器件 %s，Vivado 2019.2，out-of-context 综合 + 布局布线；所有端口的外部延迟预算 = 时钟周期的 %d%%；功耗为 report_power 向量无关估算。\n" % (PART, int(100 * IO_DELAY_FRAC)),
-          md_table(["变体", "约束(ns)", "WNS(ns)", "WHS(ns)", "违例端点", "Fmax(MHz)", "LUT", "其中LUTRAM", "FF", "DSP",
+          "器件 %s，Vivado 2019.2，out-of-context 综合 + 布局布线。非时钟输入的建立时间与全部输出的外部延迟预算 = 时钟周期的 %d%%。输入 delay 用显式端口列表施加（本机 Vivado 不能使用 remove_from_collection）。输入 hold 设 false_path，避免 OOC 虚拟时钟 0 源延迟造成的虚假违例。功耗为 report_power 向量无关估算。\n" % (PART, int(100 * IO_DELAY_FRAC)),
+          "“输入delay缺失”为 0 才表示该次构建的接口时序已闭合；n/a 是修复前的旧产物，WNS 只覆盖内部与输出路径，不能当作完整接口时序。\n",
+          md_table(["变体", "约束(ns)", "WNS(ns)", "WHS(ns)", "违例端点", "输入delay缺失", "Fmax(MHz)", "LUT", "其中LUTRAM", "FF", "DSP",
                     "BRAM", "总功耗(W)", "动态(W)", "静态(W)", "时序"],
                    [[r["variant"], r.get("period_ns"), "%.3f" % r["wns_ns"], "%.3f" % r["whs_ns"], r["fail_endpoints"],
+                     r.get("in_delay_missing", "n/a"),
                      "%.1f" % r["fmax_mhz"], r["lut"], r["lut_mem"], r["ff"], r["dsp"], r["bram_tile"],
-                     r["p_total_w"], r["p_dynamic_w"], r["p_static_w"], "MET" if r["ok"] else "VIOLATED"]
+                     r["p_total_w"], r["p_dynamic_w"], r["p_static_w"],
+                     "MET" if r["ok"] else ("内部MET" if r["wns_ns"] >= 0 and r["whs_ns"] >= 0 else "VIOLATED")]
                     for r in rows if "wns_ns" in r]),
           "变体说明：\n"] + ["- `%s`：%s" % (r["variant"], r["desc"]) for r in rows]
     with open(os.path.join(RES_DIR, "synth_summary.md"), "w", encoding="utf-8", newline="\n") as f:
@@ -174,10 +205,12 @@ def main():
     for n in names:
         if n not in VARIANTS:
             sys.exit("unknown variant: " + n)
+    rcs = {}
     if not a.collect:
         log("running %s (%d parallel jobs)" % (names, a.jobs))
         with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-            list(ex.map(run_variant, names))
+            for name, rc, sec in ex.map(run_variant, names):
+                rcs[name] = rc
     # summary always covers every variant that has results on disk
     rows = [collect(n) for n in VARIANTS if os.path.exists(os.path.join(SYN_DIR, n, "summary.txt"))]
     write_summary(rows)
@@ -190,6 +223,14 @@ def main():
     missing = [n for n in names if not os.path.exists(os.path.join(SYN_DIR, n, "summary.txt"))]
     if missing:
         log("FAILED variants (no summary.txt, see syn/<name>/vivado.log): %s" % missing)
+        bad = True
+    bad_rc = [n for n, rc in rcs.items() if rc != 0]
+    if bad_rc:
+        log("FAILED variants (non-zero rc or input-delay check): %s" % bad_rc)
+        bad = True
+    unconstrained = [r["variant"] for r in rows if r["variant"] in names and not r.get("constraint_ok")]
+    if unconstrained:
+        log("FAILED variants (input/output delay or CRITICAL WARNING): %s" % unconstrained)
         bad = True
     log("summary -> results/synth_summary.md")
     sys.exit(1 if bad else 0)

@@ -30,7 +30,7 @@ S = os.path.join(ROOT, "scripts")
 STEPS = [
     ("regression", [["run_regression.py"]]),
     ("synth", [["run_synth.py", "--all"]]),
-    ("power", [["run_power.py"]]),
+    ("power", [["run_power.py"], ["run_power.py", "--variant", "full_online"]]),
     ("whatif", [["whatif_tree.py"]]),
     ("baseline", [["baseline_cpu.py"]]),
     ("sweep", [["run_sweep.py"]]),
@@ -45,11 +45,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip", default="")
     ap.add_argument("--only", default="")
+    ap.add_argument("--keep-going", action="store_true", help="keep later steps after a failure")
     a = ap.parse_args()
     skip = set(filter(None, a.skip.split(",")))
     only = set(filter(None, a.only.split(",")))
     os.makedirs(os.path.join(ROOT, "logs"), exist_ok=True)
     failed = []
+    ran = []
+    ran_names = []
     for name, cmds in STEPS:
         if name in skip or (only and name not in only):
             continue
@@ -59,12 +62,35 @@ def main():
             for c in cmds:
                 rc |= subprocess.run([sys.executable, os.path.join(S, c[0])] + c[1:], cwd=ROOT, stdout=f,
                                      stderr=subprocess.STDOUT).returncode
-        print("[run_all %s] %-10s %s  (%.0fs)  log: logs/run_all_%s.log" %
-              (time.strftime("%H:%M:%S"), name, "OK" if rc == 0 else "FAILED rc=%d" % rc, time.time() - t0, name),
-              flush=True)
+        status = "OK" if rc == 0 else "FAILED rc=%d" % rc
+        line = "[run_all %s] %-10s %s  (%.0fs)  log: logs/run_all_%s.log" % (
+            time.strftime("%H:%M:%S"), name, status, time.time() - t0, name)
+        print(line, flush=True)
+        ran.append(line)
+        ran_names.append(name)
         if rc != 0:
             failed.append(name)
-    print("[run_all] done, failed steps: %s" % (failed or "none"))
+            if not a.keep_going:
+                break
+    summary = "failed steps: %s" % (failed or "none")
+    print("[run_all] done, " + summary)
+    # A partial --only/--skip run must not replace the full-flow evidence log.
+    final_name = "run_all_final.log" if not (a.only or a.skip) else "run_all_last.log"
+    final = os.path.join(ROOT, "logs", final_name)
+    with open(final, "w", encoding="utf-8", newline="\n") as f:
+        f.write("run_all finished %s\n%s\n\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), summary))
+        f.write("\n".join(ran) + "\n")
+        for name in ran_names:
+            path = os.path.join(ROOT, "logs", "run_all_%s.log" % name)
+            f.write("\n===== %s =====\n" % name)
+            if not os.path.exists(path) or os.path.getsize(path) == 0:
+                f.write("<empty log>\n")
+                continue
+            with open(path, "r", encoding="utf-8", errors="replace") as src:
+                text = src.read()
+            f.write(text)
+            if text and not text.endswith("\n"):
+                f.write("\n")
     sys.exit(1 if failed else 0)
 
 

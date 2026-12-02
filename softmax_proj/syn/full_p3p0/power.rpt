@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Tue Dec  1 17:38:10 2026
+| Date             : Wed Dec  2 21:25:45 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_p3p0/power.rpt
 | Design           : softmax_top
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.142        |
+| Total On-Chip Power (W)  | 0.144        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.039        |
+| Dynamic (W)              | 0.041        |
 | Device Static (W)        | 0.103        |
 | Effective TJA (C/W)      | 11.5         |
-| Max Ambient (C)          | 83.4         |
-| Junction Temperature (C) | 26.6         |
+| Max Ambient (C)          | 83.3         |
+| Junction Temperature (C) | 26.7         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,19 +52,19 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.025 |        3 |       --- |             --- |
-| Slice Logic              |     0.003 |     1588 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      675 |     53200 |            1.27 |
+| Clocks                   |     0.027 |        3 |       --- |             --- |
+| Slice Logic              |     0.003 |     1613 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      677 |     53200 |            1.27 |
 |   CARRY4                 |    <0.001 |       61 |     13300 |            0.46 |
+|   Register               |    <0.001 |      671 |    106400 |            0.63 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
-|   Register               |    <0.001 |      646 |    106400 |            0.61 |
 |   Others                 |     0.000 |       22 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        4 |     17400 |            0.02 |
 |   F7/F8 Muxes            |     0.000 |       18 |     53200 |            0.03 |
-| Signals                  |     0.004 |     1179 |       --- |             --- |
+| Signals                  |     0.004 |     1211 |       --- |             --- |
 | DSPs                     |     0.006 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
-| Total                    |     0.142 |          |           |                 |
+| Total                    |     0.144 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.046 |       0.039 |      0.008 |
+| Vccint    |       1.000 |     0.049 |       0.041 |      0.008 |
 | Vccaux    |       1.800 |     0.010 |       0.000 |      0.010 |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -150,9 +150,9 @@ Table of Contents
 +-------------------+-----------+
 | Name              | Power (W) |
 +-------------------+-----------+
-| softmax_top       |     0.039 |
-|   u_exp           |     0.013 |
-|     g_iexp.u_iexp |     0.008 |
+| softmax_top       |     0.041 |
+|   u_exp           |     0.014 |
+|     g_iexp.u_iexp |     0.009 |
 |     g_pla.u_pla   |     0.004 |
 |   u_fifo          |     0.002 |
 |   u_in_buf        |     0.002 |

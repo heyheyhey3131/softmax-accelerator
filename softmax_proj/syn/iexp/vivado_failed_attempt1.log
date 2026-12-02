@@ -1,0 +1,54 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Tue Dec  1 22:54:17 2026
+# Process ID: 36008
+# Current directory: D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/iexp
+# Command line: vivado.exe -mode batch -nojournal -log D:\Agent_Projects\xyf_final_proj\softmax_proj\syn\iexp\vivado.log -source D:\Agent_Projects\xyf_final_proj\softmax_proj\scripts\synth.tcl -tclargs D:\Agent_Projects\xyf_final_proj\softmax_proj\syn\iexp 5.0 xc7z020clg400-1 -1 1.000 FIX_MODE=1
+# Log file: D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/iexp/vivado.log
+# Journal file: 
+#-----------------------------------------------------------
+source {D:\Agent_Projects\xyf_final_proj\softmax_proj\scripts\synth.tcl}
+# set outdir   [file normalize [lindex $argv 0]]
+# set period   [lindex $argv 1]
+# set part     [lindex $argv 2]
+# set max_dsp  [lindex $argv 3]
+# set io_delay [lindex $argv 4]
+# set generics [lrange $argv 5 end]
+# set script_dir [file dirname [file normalize [info script]]]
+# set rtl_dir    [file normalize [file join $script_dir .. rtl]]
+# file mkdir $outdir
+# set_param general.maxThreads 4
+# puts "SYNTH_CFG outdir=$outdir period=$period part=$part max_dsp=$max_dsp io_delay=$io_delay generics=$generics"
+SYNTH_CFG outdir=D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/iexp period=5.0 part=xc7z020clg400-1 max_dsp=-1 io_delay=1.000 generics=FIX_MODE=1
+# foreach f [lsort [glob -directory $rtl_dir *.v]] { read_verilog $f }
+# set xdc [file join $outdir constraints.xdc]
+# set fh [open $xdc w]
+# puts $fh "create_clock -name clk -period $period \[get_ports clk\]"
+# puts $fh "set_property HD.CLK_SRC BUFGCTRL_X0Y0 \[get_ports clk\]"
+# puts $fh "set_output_delay -clock clk $io_delay \[all_outputs\]"
+# puts $fh "set_input_delay -clock clk -max $io_delay \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# puts $fh "set_input_delay -clock clk -min 0 \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# puts $fh "set_false_path -hold -from \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# close $fh
+# read_xdc -mode out_of_context $xdc
+# set cmd [list synth_design -top softmax_top -part $part -mode out_of_context -flatten_hierarchy rebuilt]
+# foreach g $generics { lappend cmd -generic $g }
+# if {$max_dsp >= 0} { lappend cmd -max_dsp $max_dsp }
+# puts "SYNTH_CMD $cmd"
+SYNTH_CMD synth_design -top softmax_top -part xc7z020clg400-1 -mode out_of_context -flatten_hierarchy rebuilt -generic FIX_MODE=1
+# eval $cmd
+Command: synth_design -top softmax_top -part xc7z020clg400-1 -mode out_of_context -flatten_hierarchy rebuilt -generic FIX_MODE=1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: Launching helper process for spawning children vivado processes
+INFO: Helper process launched with PID 54124 
+couldn't read file "D:/Applications/Xilinx/Vivado/2019.2/scripts/rt/data/retarget/retarget_vhdl.tcl": No error
+INFO: [Common 17-83] Releasing license: Synthesis
+3 Infos, 0 Warnings, 0 Critical Warnings and 1 Errors encountered.
+synth_design failed
+ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  1 22:54:47 2026...

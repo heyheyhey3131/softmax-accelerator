@@ -1,6 +1,6 @@
-[sweep 17:48:32] golden sweep N=8 done
-[sweep 17:48:32] golden sweep N=64 done
-[sweep 17:48:34] golden sweep N=128 done
-[sweep 17:48:39] golden sweep N=256 done
-[sweep 17:49:16] RTL keypoints: 36 groups, TB PASS, all bit-exact=True (31s)
-[sweep 17:49:21] tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png
+[sweep 21:39:08] golden sweep N=8 done
+[sweep 21:39:09] golden sweep N=64 done
+[sweep 21:39:10] golden sweep N=128 done
+[sweep 21:39:16] golden sweep N=256 done
+[sweep 21:40:01] RTL keypoints: 36 groups, TB PASS, all bit-exact=True (36s)
+[sweep 21:40:06] tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png

@@ -5,6 +5,7 @@
 - 题目：设计大模型相关算法的典型算子加速电路关键模块（base×1.4）——Softmax 单算子加速器
 - 规格：INT8 输入（S=1/8），N=1…256 运行时可配置，safe softmax，Q0.8 输出，AXI4-Stream 接口
 - 完成方式：个人完成（贡献与 AI 使用声明见第 6 节）；报告生成日期：{{v:date}}
+- 姓名：{{v:author}}；学号：{{v:sid}}；院系：{{v:dept}}；指导教师：{{v:advisor}}
 - 工程目录：`softmax_proj/`（RTL、TB、脚本、日志、报告源文件）；本报告中的数据表由 `scripts/build_report.py` 从实测结果文件自动填入
 
 ## 摘要
@@ -12,11 +13,25 @@
 Softmax 是 Transformer 注意力中唯一随序列长度二次增长的非线性算子，含 exp 与除法，难以像矩阵乘那样规则并行。本设计实现一个定点 Softmax 加速器：输入缓冲 → 流式求 max → 减 max/域判定 → exp（分段线性 PLA，h∈{1,0.5,0.25,0.125} 运行时可选；或 I-BERT i-exp 无 ROM 路线）→ 累加 → LOD 种子 + Newton–Raphson 倒数 → 乘倒数、round-half-up、饱和 → 输出 FIFO。主要结果（全部为本工程实测）：
 
 - **功能**：RTL 与资料包 `golden_model.py` 的整数输出逐位一致。回归共 {{v:reg_vectors}} 条向量、{{v:reg_elems}} 个输出元素，覆盖 N=8/64/128/256 × 15 种配置（PLA 4 档 h × iters 2/3/4，i-exp × iters 2/3/4）以及任意长度、tlast 变体、帧间重配置、随机反压；加分项 online 单 pass 路线（cfg_mode=3，EN_ONLINE 构建）另与扩展 golden `model/golden_ext.py` 逐位一致，覆盖升序/降序到达、acc>2²⁴ 的 LOD 扩展档与两遍路线混排，结果{{v:reg_ok}}；布线后网表在同一 TB 下{{v:gate_ok}}。
-- **精度**（定点 vs FP32，对 N 与输入分布取最坏）：PLA h=0.25 与 h=0.125 的 MAX abs 误差为 {{v:err_h025_lsb}} LSB（{{v:ok_h025}} ≤1/256 的指标）；规格默认的 h=0.5 为 {{v:err_h05_lsb}} LSB（{{v:ok_h05}}），i-exp 为 {{v:err_iexp_lsb}} LSB（{{v:ok_iexp}}）；所有配置 top-1 一致率 {{v:top1_min}}。因此推荐工作点为 h=0.25（见 5.4）。
-- **实现**（Vivado 2019.2，xc7z020clg400-1，OOC 综合 + 布局布线）：{{v:lut}} LUT / {{v:ff}} FF / {{v:dsp}} DSP48E1 / {{v:bram}} BRAM；200 MHz 约束下 WNS={{v:wns}} ns、无违例；约束收紧到 4.0 ns 时仅 {{v:p4p0_ep}} 个端点违例 {{v:p4p0_viol_ps}} ps（见 5.1）。
+- **精度**（定点 vs 高精度浮点参考。资料包称 FP32，本工程 `golden_model.softmax_fp32` 实际用 numpy float64 计算，下文沿用资料包名称并注明这一口径；对 N 与输入分布取最坏）：PLA h=0.25 与 h=0.125 的 MAX abs 误差为 {{v:err_h025_lsb}} LSB（{{v:ok_h025}} ≤1/256 的指标）；资料包规格默认的 h=0.5 为 {{v:err_h05_lsb}} LSB（{{v:ok_h05}}），i-exp 为 {{v:err_iexp_lsb}} LSB（{{v:ok_iexp}}）；所有配置 top-1 一致率 {{v:top1_min}}。因此验收工作点为 h=0.25、iters=4（见下方验收配置卡与 5.4）。资料包 §7.3 的 P99≤0.5 LSB 是次要目标，N=8/64 未完全闭合，见 4.4。
+- **实现**（Vivado 2019.2，xc7z020clg400-1，OOC 综合 + 布局布线）：{{v:lut}} LUT / {{v:ff}} FF / {{v:dsp}} DSP48E1 / {{v:bram}} BRAM；200 MHz 约束下 WNS={{v:wns}} ns，违例端点 {{v:fail_ep}} 个。只有 `results/synth_summary.md` 中该变体的“输入delay缺失”为 0 时，这个 WNS 才覆盖输入、内部与输出路径（见 5.1、6.1 的 F5）。约束收紧到 4.0 ns 时 {{v:p4p0_desc}}。
 - **性能/能效**：N=128 每向量 {{v:cyc_pla_128}} 拍（帧周期 {{v:per_pla_128}} 拍），200 MHz 下 {{v:melem_128}} Melem/s；片上总功耗 {{v:p_total}} W（动态 {{v:p_dyn}} W，SAIF 标注值 {{v:saif_dyn_128}} W），{{v:pj_tot_128}} pJ/op、{{v:gopsw_tot_128}} GOPS/W（总功耗口径）。与同机 CPU 上“同算法 FP32 复现”相比吞吐为 {{v:ratio_vs_fixed}}×；与 numpy FP32 softmax 相比吞吐为 {{v:ratio_vs_fp32}}×，每 op 能耗约为其 1/{{v:e_ratio_tot}}（CPU 功耗按标称值估算，见 5.5 的口径说明）。
 - **加分项 online 单 pass（base-2 移位 renorm）**：同一数据通路增加 cfg_mode=3，LOAD 遍同步完成 running max/sum，省去独立 EXP 遍。N=128 帧周期 {{v:per_on_128}} 拍（两遍 PLA 为 {{v:per_pla_128}} 拍，缩短 {{v:on_save_128}}，吞吐 {{v:on_gain_128}}×）；对 FP base-2 softmax 的 MAX abs 误差 {{v:on_err_lsb}} LSB、top-1 {{v:on_top1}}；EN_ONLINE 构建 {{v:on_lut}} LUT / {{v:on_ff}} FF / {{v:on_dsp}} DSP，5 ns 约束{{v:on_met}}（详见 5.6）。
-- **未完成项**：加分项 RMSNorm 复用未实现（见 6.5）；未做 GPU 基线与 ASIC 后端。
+- **未完成项**：加分项 RMSNorm 复用未实现（见 6.5）；未做 GPU 基线、上板实测与 ASIC 后端。功耗均为 Vivado 估算，不是板上实测。
+
+### 验收配置卡
+
+评委复现请用下表，不要用资料包字面默认 h=0.5（该点 MAX 误差 {{v:err_h05_lsb}} LSB，不满足 ≤1/256）。
+
+| 项 | 两遍主设计（验收） | online 加分项 |
+|---|---|---|
+| 构建 | `full`，EN_ONLINE=0 | `full_online`，EN_ONLINE=1 |
+| cfg_mode | 0（PLA） | 3（base-2 单 pass） |
+| cfg_h | 2（h=0.25） | 不使用 PLA 步长 |
+| cfg_iters | 4 | 4 |
+| 时钟 | 200 MHz（5 ns），非时钟端口外部延迟 = 周期的 20% | 同左 |
+| N=128 预期 | 帧周期 {{v:per_pla_128}} 拍，MAX {{v:err_h025_lsb}} LSB，top-1 100% | 帧周期 {{v:per_on_128}} 拍，相对两遍缩短 {{v:on_save_128}}；轨 2 参照是 FP base-2，不是 e 底 |
+| 不作为验收的配置 | h=0.5（{{v:err_h05_lsb}} LSB）、h=1、i-exp（{{v:err_iexp_lsb}} LSB）、iters≤3 | 不要把 base-2 误差拿去和 e 底 softmax 比 |
 
 ## 1 背景与现状
 
@@ -83,7 +98,7 @@ softmax(x)ᵢ = e^{xᵢ} / Σⱼ e^{xⱼ}；工程上用 safe softmax：先减 m
 | PLA（ROM + 1 MAC） | 4 | 5 | 4 | 5 | 5 | 23 | **MVP 主路线**：h 可调，误差可证，有 golden |
 | bipartite LUT | 3 | 5 | 5 | 4 | 3 | 20 | 不做：INT8 输入只有 129 个域内取值点，h=0.125 的 PLA 已退化为精确查表，再加表无收益 |
 | i-exp 多项式 | 3 | 4 | 4 | 3 | 5 | 19 | **做（加分 1）**：作为无 ROM 对照，量化 ROM 与算术的代价 |
-| base-2 + online | 5 | 5 | 2 | 3 | 4 | 19 | 未做（加分 2）：改变了函数，需要单独的 golden 与误差论证，本期未完成 |
+| base-2 + online | 5 | 5 | 2 | 3 | 4 | 19 | **做（加分 2）**：已实现并单独验证，见 5.6。它改变了函数（base-2，不是 e 底近似），轨 2 用 FP base-2，不与 PLA 的 e 底误差混算 |
 | 对数域 shift-sub | 5 | 4 | 2 | 3 | 3 | 17 | 不做：精度依赖位宽与微调，难以与给定 golden 逐位对齐 |
 | Taylor 高精度迭代 | 1 | 2 | 5 | 1 | 2 | 11 | 不做：面向 FP 精度，对 Q0.8 输出过精 |
 
@@ -127,7 +142,7 @@ softmax(x)ᵢ = e^{xᵢ} / Σⱼ e^{xⱼ}；工程上用 safe softmax：先减 m
 
 ![图 3-1 数据通路框图（rtl/softmax_top.v）](figs/fig_arch.png)
 
-RTL 为可综合 Verilog-2001，共 12 个文件（`rtl/`），其中 `softmax_pla_rom.v` 由 `model/gen_pla_rom.py` 调用 golden 的 `pla_coeffs()` 生成。各实例的功能与实现后资源如下（主设计 full 变体）：
+RTL 为可综合 Verilog-2001，共 13 个文件（顶层 `softmax_top` + 12 个子模块，`rtl/`）。其中 `softmax_online_acc.v` 只在 `EN_ONLINE=1` 时被例化，默认构建不含该路径；`softmax_pla_rom.v` 由 `model/gen_pla_rom.py` 调用 golden 的 `pla_coeffs()` 生成。各实例的功能与实现后资源如下（主设计 full 变体；online 累加器不在该变体的层次报告里）：
 
 {{inc:results/modules.md}}
 
@@ -233,11 +248,15 @@ RTL 为可综合 Verilog-2001，共 12 个文件（`rtl/`），其中 `softmax_p
 
 {{inc:results/regression_summary.md#2.}}
 
-### 4.4 轨 2 结果：定点 vs FP32（由 RTL 输出计算）
+### 4.4 轨 2 结果：定点 vs 高精度浮点参考（由 RTL 输出计算）
 
 {{inc:results/regression_summary.md#5.}}
 
-结论：top-1 在全部配置下为 100%；MAX abs 是否达到 1 LSB 取决于 exp 近似本身（h=0.5 约 {{v:err_h05_lsb}} LSB，h≤0.25 为 1 LSB），与 5.4 的 golden 扫描一致。h≤0.25 时的 1 LSB 最坏值来自饱和：概率恰为 1.0 的元素只能表示成 255/256。online 路线（cfg_mode=3）的轨 2 参照是 **FP base-2 softmax**（不是 e 底），其误差与 renorm 截断分析单独列在 5.6 与 `results/online_eval.md`，不与本表的 e 底指标混算。
+结论：top-1 在全部配置下为 100%；MAX abs 是否达到 1 LSB 取决于 exp 近似本身（h=0.5 约 {{v:err_h05_lsb}} LSB，h≤0.25 为 1 LSB），与 5.4 的 golden 扫描一致。h≤0.25 时的 1 LSB 最坏值来自饱和：概率恰为 1.0 的元素只能表示成 255/256。上表的“FP32”列名继承资料包，参照值由 `np.float64` 计算，不是 IEEE-754 binary32。
+
+P99≤0.5 LSB（资料包 §7.3，0.5/256≈0.00195）是次要目标，**没有在所有 N 上闭合**。golden 扫描（`results/sweep_summary.md` 表 C，PLA h=0.25、iters=4）中，N=8 uniform 的 P99 为 0.00377（约 0.96 LSB），N=64 uniform 为 0.00200（约 0.51 LSB），N=128/256 约为 0.00182–0.00190（约 0.47–0.49 LSB）。验收口径以 MAX≤1 LSB 与 top-1=100% 为主，推荐工作点仍是 h=0.25、iters=4；不要把 P99 写成已经全面达标。
+
+online 路线（cfg_mode=3）的轨 2 参照是 **FP base-2 softmax**（不是 e 底），其误差与 renorm 截断分析单独列在 5.6 与 `results/online_eval.md`，不与本表的 e 底指标混算。
 
 ### 4.5 覆盖率
 
@@ -253,13 +272,15 @@ RTL 为可综合 Verilog-2001，共 12 个文件（`rtl/`），其中 `softmax_p
 
 ### 5.1 综合与实现（Vivado 2019.2，xc7z020clg400-1，-1 速度等级）
 
-流程：非工程模式、out-of-context 综合 → opt/place/phys_opt/route → 时序、资源、功耗报告（`scripts/synth.tcl`，日志与报告保留在 `syn/<变体>/`）。所有端口加 20% 周期的外部延迟预算，使边界路径也受约束。
+流程：非工程模式、out-of-context 综合 → opt/place/phys_opt/route → 时序、资源、功耗报告（`scripts/synth.tcl`，日志与报告保留在 `syn/<变体>/`）。非时钟输入的建立时间与全部输出加 20% 周期的外部延迟预算。输入 delay 用显式 `get_ports` 列表写入 XDC，并在综合后遍历端口再施加一次：`remove_from_collection` 在本机 Vivado 2019.2 的 XDC 里会被整句丢弃，在 batch Tcl 里甚至不是合法命令（F5）。下表“输入delay缺失”为 0 的变体，建立时间才覆盖输入路径；标成 n/a 的是修复前产物。
+
+输入保持时间单独设了 `set_false_path -hold`。原因：OOC 里输入端口的发射时钟 source latency 为 0，捕获时钟却有约 1.7 ns 的插入延迟，短的端口到触发器路径会报出约 0.13 ns 的虚假 hold 违例（`logs/failures/F5_input_delay_xdc/hold_artifact/`）。集成到同一时钟树后，外部寄存器和本模块看到的是同一段时钟延迟，这个 skew 不存在。输出路径和内部路径的 hold 仍然检查。
 
 {{inc:results/synth_summary.md}}
 
 要点：
 
-- 主设计 `full`（两条 exp 路线、4 档 h 全部运行时可配）：{{v:lut}} LUT（其中 {{v:lutram}} 个用作分布式 RAM）/ {{v:ff}} FF / {{v:dsp}} DSP48E1 / {{v:bram}} BRAM。5 ns 约束下 WNS={{v:wns}} ns、WHS={{v:whs}} ns，违例端点 {{v:fail_ep}} 个，**时序收敛**；按 1/(T−WNS) 折算 {{v:fmax_slack}} MHz。
+- 主设计 `full`（两条 exp 路线、4 档 h 全部运行时可配）：{{v:lut}} LUT（其中 {{v:lutram}} 个用作分布式 RAM）/ {{v:ff}} FF / {{v:dsp}} DSP48E1 / {{v:bram}} BRAM。5 ns 约束下 WNS={{v:wns}} ns、WHS={{v:whs}} ns，违例端点 {{v:fail_ep}} 个。输入 delay 缺失为 0 且违例端点为 0 时，才称为完整接口时序收敛；按 1/(T−WNS) 折算 {{v:fmax_slack}} MHz，这个折算只在约束完整时有意义。
 - Fmax：把约束逐步收紧，4.0 ns（250 MHz）下 {{v:p4p0_ep}} 个端点违例（WNS={{v:p4p0_wns}} ns，折算 {{v:p4p0_fmax}} MHz；违例路径为 PLA MAC 的 DSP C→P 段，对布局布线敏感）；3.5 ns 与 3.0 ns 不收敛（折算最高 {{v:fmax_est_max}} MHz）。online 补丁前的构建曾在 4.0 ns 收敛（WNS=+0.022 ns，存档见 `logs/syn_history/pre_online_p4p0_note.txt`）；补丁后默认构建网表略有变化（{{v:lut}} LUT），该裕量路径不再收敛，如实记录。因此实测保证频率记为 **{{v:fmax_met}} MHz**（{{v:fmax_met_period}} ns，WNS={{v:fmax_met_wns}} ns），报告的工作频率取规格目标 200 MHz。
 - 资料包预估为 3–6k LUT、2–4k FF、3–6 DSP；实测远小于预估，主要因为归约不用树（2.3）、乘法器共享、OUT 遍重算而不加缓冲。
 - 禁用 DSP 的两个变体只用于“纯 LUT 口径”的面积对比，它们在 5 ns 下**不满足时序**（共享乘法器的 4 级流水是按 DSP48 划分的），如实列出。
@@ -278,7 +299,7 @@ N=128、PLA、iters=4：{{v:cyc_pla_128}} 拍/向量，帧周期 {{v:per_pla_128
 
 {{inc:results/power_saif.md}}
 
-说明：（1）器件静态功耗 {{v:p_static}} W 占总功耗的大部分，这是 Zynq-7020 整片的静态功耗而不是本模块的，所以同时给出“仅动态”口径；（2）SAIF 标注（网表仿真翻转率，匹配 {{v:saif_match}} 个网络，置信度 High）与向量无关估算在主负载下接近：动态 {{v:saif_dyn_128}} W 对 {{v:p_dyn}} W；N=8 负载下动态功耗降到 {{v:saif_dyn_8}} W，因为多数周期在倒数阶段，exp 流水线空闲；（3）OOC 实现不含 I/O 缓冲，功耗不含 I/O。
+说明：（1）器件静态功耗 {{v:p_static}} W 占总功耗的大部分，这是 Zynq-7020 整片的静态功耗而不是本模块的，所以同时给出“仅动态”口径；（2）SAIF 标注（网表仿真翻转率，匹配 {{v:saif_match}} 个网络，置信度 High）与向量无关估算在主负载下接近：动态 {{v:saif_dyn_128}} W 对 {{v:p_dyn}} W；N=8 负载下动态功耗降到 {{v:saif_dyn_8}} W，因为多数周期在倒数阶段，exp 流水线空闲；（3）OOC 实现不含 I/O 缓冲，功耗不含 I/O，也不是上板实测；（4）`pla_n128` 是 h=0.5；验收点 `pla_n128_h025` 的 SAIF 动态功耗为 {{v:saif_h025_dyn}} W。表中“SAIF 匹配”是 `read_saif` 的 Design nets matched，与 `report_power` 的网络统计不是同一个数。（5）online 的 SAIF 动态功耗为 {{v:on_saif_dyn}} W（匹配 {{v:on_saif_match}}），见 `results/power_saif_full_online.md`。这些都是工具估算，不是上板实测。
 
 ### 5.4 设计空间：h / iters 扫描与 Pareto
 
@@ -290,7 +311,7 @@ golden 扫描（`scripts/run_sweep.py`）：每个 (N, 分布) 组合 {{v:sweep_
 
 ![图 5-3 整数 exp 近似的误差：(a) 全部 Q8.8 取值上的相对误差；(b) INT8 输入实际可达取值点上的绝对误差](figs/fig_exp_err.png)
 
-结论一（分段数）：h 每减半，MAX abs 下降约 3–4 倍，到 h=0.25 触及输出量化底（{{v:err_h025_lsb}} LSB，其中随机向量最坏 {{v:errr_h025_lsb}} LSB，1 LSB 的最坏值来自 1.0→255/256 的饱和）。规格默认的 h=0.5 为 {{v:err_h05_lsb}} LSB，**{{v:ok_h05}}** “MAX ≤ 1/256”的验收指标；h=0.25 与 h=0.125 **{{v:ok_h025}}**。而面积几乎不随 h 变化：单路线综合 h=0.5/0.25/0.125 分别为 {{v:lut_h05}}/{{v:lut_h025}}/{{v:lut_h0125}} LUT（h=0.5→0.25 只多 {{v:d_lut_h025_vs_h05}} 个 LUT）。原因是系数 ROM 本身很小（16–128 项），用 LUT 实现只占几十个 LUT；并且 INT8 输入、S=1/8 时域内只有 129 个取值点，t 的低 5 位恒为 0。h=0.125 时 t 恒为 0，PLA 退化为逐点查表（图 5-3(b) 中 h=0.125 的误差只剩系数舍入的 ±0.5 LSB@Q0.16）。**所以推荐工作点是 h=0.25（或 0.125），把 h=0.5 作为默认值并没有面积上的理由。**
+结论一（分段数）：h 每减半，MAX abs 下降约 2.4–3.3 倍，到 h=0.25 触及输出量化底（{{v:err_h025_lsb}} LSB，其中随机向量最坏 {{v:errr_h025_lsb}} LSB，1 LSB 的最坏值来自 1.0→255/256 的饱和）。规格默认的 h=0.5 为 {{v:err_h05_lsb}} LSB，**{{v:ok_h05}}** “MAX ≤ 1/256”的验收指标；h=0.25 与 h=0.125 **{{v:ok_h025}}**。而面积几乎不随 h 变化：单路线综合 h=0.5/0.25/0.125 分别为 {{v:lut_h05}}/{{v:lut_h025}}/{{v:lut_h0125}} LUT（h=0.5→0.25 只多 {{v:d_lut_h025_vs_h05}} 个 LUT）。原因是系数 ROM 本身很小（16–128 项），用 LUT 实现只占几十个 LUT；并且 INT8 输入、S=1/8 时域内只有 129 个取值点，t 的低 5 位恒为 0。h=0.125 时 t 恒为 0，PLA 退化为逐点查表（图 5-3(b) 中 h=0.125 的误差只剩系数舍入的 ±0.5 LSB@Q0.16）。**所以推荐工作点是 h=0.25（或 0.125），把 h=0.5 作为默认值并没有面积上的理由。**
 
 结论二（i-exp vs PLA）：i-exp 的最坏误差 {{v:err_iexp_lsb}} LSB，略超 1 LSB（{{v:ok_iexp}}指标），P99 与 PLA h=0.25 相当。面积上 i-exp 单路线为 {{v:lut_iexp}} LUT / {{v:ff_iexp}} FF / {{v:dsp_iexp}} DSP，比 PLA h=0.25（{{v:lut_h025}} LUT / {{v:ff_h025}} FF / {{v:dsp_h025}} DSP）多 {{v:d_lut_iexp_vs_h025}} LUT、{{v:d_ff_iexp_vs_h025}} FF、少 1 个 DSP，流水更深（9 级对 6 级），每向量多 6 拍。禁用 DSP 的纯 LUT 口径下，PLA h=0.5 为 {{v:lut_nd_pla}} LUT，i-exp 为 {{v:lut_nd_iexp}} LUT，PLA 仍然更小。在这个输入位宽下，“无 ROM”并不划算：ROM 只有 2 Kbit 且被综合成几十个 LUT，而替代它的常数除法、平方和常数乘法更贵。图 5-2 中 Pareto 前沿上只有 PLA 的点（i-exp 仅在“ROM 容量”这一轴上占优）。
 
@@ -335,7 +356,7 @@ CPU 基线（本机实测，单线程，批量约 2²⁰ 元素，多次取最�
 
 {{inc:results/online_eval.md#A.}}
 
-base-2 与 base-e 的函数差异如下——base-2 softmax 等价于 softmax(x·ln2)，**不是 e 底 softmax 的近似**；用于注意力归一化时需把 1/ln2 折进输入缩放或像 Softermax 那样微调模型：
+base-2 与 base-e 的函数差异如下（最大绝对差与使用口径见下表说明）：
 
 {{inc:results/online_eval.md#B.}}
 
@@ -350,7 +371,7 @@ base-2 与 base-e 的函数差异如下——base-2 softmax 等价于 softmax(x�
 | WNS @5 ns | {{v:wns}} ns | {{v:on_wns}} ns（{{v:on_met}}） |
 | 总功耗 / 动态（向量无关估算） | {{v:p_total}} / {{v:p_dyn}} W | {{v:on_p_total}} / {{v:on_p_dyn}} W |
 
-online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍 N 拍 + 倒数 {{v:s_recip_128}} 拍与流水充排。N=128 时 {{v:on_melem_128}} Melem/s、{{v:on_us_128}} µs/vector、{{v:on_pj_tot_128}} pJ/op、{{v:on_gopsw_tot_128}} GOPS/W（总功耗口径）；仅动态口径 {{v:on_pj_dyn_128}} pJ/op、{{v:on_gopsw_dyn_128}} GOPS/W。功耗取 full_online 构建的向量无关估算，未做 SAIF 标注。EN_ONLINE=0 的默认构建不含该路径，4.3 的 n8/n64/n128/n256/misc/var_* 各组证实与 MVP 逐位一致。
+online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍 N 拍 + 倒数 {{v:s_recip_128}} 拍与流水充排。N=128 时 {{v:on_melem_128}} Melem/s、{{v:on_us_128}} µs/vector、{{v:on_pj_tot_128}} pJ/op、{{v:on_gopsw_tot_128}} GOPS/W（总功耗口径）；仅动态口径 {{v:on_pj_dyn_128}} pJ/op、{{v:on_gopsw_dyn_128}} GOPS/W。向量无关估算见上表；同网表 SAIF（online_n128）动态 {{v:on_saif_dyn}} W，匹配 {{v:on_saif_match}}。EN_ONLINE=0 的默认构建不含该路径，4.3 的 n8/n64/n128/n256/misc/var_* 各组证实与 MVP 逐位一致。
 
 **与已发表单 pass 路线对照。** Softermax（7 nm）与 TEA-S（90 nm）均以 base-2 + online 实现单 pass；本设计在 FPGA 上以 INT8/Q0.8 精度验证同一思路：帧周期从 3N+67 降到 2N+56，面积增量仅 {{v:d_on_lut}} LUT / {{v:d_on_ff}} FF——共享乘法器与倒数单元完全复用，新增的只是累加器、8 项小表与控制。工艺/位宽/PE 数差异同 5.5 的口径说明，不直接比绝对值。
 
@@ -376,7 +397,9 @@ online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍
 
 **F3 工具使用问题（xsim）。** ① 通过 .bat 包装调用 `xsim -testplusarg STIM=文件` 报 “Expected a switch but found e”：cmd.exe 把 `=` 当作参数分隔符，参数被拆开；修复为给含 `=` 的参数加引号（`scripts/common.py`）。② `$dumpfile(reg变量)` 生成了名为 `dcv` 的文件（字符串被截断并反序），改用字面量文件名。③ SAIF 功耗脚本里多写了一条不带对象的 `report_switching_activity`，导致 report_power 没有执行，删掉后重跑得到功耗。证据：`logs/failures/F0_*`、`F3_*`、`F4_*`。
 
-**没有发生的失败。** RTL 功能在首次仿真即与 golden 逐位一致（单元穷举与顶层回归均一次通过），开发过程中没有出现功能 bug，所以这里不编造功能类失败记录。验收指标上的偏差（规格默认 h=0.5 达不到 1 LSB、i-exp 略超 1 LSB）是算法层面的事实，已在摘要与 5.4 如实报告。
+**F5 输入 delay 约束未生效（评审复查发现，已修复）。** 现象：`scripts/synth.tcl` 把 `remove_from_collection` 写进 XDC。Vivado 2019.2 报 `CRITICAL WARNING [Designutils 20-1307]`，整句 `set_input_delay` 被丢弃。`syn/full/timing_route.rpt` 曾显示 29 个输入端口没有 input delay，输出 delay 为 0 缺失。当时的 WNS=+0.809 ns（full）与 +0.326 ns（full_online）只覆盖内部与输出路径，不能称为完整接口时序收敛。定位：对照 `constraints.xdc` 与 `vivado.log`。本机 batch Tcl 里这个命令同样不存在（`invalid command name`），所以不能改到脚本里继续用。修复：XDC 用显式 `get_ports` 列表写输入建立时间（周期的 20%）和输出延迟，综合后再遍历 `[all_inputs]` 补施加；输入 hold 设 `set_false_path`，避免 OOC 虚拟时钟 0 源延迟对片内约 1.7 ns 时钟插入延迟造成的虚假违例（见 5.1）。实现后 `check_timing` 要求 `no input delay` 为 0，否则脚本以非零码退出。证据：`logs/failures/F5_input_delay_xdc/`。修复后的 WNS、资源与“输入delay缺失”以 5.1 的当次 `syn/full`、`syn/full_online` 为准，不沿用修复前的 +0.809 ns。
+
+**没有发生的失败。** RTL 功能在首次仿真即与 golden 逐位一致（单元穷举与顶层回归均一次通过），开发过程中没有出现功能 bug，所以这里不编造功能类失败记录。验收指标上的偏差（规格默认 h=0.5 达不到 1 LSB、i-exp 略超 1 LSB、P99 未在所有 N 上 ≤0.5 LSB）是算法层面的事实，已在摘要与 5.4 如实报告。
 
 ### 6.2 AI 使用声明（课程注(9)）
 
@@ -390,10 +413,11 @@ online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍
 | 数据与图表 | 编写扫描、基线、作图脚本 | 报告中的数字由脚本从结果文件填入（`scripts/build_report.py`），不手抄 | 编造数据（禁止） |
 | 文字 | 起草本报告 | 作者逐节审阅并对内容负责 | 表述不准确 |
 
-项目后续经历两个接续阶段，范围同样如实声明：
+项目后续经历三个接续阶段，范围同样如实声明：
 
 - **Devin（Gemini 4 Hydrogen XHigh）**：P0 收尾（README、md2docx 渲染修复、资源图嵌入）、online 加分项补丁的应用与快速回归验证；因 Devin 账户周额度耗尽中断。
 - **OpenCode（Qwen4 Max Preview）**：全量回归、full_online 综合、online_eval 误差评估、报告集成（摘要、3.3、4.4、5.6、6.2、6.5）与最终 run_all 验收。
+- **OpenCode（Grok 4.7）**：评审修订——F5 输入约束修复、验收配置卡、P99/float64 口径、脚本门禁与哈希、SAIF 纳入 run_all、扫描表重刷、README 与报告口径对齐。复核方式为对照 `syn/*/summary.txt` 与 `results/`；风险是旧批次数字混入，已用完整 run_all 消除。不新编数据。
 
 online 路线的 RTL、扩展 golden 与补丁脚本由第一阶段 Devin（Claude Fable 5.2 Max）起草，接续阶段审查后应用并验证。所有阶段均遵循同一原则：报告数字由脚本从实测结果文件生成，不手抄、不编造。
 
@@ -401,7 +425,14 @@ online 路线的 RTL、扩展 golden 与补丁脚本由第一阶段 Devin（Clau
 
 ### 6.3 贡献说明（课程注(7)）
 
-本项目为个人完成，无其他组员。作者负责选题、任务定义与验收标准、对 AI 产出的审查与取舍，并对提交内容负责；实现工作中 AI 的参与范围见 6.2。
+本项目为个人完成，无其他组员。AI 生成了全部 RTL 与大部分脚本（见 6.2），下面只列作者实际承担的工作，不把 AI 写的模块记成手写：
+
+- 选题与范围：题 13 Softmax 单算子，不做完整 Attention，RMSNorm 明确不做。
+- 验收口径：与未改动的资料包 golden 逐位比对；推荐/验收工作点定为 PLA h=0.25、iters=4，而不是资料包默认的 h=0.5；200 MHz；online 的误差必须对 FP base-2，不能对 e 底。
+- 审查过并保留的取舍：流式归约代替字面归约树（what-if 数据）、共享乘法器与 rm=r−1、OUT 遍重算、不把未达标配置写成达标、不把工具估算功耗写成上板实测。
+- 作者拍板的具体决策：验收工作点用 h=0.25 而不是资料包默认 h=0.5；F5 的输入 hold 用 OOC `false_path`，不把虚假违例修进 RTL；不把 h=0.5 的 SAIF 写成推荐配置能效；P99 未闭合如实披露而不改 golden；误差参照注明 float64；脚本必须 fail-fast 并生成哈希，不接受假 PASS。
+- 作者审查过的实验：what-if 归约树综合（2304/4846 LUT vs 整机 694 LUT）、h/iters Pareto 扫描、online 帧周期 452→313 拍、F1 四版时序演进、F5 约束修复前后对比。
+- 对提交内容负责。答辩时需要能讲清上述取舍、F1 时序修复和 F5 输入约束，并能运行 `run_regression.bat`。
 
 ### 6.4 复现说明
 
@@ -414,13 +445,15 @@ run_sweep.bat               h/iters 扫描表 + RTL 关键点复核 + Pareto 图
 python scripts/run_all.py   依次执行以上三步 + 门级功耗 + CPU 基线 + 作图 + 生成报告
 ```
 
-各步骤输出：`results/*.md|csv|json`（汇总表）、`report/figs/*.png`、`syn/<变体>/`（Vivado 日志与报告）、`sim/<组>/sim.log`。随机种子固定，回归结果可逐位复现；综合结果在同一工具版本下可复现。目录与文件清单见 `README.md`。
+各步骤输出：`results/*.md|csv|json`（汇总表）、`report/figs/*.png`、`syn/<变体>/`（Vivado 日志与报告）、`sim/<组>/sim.log`。`results/regression_hashes.txt` 由 `run_regression.py` 在回归结束时自动生成；其中 `sim.log` 含时间戳，重跑后哈希会变，`stim.txt` / `rtl_out.txt` 在种子不变时应保持不变。随机种子固定，回归结果可逐位复现；综合结果在同一工具版本下可复现。目录与文件清单见 `README.md`。
 
 ### 6.5 遗留问题与未完成项
 
 - 加分项 **RMSNorm 复用（cfg_mode=2）** 未实现：需要新的定点 golden（rsqrt 的 LOD+NR 定点化）与单独的误差论证，留作后续工作。online 单 pass 加分项已完成（见 5.6）。
-- 规格默认的 h=0.5 不满足“MAX ≤ 1/256”；满足该指标需取 h≤0.25（硬件已支持，面积代价见 5.4）。
-- 未做上板测试、GPU 基线与 ASIC 综合；功耗为工具估算值。
+- 资料包规格默认的 h=0.5 不满足“MAX ≤ 1/256”；满足该指标需取 h≤0.25（硬件已支持，面积代价见 5.4）。TB 复位默认已改为 `cfg_h=2`（h=0.25）；激励文件仍逐帧写入 h，回归覆盖不变。
+- P99≤0.5 LSB 在 N=8/64 未闭合（见 4.4）。
+- 未做上板测试、GPU 基线与 ASIC 综合；功耗为 Vivado 估算值。h=0.25 与 online 均已有 SAIF（见 5.3、5.6），h=0.5 负载仅作对照。
+- 姓名、学号、院系、指导教师需在提交前填写（环境变量 `REPORT_AUTHOR` 等，或直接改封面）。elearning 上传不在本仓库内。
 - 输出和不严格归一（2.2）。
 
 ## 参考文献

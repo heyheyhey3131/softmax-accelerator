@@ -1,15 +1,15 @@
 [baseline] CPU: 12th Gen Intel(R) Core(TM) i5-1240P | numpy 2.3.5
-[baseline] fp32       N=  8 batch=131072 :    41.74 Melem/s    23.96 ns/elem
-[baseline] fixed_fp32 N=  8 batch=131072 :    12.99 Melem/s    77.00 ns/elem
-[baseline] golden_int N=  8 batch=131072 :     8.04 Melem/s   124.36 ns/elem
-[baseline] fp32       N= 64 batch= 16384 :    72.95 Melem/s    13.71 ns/elem
-[baseline] fixed_fp32 N= 64 batch= 16384 :    15.54 Melem/s    64.37 ns/elem
-[baseline] golden_int N= 64 batch= 16384 :     9.48 Melem/s   105.54 ns/elem
-[baseline] fp32       N=128 batch=  8192 :    91.67 Melem/s    10.91 ns/elem
-[baseline] fixed_fp32 N=128 batch=  8192 :    16.31 Melem/s    61.31 ns/elem
-[baseline] golden_int N=128 batch=  8192 :     9.62 Melem/s   103.92 ns/elem
-[baseline] fp32       N=256 batch=  4096 :    81.90 Melem/s    12.21 ns/elem
-[baseline] fixed_fp32 N=256 batch=  4096 :    16.36 Melem/s    61.12 ns/elem
-[baseline] golden_int N=256 batch=  4096 :     9.72 Melem/s   102.92 ns/elem
+[baseline] fp32       N=  8 batch=131072 :    27.92 Melem/s    35.82 ns/elem
+[baseline] fixed_fp32 N=  8 batch=131072 :    11.52 Melem/s    86.79 ns/elem
+[baseline] golden_int N=  8 batch=131072 :     7.45 Melem/s   134.16 ns/elem
+[baseline] fp32       N= 64 batch= 16384 :   111.10 Melem/s     9.00 ns/elem
+[baseline] fixed_fp32 N= 64 batch= 16384 :    15.13 Melem/s    66.12 ns/elem
+[baseline] golden_int N= 64 batch= 16384 :     8.71 Melem/s   114.76 ns/elem
+[baseline] fp32       N=128 batch=  8192 :    58.54 Melem/s    17.08 ns/elem
+[baseline] fixed_fp32 N=128 batch=  8192 :    15.47 Melem/s    64.63 ns/elem
+[baseline] golden_int N=128 batch=  8192 :     9.03 Melem/s   110.74 ns/elem
+[baseline] fp32       N=256 batch=  4096 :    60.89 Melem/s    16.42 ns/elem
+[baseline] fixed_fp32 N=256 batch=  4096 :    15.93 Melem/s    62.78 ns/elem
+[baseline] golden_int N=256 batch=  4096 :     9.08 Melem/s   110.13 ns/elem
 [baseline] sgemm 512x512 single thread: 0.0159 ns per multiply-accumulate
 [baseline] -> results/cpu_baseline.md

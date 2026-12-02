@@ -1,28 +1,29 @@
-[regress 17:10:15] ROM check: PASS
-[regress 17:10:21] unit exp_unit  : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 errs=0
-[regress 17:10:28] unit recip     : PASS  recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0 | recip latency (start->done, iters=4): min=42 max=42 cycles
-[regress 17:10:41] generated n8          :  32102 vectors (12.7s)
-[regress 17:10:57] generated n64         :  32102 vectors (16.4s)
-[regress 17:11:18] generated n128        :  32102 vectors (20.2s)
-[regress 17:11:43] generated n256        :  32102 vectors (25.5s)
-[regress 17:11:44] generated misc        :   2265 vectors (1.2s)
-[regress 17:11:46] generated var_pla_h0  :   2472 vectors (1.4s)
-[regress 17:11:47] generated var_pla_h1  :   2472 vectors (1.5s)
-[regress 17:11:49] generated var_pla_h2  :   2472 vectors (1.5s)
-[regress 17:11:50] generated var_pla_h3  :   2472 vectors (1.4s)
-[regress 17:11:51] generated var_iexp    :   2472 vectors (1.4s)
-[regress 17:11:57] generated online      :  13472 vectors (5.8s)
-[regress 17:11:57] running 11 xsim jobs (5 in parallel) ...
-[regress 17:22:08] group n8          : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 53s
-[regress 17:22:19] group n64         : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 184s
-[regress 17:22:34] group n128        : PASS  TB[vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 318s
-[regress 17:22:56] group n256        : PASS  TB[vectors=32102 bad_vectors=0 elems=8218112 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 599s
-[regress 17:22:57] group misc        : PASS  TB[vectors=2265 bad_vectors=0 elems=179280 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 18s
-[regress 17:22:58] group var_pla_h0  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 15s
-[regress 17:22:59] group var_pla_h1  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 19s
-[regress 17:23:00] group var_pla_h2  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 20s
-[regress 17:23:01] group var_pla_h3  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 23s
-[regress 17:23:03] group var_iexp    : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 23s
-[regress 17:23:09] group online      : PASS  TB[vectors=13472 bad_vectors=0 elems=1498807 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 88s
-[regress 17:23:10] summary -> results/regression_summary.md  (775s total)
-[regress 17:23:10] REGRESSION PASS : 156505 vectors, 17725639 elements
+[regress 20:54:05] ROM check: PASS
+[regress 20:54:30] unit exp_unit  : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 errs=0
+[regress 20:54:38] unit recip     : PASS  recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0£»recip latency (start->done, iters=4): min=42 max=42 cycles
+[regress 20:54:54] generated n8          :  32102 vectors (16.6s)
+[regress 20:55:14] generated n64         :  32102 vectors (20.1s)
+[regress 20:55:39] generated n128        :  32102 vectors (24.1s)
+[regress 20:56:08] generated n256        :  32102 vectors (29.3s)
+[regress 20:56:09] generated misc        :   2265 vectors (1.6s)
+[regress 20:56:11] generated var_pla_h0  :   2472 vectors (1.7s)
+[regress 20:56:13] generated var_pla_h1  :   2472 vectors (1.8s)
+[regress 20:56:15] generated var_pla_h2  :   2472 vectors (1.7s)
+[regress 20:56:16] generated var_pla_h3  :   2472 vectors (1.7s)
+[regress 20:56:18] generated var_iexp    :   2472 vectors (1.7s)
+[regress 20:56:24] generated online      :  13472 vectors (6.4s)
+[regress 20:56:24] running 11 xsim jobs (5 in parallel) ...
+[regress 21:07:48] group n8          : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 60s
+[regress 21:08:03] group n64         : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 202s
+[regress 21:08:21] group n128        : PASS  TB[vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 365s
+[regress 21:08:46] group n256        : PASS  TB[vectors=32102 bad_vectors=0 elems=8218112 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 667s
+[regress 21:08:47] group misc        : PASS  TB[vectors=2265 bad_vectors=0 elems=179280 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 19s
+[regress 21:08:48] group var_pla_h0  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 21s
+[regress 21:08:49] group var_pla_h1  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 21s
+[regress 21:08:51] group var_pla_h2  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 20s
+[regress 21:08:52] group var_pla_h3  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 20s
+[regress 21:08:53] group var_iexp    : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 23s
+[regress 21:09:01] group online      : PASS  TB[vectors=13472 bad_vectors=0 elems=1498807 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 98s
+[regress 21:09:02] hashes -> results/regression_hashes.txt
+[regress 21:09:02] summary -> results/regression_summary.md  (897s total)
+[regress 21:09:02] REGRESSION PASS : 156505 vectors, 17725639 elements

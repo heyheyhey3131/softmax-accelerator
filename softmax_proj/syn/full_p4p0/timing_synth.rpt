@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec  1 17:34:25 2026
+| Date         : Wed Dec  2 21:20:54 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_p4p0/timing_synth.rpt
 | Design       : softmax_top
@@ -76,7 +76,7 @@ Table of Contents
 
 5. checking no_input_delay
 --------------------------
- There are 29 input ports with no input delay specified. (HIGH)
+ There are 0 input ports with no input delay specified.
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
@@ -128,7 +128,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-     -0.346       -4.869                     34                 1892        0.200        0.000                      0                 1892        0.750        0.000                       0                   689  
+     -0.346       -4.914                     35                 2038        0.200        0.000                      0                 1892        0.750        0.000                       0                   689  
 
 
 Timing constraints are not met.
@@ -151,7 +151,7 @@ clk    {0.000 2.000}        4.000           250.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk                -0.346       -4.869                     34                 1892        0.200        0.000                      0                 1892        0.750        0.000                       0                   689  
+clk                -0.346       -4.914                     35                 2038        0.200        0.000                      0                 1892        0.750        0.000                       0                   689  
 
 
 ------------------------------------------------------------------------------------------------
@@ -182,7 +182,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk
   To Clock:  clk
 
-Setup :           34  Failing Endpoints,  Worst Slack       -0.346ns,  Total Violation       -4.869ns
+Setup :           35  Failing Endpoints,  Worst Slack       -0.346ns,  Total Violation       -4.914ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.200ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        0.750ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------

@@ -1,5 +1,25 @@
 # 题13 Softmax 加速器 · 交接文档（供任意模型继续开发）
 
+> **阅读顺序**：下文 §0 至 §0.1 是 2026-12-01 17:55 之前的交付记录，其中 WNS=+0.809 ns 没有约束输入 delay，不能当作完整接口时序。
+
+## 0.2 评审修订（2026-12-01 21:00）
+
+F5 已修复并重跑 `full`、`full_online`。`remove_from_collection` 在本机 Vivado 2019.2 的 XDC 和 batch Tcl 里都不能用。当前约束是显式 `get_ports` 输入建立时间（周期的 20%）加输出延迟；输入 hold 设 `set_false_path`，因为 OOC 虚拟时钟源延迟为 0，会相对片内约 1.7 ns 时钟插入延迟报出约 0.13 ns 的虚假 hold 违例。
+
+| 变体 | WNS | WHS | 输入 delay 缺失 | LUT / FF / DSP | 违例端点 |
+|---|---:|---:|---:|---|---:|
+| full | +0.807 ns | +0.091 ns | 0 | 694 / 613 / 3 | 0 |
+| full_online | +0.389 ns | +0.032 ns | 0 | 912 / 715 / 3 | 0 |
+
+证据：`syn/full/summary.txt`、`syn/full/timing_route.rpt`、`logs/failures/F5_input_delay_xdc/`。
+
+### 0.3 第四阶段与全量重跑（OpenCode · Grok 4.7，2026-12-02）
+
+12 个综合变体已于 12-02 12:31–12:43 全部按新约束重跑，`input_delay_missing=0`、`out_delay_missing=0`。回归 15:33–15:48 全量重跑（156,505 向量 PASS），`regression_hashes.txt` 由脚本自动生成。报告 §6.2 已补第四阶段声明。根 README 与子 README 的 SAIF 说明、AI 阶段数已统一为四阶段。
+
+最终全量 `run_all.py` 于 2026-12-02 21:41 完成（`failed steps: none`），综合、回归、功耗、扫描、报告为同一批次。12 个变体 `input_delay_missing=0`、`out_delay_missing=0`、无 CRITICAL WARNING。封面姓名/学号仍须作者填写（`REPORT_AUTHOR` 等环境变量）。
+
+
 > 生成时间：2026-12-01 · 前任：Devin（Claude Fable 5.2 Max，会话 `veiled-search`，因订阅额度耗尽被手动中止，累计约 56.7 万 tokens）
 > **MVP 已完整交付并全部验收通过**；剩余工作 = 少量收尾（P0）+ online 单 pass 加分项（P1，补丁已备好未应用）+ RMSNorm 加分项（P2，未开始）+ 最终复跑（P3）。
 > 本文档自包含，可直接作为新模型的任务输入。若 Devin 额度恢复，也可用 `resume_session_id="veiled-search"` 续跑（上下文仍在），但本文档足以让任何模型接手。

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec  1 17:29:46 2026
+| Date         : Wed Dec  2 21:16:14 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/iexp/util_route_hier.rpt
 | Design       : softmax_top

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec  1 17:28:52 2026
+| Date         : Wed Dec  2 21:15:26 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/pla_h0p25/util_route.rpt
 | Design       : softmax_top
@@ -31,8 +31,8 @@ Table of Contents
 +----------------------------+------+-------+-----------+-------+
 |          Site Type         | Used | Fixed | Available | Util% |
 +----------------------------+------+-------+-----------+-------+
-| Slice LUTs                 |  357 |     0 |     53200 |  0.67 |
-|   LUT as Logic             |  298 |     0 |     53200 |  0.56 |
+| Slice LUTs                 |  358 |     0 |     53200 |  0.67 |
+|   LUT as Logic             |  299 |     0 |     53200 |  0.56 |
 |   LUT as Memory            |   59 |     0 |     17400 |  0.34 |
 |     LUT as Distributed RAM |   56 |     0 |           |       |
 |     LUT as Shift Register  |    3 |     0 |           |       |
@@ -69,13 +69,13 @@ Table of Contents
 +--------------------------------------------+------+-------+-----------+-------+
 |                  Site Type                 | Used | Fixed | Available | Util% |
 +--------------------------------------------+------+-------+-----------+-------+
-| Slice                                      |  141 |     0 |     13300 |  1.06 |
-|   SLICEL                                   |   86 |     0 |           |       |
+| Slice                                      |  143 |     0 |     13300 |  1.08 |
+|   SLICEL                                   |   88 |     0 |           |       |
 |   SLICEM                                   |   55 |     0 |           |       |
-| LUT as Logic                               |  298 |     0 |     53200 |  0.56 |
+| LUT as Logic                               |  299 |     0 |     53200 |  0.56 |
 |   using O5 output only                     |    0 |       |           |       |
-|   using O6 output only                     |  228 |       |           |       |
-|   using O5 and O6                          |   70 |       |           |       |
+|   using O6 output only                     |  230 |       |           |       |
+|   using O5 and O6                          |   69 |       |           |       |
 | LUT as Memory                              |   59 |     0 |     17400 |  0.34 |
 |   LUT as Distributed RAM                   |   56 |     0 |           |       |
 |     using O5 output only                   |    0 |       |           |       |
@@ -86,10 +86,10 @@ Table of Contents
 |     using O6 output only                   |    0 |       |           |       |
 |     using O5 and O6                        |    0 |       |           |       |
 | Slice Registers                            |  386 |     0 |    106400 |  0.36 |
-|   Register driven from within the Slice    |  230 |       |           |       |
-|   Register driven from outside the Slice   |  156 |       |           |       |
+|   Register driven from within the Slice    |  231 |       |           |       |
+|   Register driven from outside the Slice   |  155 |       |           |       |
 |     LUT in front of the register is unused |  105 |       |           |       |
-|     LUT in front of the register is used   |   51 |       |           |       |
+|     LUT in front of the register is used   |   50 |       |           |       |
 | Unique Control Sets                        |   34 |       |     13300 |  0.26 |
 +--------------------------------------------+------+-------+-----------+-------+
 * Note: Available Control Sets calculated as Slice Registers / 8, Review the Control Sets Report for more information regarding control sets.

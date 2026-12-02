@@ -10,3 +10,6 @@ wns_endpoint=u_exp/g_pla.u_pla/e_q_reg[10]/R
 wns_logic_levels=3
 wns_datapath_delay=3.534
 tns_failing_endpoints=0
+input_delay_ports=31
+input_delay_missing=0
+io_delay_applied=tcl_after_synth

@@ -1,4 +1,6 @@
 create_clock -name clk -period 3.0 [get_ports clk]
 set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
-set_input_delay  -clock clk 0.600 [remove_from_collection [all_inputs] [get_ports clk]]
 set_output_delay -clock clk 0.600 [all_outputs]
+set_input_delay -clock clk -max 0.600 [get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N[*] cfg_mode[*] cfg_h[*] cfg_iters[*] s_axis_tdata[*]}]
+set_input_delay -clock clk -min 0 [get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N[*] cfg_mode[*] cfg_h[*] cfg_iters[*] s_axis_tdata[*]}]
+set_false_path -hold -from [get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N[*] cfg_mode[*] cfg_h[*] cfg_iters[*] s_axis_tdata[*]}]

@@ -57,6 +57,11 @@ def md_include(spec):
 def collect():
     V = {}
     V["date"] = time.strftime("%Y-%m-%d")
+    # 学籍信息不在工程里，不代填。提交前可设 REPORT_AUTHOR / REPORT_SID / REPORT_DEPT / REPORT_ADVISOR。
+    V["author"] = os.environ.get("REPORT_AUTHOR", "（提交前填写）")
+    V["sid"] = os.environ.get("REPORT_SID", "（提交前填写）")
+    V["dept"] = os.environ.get("REPORT_DEPT", "（提交前填写）")
+    V["advisor"] = os.environ.get("REPORT_ADVISOR", "（提交前填写）")
     # ---------------- regression
     reg = load_json(os.path.join(RES_DIR, "regression.json"))
     V["reg_ok"] = "全部通过" if reg["ok"] else "存在失败"
@@ -113,6 +118,9 @@ def collect():
         V["p4p0_ep"] = p4["fail_endpoints"]
         V["p4p0_viol_ps"] = "%.0f" % max(0.0, -float(p4["wns_ns"]) * 1000)
         V["p4p0_fmax"] = "%.1f" % float(p4["fmax_mhz"])
+        ep = int(p4["fail_endpoints"])
+        V["p4p0_desc"] = ("无违例（WNS %s ns）" % V["p4p0_wns"]) if ep == 0 else (
+            "%d 个端点违例（WNS %s ns）" % (ep, V["p4p0_wns"]))
     # ---------------- power (SAIF)
     pw = {r["workload"]: r for r in read_csv(os.path.join(RES_DIR, "power_saif.csv"))}
     V["saif_total_128"] = pw["pla_n128"]["p_total_w"]
@@ -120,6 +128,15 @@ def collect():
     V["saif_dyn_8"] = pw["pla_n8"]["p_dynamic_w"]
     V["saif_dyn_iexp"] = pw["iexp_n128"]["p_dynamic_w"]
     V["saif_match"] = pw["pla_n128"]["saif_matched"]
+    V["saif_h025_dyn"] = pw.get("pla_n128_h025", {}).get("p_dynamic_w", "未跑")
+    online_csv = os.path.join(RES_DIR, "power_saif_full_online.csv")
+    if os.path.exists(online_csv):
+        opw = {r["workload"]: r for r in read_csv(online_csv)}
+        V["on_saif_dyn"] = opw["online_n128"]["p_dynamic_w"]
+        V["on_saif_match"] = opw["online_n128"]["saif_matched"]
+    else:
+        V["on_saif_dyn"] = "未跑"
+        V["on_saif_match"] = "未跑"
     V["gate_frames"] = str(sum(int(r["frames"]) for r in pw.values()))
     V["gate_ok"] = "全部 bit-exact" if all(r["gate_sim"] == "PASS" for r in pw.values()) else "存在失败"
     # ---------------- performance / energy

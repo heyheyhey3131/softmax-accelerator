@@ -1,26 +1,26 @@
-[synth 17:23:10] running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0'] (3 parallel jobs)
-[synth 17:26:10] full            finished rc=0 in 180s
-[synth 17:26:26] pla_h1          finished rc=0 in 172s
-[synth 17:26:48] pla_h0p5        finished rc=0 in 168s
-[synth 17:28:54] pla_h0p25       finished rc=0 in 164s
-[synth 17:29:21] pla_h0p125      finished rc=0 in 166s
-[synth 17:29:49] iexp            finished rc=0 in 169s
-[synth 17:32:39] full_online     finished rc=0 in 225s
-[synth 17:34:00] pla_h0p5_nodsp  finished rc=0 in 279s
-[synth 17:34:26] iexp_nodsp      finished rc=0 in 277s
-[synth 17:36:17] full_p4p0       finished rc=0 in 218s
-[synth 17:37:51] full_p3p5       finished rc=0 in 231s
-[synth 17:38:12] full_p3p0       finished rc=0 in 226s
-[synth 17:38:12] full            T=5.00ns WNS=+0.809 WHS=+0.087 Fmax=238.6MHz LUT=695 FF=613 DSP=3 BRAM=0.0 P=0.125W (dyn 0.022W) MET
-[synth 17:38:12] pla_h1          T=5.00ns WNS=+0.772 WHS=+0.111 Fmax=236.5MHz LUT=351 FF=381 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 17:38:12] pla_h0p5        T=5.00ns WNS=+0.635 WHS=+0.114 Fmax=229.1MHz LUT=355 FF=387 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 17:38:12] pla_h0p25       T=5.00ns WNS=+0.789 WHS=+0.078 Fmax=237.5MHz LUT=357 FF=386 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 17:38:12] pla_h0p125      T=5.00ns WNS=+0.758 WHS=+0.056 Fmax=235.7MHz LUT=377 FF=385 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 17:38:12] iexp            T=5.00ns WNS=+0.684 WHS=+0.036 Fmax=231.7MHz LUT=521 FF=493 DSP=2 BRAM=0.0 P=0.12W (dyn 0.018W) MET
-[synth 17:38:12] full_online     T=5.00ns WNS=+0.326 WHS=+0.035 Fmax=213.9MHz LUT=914 FF=732 DSP=3 BRAM=0.0 P=0.129W (dyn 0.026W) MET
-[synth 17:38:12] pla_h0p5_nodsp  T=5.00ns WNS=-3.125 WHS=+0.034 Fmax=123.1MHz LUT=1199 FF=689 DSP=0 BRAM=0.0 P=0.15W (dyn 0.047W) VIOLATED
-[synth 17:38:12] iexp_nodsp      T=5.00ns WNS=-3.386 WHS=+0.076 Fmax=119.2MHz LUT=1281 FF=730 DSP=0 BRAM=0.0 P=0.15W (dyn 0.047W) VIOLATED
-[synth 17:38:12] full_p4p0       T=4.00ns WNS=-0.035 WHS=+0.043 Fmax=247.8MHz LUT=701 FF=664 DSP=3 BRAM=0.0 P=0.133W (dyn 0.03W) VIOLATED
-[synth 17:38:12] full_p3p5       T=3.50ns WNS=-0.393 WHS=+0.059 Fmax=256.9MHz LUT=712 FF=646 DSP=3 BRAM=0.0 P=0.136W (dyn 0.033W) VIOLATED
-[synth 17:38:12] full_p3p0       T=3.00ns WNS=-0.769 WHS=+0.089 Fmax=265.3MHz LUT=735 FF=646 DSP=3 BRAM=0.0 P=0.142W (dyn 0.039W) VIOLATED
-[synth 17:38:12] summary -> results/synth_summary.md
+[synth 21:09:02] running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0'] (3 parallel jobs)
+[synth 21:12:31] full            finished rc=0 in 209s
+[synth 21:12:39] pla_h1          finished rc=0 in 192s
+[synth 21:12:58] pla_h0p5        finished rc=0 in 186s
+[synth 21:15:29] pla_h0p25       finished rc=0 in 177s
+[synth 21:15:50] pla_h0p125      finished rc=0 in 174s
+[synth 21:16:16] iexp            finished rc=0 in 174s
+[synth 21:19:07] full_online     finished rc=0 in 218s
+[synth 21:20:42] pla_h0p5_nodsp  finished rc=0 in 288s
+[synth 21:21:18] iexp_nodsp      finished rc=0 in 299s
+[synth 21:23:02] full_p4p0       finished rc=0 in 235s
+[synth 21:24:37] full_p3p5       finished rc=0 in 235s
+[synth 21:25:46] full_p3p0       finished rc=0 in 268s
+[synth 21:25:46] full            T=5.00ns WNS=+0.807 WHS=+0.091 Fmax=238.5MHz LUT=694 FF=613 DSP=3 BRAM=0.0 P=0.125W (dyn 0.022W) MET
+[synth 21:25:46] pla_h1          T=5.00ns WNS=+0.659 WHS=+0.096 Fmax=230.4MHz LUT=353 FF=381 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 21:25:46] pla_h0p5        T=5.00ns WNS=+0.612 WHS=+0.114 Fmax=227.9MHz LUT=356 FF=387 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 21:25:46] pla_h0p25       T=5.00ns WNS=+0.787 WHS=+0.078 Fmax=237.4MHz LUT=358 FF=386 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 21:25:46] pla_h0p125      T=5.00ns WNS=+0.758 WHS=+0.056 Fmax=235.7MHz LUT=379 FF=385 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 21:25:46] iexp            T=5.00ns WNS=+0.626 WHS=+0.077 Fmax=228.6MHz LUT=521 FF=493 DSP=2 BRAM=0.0 P=0.12W (dyn 0.018W) MET
+[synth 21:25:46] full_online     T=5.00ns WNS=+0.389 WHS=+0.032 Fmax=216.9MHz LUT=912 FF=715 DSP=3 BRAM=0.0 P=0.128W (dyn 0.025W) MET
+[synth 21:25:46] pla_h0p5_nodsp  T=5.00ns WNS=-3.352 WHS=+0.075 Fmax=119.7MHz LUT=1198 FF=750 DSP=0 BRAM=0.0 P=0.154W (dyn 0.05W) VIOLATED
+[synth 21:25:46] iexp_nodsp      T=5.00ns WNS=-3.311 WHS=+0.075 Fmax=120.3MHz LUT=1290 FF=720 DSP=0 BRAM=0.0 P=0.15W (dyn 0.046W) VIOLATED
+[synth 21:25:46] full_p4p0       T=4.00ns WNS=+0.023 WHS=+0.015 Fmax=251.4MHz LUT=703 FF=664 DSP=3 BRAM=0.0 P=0.133W (dyn 0.03W) MET
+[synth 21:25:46] full_p3p5       T=3.50ns WNS=-0.409 WHS=+0.058 Fmax=255.8MHz LUT=714 FF=646 DSP=3 BRAM=0.0 P=0.136W (dyn 0.033W) VIOLATED
+[synth 21:25:46] full_p3p0       T=3.00ns WNS=-0.795 WHS=+0.025 Fmax=263.5MHz LUT=737 FF=671 DSP=3 BRAM=0.0 P=0.144W (dyn 0.041W) VIOLATED
+[synth 21:25:46] summary -> results/synth_summary.md

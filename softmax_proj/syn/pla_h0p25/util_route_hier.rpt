@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec  1 17:28:52 2026
+| Date         : Wed Dec  2 21:15:26 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/pla_h0p25/util_route_hier.rpt
 | Design       : softmax_top
@@ -21,8 +21,8 @@ Table of Contents
 +---------------------+-------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 |       Instance      |       Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +---------------------+-------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-| softmax_top         |             (top) |        357 |        298 |      56 |    3 | 386 |      0 |      0 |            3 |
-|   (softmax_top)     |             (top) |         53 |         51 |       0 |    2 | 103 |      0 |      0 |            0 |
+| softmax_top         |             (top) |        358 |        299 |      56 |    3 | 386 |      0 |      0 |            3 |
+|   (softmax_top)     |             (top) |         54 |         52 |       0 |    2 | 103 |      0 |      0 |            0 |
 |   u_exp             |  softmax_exp_unit |         73 |         72 |       0 |    1 | 120 |      0 |      0 |            1 |
 |     g_pla.u_pla     |   softmax_exp_pla |         71 |         70 |       0 |    1 | 109 |      0 |      0 |            1 |
 |       (g_pla.u_pla) |   softmax_exp_pla |         50 |         49 |       0 |    1 | 109 |      0 |      0 |            1 |
