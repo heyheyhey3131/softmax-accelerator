@@ -57,4 +57,4 @@ cd softmax_proj
 
 - 📄 最终报告：[`softmax_proj/report/report.docx`](softmax_proj/report/report.docx)（[Markdown 版](softmax_proj/report/report.md)）
 - 报告含：背景与加速必要性论证、≥3 候选方案对比、微架构/定点细节、双轨验证、三级能效对比、h/iters Pareto、**真实工具失败记录与修复**（F1 时序违例等）、**AI 使用声明**。
-- 本项目在作者任务书下由 AI 编程智能体完成大部分实现（Devin · Claude Fable 5.2 Max → Devin · Gemini 4 Hydrogen XHigh → OpenCode · Qwen4 Max Preview → OpenCode · Grok 4.7 四阶段接续），全部数据来自本机实际工具运行，声明范围见报告 §6.2 与 [HANDOFF.md](HANDOFF.md)。作者对提交内容负责。
+- 本项目在作者任务书下由 AI 编程智能体完成大部分实现（Devin · Claude Fable 5.2 Max → Devin · Gemini 4 Hydrogen XHigh → OpenCode · Qwen4 Max Preview → OpenCode · Grok 4.7 四阶段接续），全部数据来自本机实际工具运行，声明范围见报告 §6.2 与 [HANDOFF.md](HANDOFF.md)。小组共 4 人，全体组员对提交内容负责，逐人贡献见报告 §6.3。

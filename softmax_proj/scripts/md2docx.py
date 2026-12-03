@@ -175,7 +175,9 @@ def set_metadata(doc):
     cp.subject = "先进数字集成电路设计 课程作业 题13"
     cp.category = "课程设计报告"
     cp.comments = "数据由 scripts/build_report.py 从 results/ 自动填入；不手抄、不编造。"
-    author = os.environ.get("REPORT_AUTHOR", "")
+    names = [os.environ.get("REPORT_M%d_NAME" % i, "") for i in range(1, 5)]
+    names = [n for n in names if n and n != "（填写）"]
+    author = os.environ.get("REPORT_AUTHOR") or "、".join(names)
     if author:
         cp.author = author
     now = datetime.datetime.now()

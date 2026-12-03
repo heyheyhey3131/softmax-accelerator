@@ -57,11 +57,14 @@ def md_include(spec):
 def collect():
     V = {}
     V["date"] = time.strftime("%Y-%m-%d")
-    # 学籍信息不在工程里，不代填。提交前可设 REPORT_AUTHOR / REPORT_SID / REPORT_DEPT / REPORT_ADVISOR。
-    V["author"] = os.environ.get("REPORT_AUTHOR", "（提交前填写）")
-    V["sid"] = os.environ.get("REPORT_SID", "（提交前填写）")
-    V["dept"] = os.environ.get("REPORT_DEPT", "（提交前填写）")
-    V["advisor"] = os.environ.get("REPORT_ADVISOR", "（提交前填写）")
+    # 学籍信息不在工程里，不代填。小组共 4 人，学号 11 位。
+    # 提交前设 REPORT_M1_NAME / REPORT_M1_SID … REPORT_M4_NAME / REPORT_M4_SID。
+    for i in range(1, 5):
+        V["m%d_name" % i] = os.environ.get("REPORT_M%d_NAME" % i, "（填写）")
+        V["m%d_sid" % i] = os.environ.get("REPORT_M%d_SID" % i, "（11 位学号）")
+        sid = V["m%d_sid" % i]
+        if sid != "（11 位学号）" and not (sid.isdigit() and len(sid) == 11):
+            print("[report] 警告：组员%d 学号应为 11 位数字，当前为 %r" % (i, sid))
     # ---------------- regression
     reg = load_json(os.path.join(RES_DIR, "regression.json"))
     V["reg_ok"] = "全部通过" if reg["ok"] else "存在失败"
