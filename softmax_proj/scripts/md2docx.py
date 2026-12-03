@@ -142,19 +142,47 @@ def add_toc(doc):
     set_font(par.add_run("__TOC_STATIC__"), size=9)
 
 
+def add_bookmark(paragraph, name, bid):
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(bid))
+    start.set(qn("w:name"), name)
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(bid))
+    paragraph._p.insert(0, start)
+    paragraph._p.append(end)
+
+
+def add_pageref(paragraph, name):
+    run = paragraph.add_run()
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " PAGEREF %s \\h " % name
+    run._r.append(_fld("begin"))
+    run._r.append(instr)
+    run._r.append(_fld("end"))
+    set_font(run, size=9)
+
+
 def fill_static_toc(doc):
+    # Only headings after the TOC marker. The two title lines sit before it and are not entries.
     headings = []
+    seen = False
     for p in doc.paragraphs:
+        if p.text.strip() == "__TOC_STATIC__":
+            seen = True
+            continue
+        if not seen:
+            continue
         if p.style.name in ("Heading 1", "Heading 2"):
             t = p.text.strip()
             if t and t != "目录":
-                headings.append((p.style.name, t))
+                headings.append((p.style.name, t, "toc_%d" % len(headings)))
     for p in doc.paragraphs:
         if p.text.strip() == "__TOC_STATIC__":
             anchor = p._element
             parent = anchor.getparent()
             cursor = anchor
-            for style_name, title in headings:
+            for style_name, title, bname in headings:
                 new_el = OxmlElement("w:p")
                 cursor.addnext(new_el)
                 cursor = new_el
@@ -163,10 +191,12 @@ def fill_static_toc(doc):
                 np.paragraph_format.space_before = Pt(0)
                 if style_name == "Heading 2":
                     np.paragraph_format.left_indent = Cm(0.5)
-                    set_font(np.add_run(title), size=9)
+                    set_font(np.add_run(title + "  "), size=9)
                 else:
-                    set_font(np.add_run(title), size=10, bold=True)
+                    set_font(np.add_run(title + "  "), size=10, bold=True)
+                add_pageref(np, bname)
             parent.remove(anchor)
+            break
             break
 
 
@@ -228,6 +258,7 @@ def convert(md_path, docx_path):
     i, n = 0, len(lines)
     fig_no = 0
     toc_done = False
+    bookmark_id = 1
     while i < n:
         line = lines[i]
         s = line.strip()
@@ -263,6 +294,9 @@ def convert(md_path, docx_path):
                      color=(0, 0, 0), cjk=CJK_HEAD)
             if level == 1:
                 h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if toc_done and level <= 2:
+                add_bookmark(h, "toc_%d" % (bookmark_id - 1), bookmark_id)
+                bookmark_id += 1
             i += 1
             continue
         m = re.match(r"^!\[(.*?)\]\((.*?)\)\s*$", s)

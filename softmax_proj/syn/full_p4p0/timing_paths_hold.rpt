@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Wed Dec  2 21:23:00 2026
+| Date         : Thu Dec  3 16:56:16 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing -hold -max_paths 3 -nworst 1 -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_p4p0/timing_paths_hold.rpt
 | Design       : softmax_top

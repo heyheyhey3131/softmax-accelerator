@@ -116,7 +116,8 @@ def main():
         if not gate_ok:
             log("%-18s skip power report because gate sim failed" % name)
             rows.append(dict(workload=name, mode=ref.MODE_NAME[mode], hcode=hcode, n=n, dist=dist, frames=frames,
-                             gate_sim="FAIL", p_total_w="", p_dynamic_w="", p_static_w="", confidence="", saif_matched=""))
+                             crit_ok=False, gate_sim="FAIL", p_total_w="", p_dynamic_w="", p_static_w="",
+                             confidence="", saif_matched=""))
             continue
         if os.path.exists(rpt):
             os.remove(rpt)
@@ -132,7 +133,11 @@ def main():
             return mm.group(1) if mm else ""
         if rc != 0 or not os.path.exists(rpt):
             log("%-18s power report failed rc=%d" % (name, rc))
+        crit_ok = not bool(re.search(r"^CRITICAL WARNING", vl, re.M))
+        if not crit_ok:
+            log("%-18s power vivado.log has CRITICAL WARNING" % name)
         row = dict(workload=name, mode=ref.MODE_NAME[mode], hcode=hcode, n=n, dist=dist, frames=frames,
+                   crit_ok=crit_ok,
                    gate_sim="PASS" if gate_ok else "FAIL",
                    p_total_w=grab(r"Total On-Chip Power \(W\)\s*\|\s*([\d.]+)"),
                    p_dynamic_w=grab(r"Dynamic \(W\)\s*\|\s*([\d.]+)"),
@@ -160,7 +165,7 @@ def main():
                      r["p_dynamic_w"], r["p_static_w"], r["confidence"], r["saif_matched"]] for r in rows])]
     with open(os.path.join(RES_DIR, stem + ".md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(md) + "\n")
-    ok = all(r["gate_sim"] == "PASS" and r["p_total_w"] for r in rows)
+    ok = all(r["gate_sim"] == "PASS" and r["p_total_w"] and r.get("crit_ok", True) for r in rows)
     log("-> results/%s.md  (%s)" % (stem, "OK" if ok else "INCOMPLETE"))
     sys.exit(0 if ok else 1)
 

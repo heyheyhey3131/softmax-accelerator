@@ -383,6 +383,9 @@ def main():
         plt.close(fig)
 
     log("tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png")
+    if not a.no_rtl and (not kp or any(not r["bit_exact"] or not r["same_metrics"] for r in kp)):
+        log("RTL keypoint check failed")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

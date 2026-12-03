@@ -1,0 +1,9 @@
+[limitations] -> results/limitations.md
+  N=8   uniform MAX25=1.00 P99=0.97 MAX05=2.38 absorb_exact=82.2% top1=99.9%
+  N=8   attn    MAX25=1.00 P99=0.75 MAX05=2.45 absorb_exact=94.7% top1=99.5%
+  N=64  uniform MAX25=1.00 P99=0.51 MAX05=2.39 absorb_exact=100.0% top1=98.4%
+  N=64  attn    MAX25=1.00 P99=0.50 MAX05=2.34 absorb_exact=99.0% top1=99.9%
+  N=128 uniform MAX25=1.00 P99=0.49 MAX05=2.06 absorb_exact=100.0% top1=97.3%
+  N=128 attn    MAX25=1.00 P99=0.48 MAX05=2.28 absorb_exact=99.2% top1=100.0%
+  N=256 uniform MAX25=1.00 P99=0.48 MAX05=1.42 absorb_exact=100.0% top1=96.6%
+  N=256 attn    MAX25=1.00 P99=0.47 MAX05=2.21 absorb_exact=99.9% top1=100.0%

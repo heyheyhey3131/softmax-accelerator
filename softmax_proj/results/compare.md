@@ -4,9 +4,9 @@
 
 | 实现 | 平台 | 吞吐 Melem/s | GOPS | 功耗 (W) | pJ/op | GOPS/W |
 |---|---|---|---|---|---|---|
-| CPU A) FP32 numpy | 12th Gen Intel(R) Core(TM) i5-1240P | 58.5 | 0.234 | 28（标称 PBP，非实测） | 119585 | 0.008 |
-| CPU B) 定点复现(FP32 执行) | 12th Gen Intel(R) Core(TM) i5-1240P | 15.5 | 0.062 | 28（标称 PBP，非实测） | 452411 | 0.002 |
-| CPU C) golden 整数(int64) | 12th Gen Intel(R) Core(TM) i5-1240P | 9.0 | 0.036 | 28（标称 PBP，非实测） | 775211 | 0.001 |
+| CPU A) FP32 numpy | 12th Gen Intel(R) Core(TM) i5-1240P | 58.2 | 0.233 | 28（标称 PBP，非实测） | 120363 | 0.008 |
+| CPU B) 定点复现(FP32 执行) | 12th Gen Intel(R) Core(TM) i5-1240P | 16.5 | 0.066 | 28（标称 PBP，非实测） | 424942 | 0.002 |
+| CPU C) golden 整数(int64) | 12th Gen Intel(R) Core(TM) i5-1240P | 9.1 | 0.036 | 28（标称 PBP，非实测） | 767304 | 0.001 |
 | 本设计（PLA，N=128，200 MHz） | xc7z020-1，694 LUT / 613 FF / 3 DSP | 56.6 | 0.227 | 0.125（总，向量无关估算） | 552 | 1.81 |
 | 本设计（同上，仅动态功耗口径） | 同上 | 56.6 | 0.227 | 0.022（动态） | 97 | 10.3 |
 

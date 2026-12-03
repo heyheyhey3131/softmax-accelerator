@@ -24,6 +24,7 @@ CASES = [("whatif_max_tree", 256, 8, 0, "max_tree：256×8b 寄存器缓冲 + 8 
 
 def main():
     rows = []
+    failed = False
     for name, n, w, op, desc in CASES:
         outdir = os.path.join(SYN_DIR, name)
         os.makedirs(outdir, exist_ok=True)
@@ -32,13 +33,25 @@ def main():
                                "-source", os.path.join(ROOT, "scripts", "whatif_tree.tcl"),
                                "-tclargs", outdir, str(n), str(w), str(op)], outdir, os.path.join(outdir, "run_stdout.log"))
             print("[whatif %s] %s rc=%d %.0fs" % (time.strftime("%H:%M:%S"), name, rc, sec), flush=True)
-        u = read_text(os.path.join(outdir, "util_synth.rpt"))
+            vl = read_text(os.path.join(outdir, "vivado.log"))
+            if rc != 0 or re.search(r"^ERROR:", vl, re.M) or re.search(r"^CRITICAL WARNING", vl, re.M):
+                print("[whatif] %s failed (rc/ERROR/CRITICAL WARNING)" % name, flush=True)
+                failed = True
+        rpt = os.path.join(outdir, "util_synth.rpt")
+        if not os.path.exists(rpt):
+            print("[whatif] missing %s" % rpt, flush=True)
+            failed = True
+            continue
+        u = read_text(rpt)
 
         def grab(pat):
             m = re.search(r"\|\s*" + pat + r"\s*\|\s*([\d,]+)\s*\|", u)
             return int(m.group(1).replace(",", "")) if m else None
         rows.append(dict(case=name, desc=desc, n=n, w=w, lut=grab("Slice LUTs\\*?"), ff=grab("Slice Registers"),
                          f7=grab("F7 Muxes"), f8=grab("F8 Muxes")))
+    if not rows:
+        print("[whatif] no utilization rows", flush=True)
+        sys.exit(1)
     with open(os.path.join(RES_DIR, "whatif_tree.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         wr.writeheader()
@@ -53,6 +66,10 @@ def main():
         f.write("\n".join(md) + "\n")
     for r in rows:
         print("[whatif] %-16s LUT=%s FF=%s" % (r["case"], r["lut"], r["ff"]))
+        if r["lut"] is None or r["ff"] is None:
+            failed = True
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

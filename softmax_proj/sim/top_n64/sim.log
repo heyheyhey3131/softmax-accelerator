@@ -27,6 +27,6 @@ COVER clamp_events=562084 sat_events=37 sat_cnt_port=37 prot_events=0 nr_checks=
 SUMMARY vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
 RESULT: PASS
 $finish called at time : 41261537500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 377
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:03:18 . Memory (MB): peak = 224.996 ; gain = 0.000
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:03:15 . Memory (MB): peak = 224.676 ; gain = 0.000
 exit
-INFO: [Common 17-206] Exiting xsim at Wed Dec  2 20:59:51 2026...
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 16:30:58 2026...

@@ -111,12 +111,14 @@ def measure_gemm(n=512, repeat=15):
 
 
 def bench(fn, arg):
-    best = 1e9
+    samples = []
     for _ in range(REPEAT):
         t0 = time.perf_counter()
         fn(arg)
-        best = min(best, time.perf_counter() - t0)
-    return best
+        samples.append(time.perf_counter() - t0)
+    samples.sort()
+    mid = samples[len(samples) // 2]
+    return samples[0], mid, samples[-1]
 
 
 def main():
@@ -141,14 +143,16 @@ def main():
         dif_fx = int(np.abs(fx.astype(np.int64) - gi.astype(np.int64)).max())
         for name, fn, arg in (("fp32", softmax_fp32, xf), ("fixed_fp32", softmax_fixed_fp32, q),
                               ("golden_int", softmax_golden_int, q)):
-            t = bench(fn, arg)
+            t, t_med, t_max = bench(fn, arg)
             elems = bsz * n
             rows.append(dict(impl=name, n=n, batch=bsz, seconds=t, elem_per_s=elems / t,
                              vec_per_s=bsz / t, ns_per_elem=1e9 * t / elems,
+                             melem_min=elems / t_max / 1e6, melem_median=elems / t_med / 1e6,
+                             melem_max=elems / t / 1e6,
                              max_abs_err_vs_fp32=(err_fx if name == "fixed_fp32" else ""),
                              max_lsb_diff_vs_golden=(dif_fx if name == "fixed_fp32" else "")))
-            print("[baseline] %-10s N=%3d batch=%6d : %8.2f Melem/s  %7.2f ns/elem" %
-                  (name, n, bsz, elems / t / 1e6, 1e9 * t / elems))
+            print("[baseline] %-10s N=%3d batch=%6d : %8.2f Melem/s  (median %.2f, slowest %.2f)" %
+                  (name, n, bsz, elems / t / 1e6, elems / t_med / 1e6, elems / t_max / 1e6))
     with open(os.path.join(RES_DIR, "cpu_baseline.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         wr.writeheader()
@@ -162,9 +166,11 @@ def main():
     md = ["# CPU 基线实测（自动生成：scripts/baseline_cpu.py）\n",
           "- CPU：%s（%d 逻辑核）；Python %s，numpy %s；%s" % (info["cpu"], info["logical_cpus"], info["python"],
                                                           info["numpy"], info["os"]),
-          "- 口径：单进程单线程；每次约 2^20 个元素的批量；%d 次重复取最小时间。\n" % REPEAT,
-          md_table(["实现", "N", "batch", "Melem/s", "ns/elem", "kvec/s"],
-                   [[name_cn[r["impl"]], r["n"], r["batch"], "%.2f" % (r["elem_per_s"] / 1e6),
+          "- 口径：单进程单线程；每次约 2^20 个元素的批量；%d 次重复。表中 Melem/s 是最快一次；" % REPEAT,
+          "同时给出最慢一次和中位数。不同批次的最快值可以差到约 1.5 倍，对比只用当次最快值。\n",
+          md_table(["实现", "N", "batch", "最快 Melem/s", "中位 Melem/s", "最慢 Melem/s", "ns/elem", "kvec/s"],
+                   [[name_cn[r["impl"]], r["n"], r["batch"], "%.2f" % r["melem_max"],
+                     "%.2f" % r["melem_median"], "%.2f" % r["melem_min"],
                      "%.2f" % r["ns_per_elem"], "%.1f" % (r["vec_per_s"] / 1e3)] for r in rows])]
     if gemm:
         fp = [r for r in rows if r["impl"] == "fp32" and r["n"] == 128][0]

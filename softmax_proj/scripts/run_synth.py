@@ -48,6 +48,8 @@ _start_lock = threading.Lock()
 _last_start = [0.0]
 
 DEFAULT_SET = ["full", "pla_h1", "pla_h0p5", "pla_h0p25", "pla_h0p125", "iexp"]
+# 200 MHz 验收变体。Fmax 探索和禁 DSP 变体允许违例，但不能没有输入约束。
+MUST_MET = set(DEFAULT_SET + ["full_online"])
 
 
 def log(msg):
@@ -229,8 +231,13 @@ def main():
         log("FAILED variants (non-zero rc or input-delay check): %s" % bad_rc)
         bad = True
     unconstrained = [r["variant"] for r in rows if r["variant"] in names and not r.get("constraint_ok")]
-    if unconstrained:
+    if unconstrained and not a.collect:
         log("FAILED variants (input/output delay or CRITICAL WARNING): %s" % unconstrained)
+        bad = True
+    slack_bad = [r["variant"] for r in rows if r["variant"] in names and r["variant"] in MUST_MET
+                 and "wns_ns" in r and (r["wns_ns"] < 0 or r["whs_ns"] < 0 or int(r["fail_endpoints"]) > 0)]
+    if slack_bad and not a.collect:
+        log("FAILED variants (must-meet timing, negative slack or failing endpoints): %s" % slack_bad)
         bad = True
     log("summary -> results/synth_summary.md")
     sys.exit(1 if bad else 0)

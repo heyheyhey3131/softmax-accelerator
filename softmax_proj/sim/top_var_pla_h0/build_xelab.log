@@ -23,3 +23,11 @@ Compiling module work.softmax_out_fifo
 Compiling module work.softmax_top(FIX_MODE=0,FIX_H=0)
 Compiling module work.tb_softmax_top(FIX_MODE=0,FIX_H=...
 Built simulation snapshot snap_top
+
+****** Webtalk v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/Agent_Projects/xyf_final_proj/softmax_proj/sim/top_var_pla_h0/xsim.dir/snap_top/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Thu Dec  3 16:28:00 2026...

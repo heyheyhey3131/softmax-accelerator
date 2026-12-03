@@ -151,6 +151,8 @@ def collect():
         ep = int(p4["fail_endpoints"])
         V["p4p0_desc"] = ("无违例（WNS %s ns）" % V["p4p0_wns"]) if ep == 0 else (
             "%d 个端点违例（WNS %s ns）" % (ep, V["p4p0_wns"]))
+        V["p4p0_note"] = ("该点当前无违例端点，不把历史违例路径写成仍在违例。" if ep == 0 else
+                          "违例路径为 PLA MAC 的 DSP C→P 段，对布局布线敏感。")
     # ---------------- power (SAIF)
     pw = {r["workload"]: r for r in read_csv(os.path.join(RES_DIR, "power_saif.csv"))}
     V["saif_total_128"] = pw["pla_n128"]["p_total_w"]
@@ -158,15 +160,18 @@ def collect():
     V["saif_dyn_8"] = pw["pla_n8"]["p_dynamic_w"]
     V["saif_dyn_iexp"] = pw["iexp_n128"]["p_dynamic_w"]
     V["saif_match"] = pw["pla_n128"]["saif_matched"]
-    V["saif_h025_dyn"] = pw.get("pla_n128_h025", {}).get("p_dynamic_w", "未跑")
+    if "pla_n128_h025" not in pw or not pw["pla_n128_h025"].get("p_dynamic_w"):
+        raise SystemExit("SAIF for acceptance point pla_n128_h025 is missing; run scripts/run_power.py")
+    V["saif_h025_dyn"] = pw["pla_n128_h025"]["p_dynamic_w"]
     online_csv = os.path.join(RES_DIR, "power_saif_full_online.csv")
-    if os.path.exists(online_csv):
-        opw = {r["workload"]: r for r in read_csv(online_csv)}
-        V["on_saif_dyn"] = opw["online_n128"]["p_dynamic_w"]
-        V["on_saif_match"] = opw["online_n128"]["saif_matched"]
-    else:
-        V["on_saif_dyn"] = "未跑"
-        V["on_saif_match"] = "未跑"
+    if not os.path.exists(online_csv):
+        raise SystemExit("online SAIF missing: results/power_saif_full_online.csv")
+    opw = {r["workload"]: r for r in read_csv(online_csv)}
+    if "online_n128" not in opw or not opw["online_n128"].get("p_dynamic_w"):
+        raise SystemExit("online SAIF workload online_n128 is missing or empty")
+    V["on_saif_dyn"] = opw["online_n128"]["p_dynamic_w"]
+    V["on_saif_match"] = opw["online_n128"]["saif_matched"]
+    V["gate_loads"] = str(len(pw))
     V["gate_frames"] = str(sum(int(r["frames"]) for r in pw.values()))
     V["gate_ok"] = "全部 bit-exact" if all(r["gate_sim"] == "PASS" for r in pw.values()) else "存在失败"
     # ---------------- performance / energy

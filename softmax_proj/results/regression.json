@@ -1,7 +1,7 @@
 {
  "ok": true,
  "quick": false,
- "time": "2026-12-02 21:09:01",
+ "time": "2026-12-03 16:40:25",
  "vectors": 156505,
  "elems": 17725639,
  "rom_ok": true,
@@ -67,7 +67,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 59.97660231590271
+   "sim_seconds": 61.80722093582153
   },
   {
    "name": "n64",
@@ -89,7 +89,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 202.15015959739685
+   "sim_seconds": 203.1153483390808
   },
   {
    "name": "n128",
@@ -111,7 +111,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 364.7752480506897
+   "sim_seconds": 364.89164090156555
   },
   {
    "name": "n256",
@@ -133,7 +133,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 667.4593486785889
+   "sim_seconds": 690.8223946094513
   },
   {
    "name": "misc",
@@ -155,7 +155,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 19.467488527297974
+   "sim_seconds": 21.71213459968567
   },
   {
    "name": "var_pla_h0",
@@ -180,7 +180,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 20.957167387008667
+   "sim_seconds": 21.988183975219727
   },
   {
    "name": "var_pla_h1",
@@ -205,7 +205,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 20.79801917076111
+   "sim_seconds": 22.62358522415161
   },
   {
    "name": "var_pla_h2",
@@ -230,7 +230,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 19.918342113494873
+   "sim_seconds": 21.48236346244812
   },
   {
    "name": "var_pla_h3",
@@ -255,7 +255,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 20.405437231063843
+   "sim_seconds": 23.54110097885132
   },
   {
    "name": "var_iexp",
@@ -279,7 +279,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 22.500126838684082
+   "sim_seconds": 23.813387393951416
   },
   {
    "name": "online",
@@ -303,7 +303,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 98.44977045059204
+   "sim_seconds": 94.84961605072021
   }
  ],
  "cycles": [
@@ -2590,5 +2590,5 @@
    20
   ]
  },
- "wall_seconds": 896.6237843036652
+ "wall_seconds": 909.4246301651001
 }

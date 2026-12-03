@@ -1,2 +1,2 @@
-workload,mode,hcode,n,dist,frames,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
-online_n128,online2,0,128,attn,120,PASS,0.127,0.024,0.103,High,2201 of 2224
+workload,mode,hcode,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+online_n128,online2,0,128,attn,120,True,PASS,0.127,0.024,0.103,High,2201 of 2224

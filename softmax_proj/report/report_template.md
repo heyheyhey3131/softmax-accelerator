@@ -262,7 +262,7 @@ RTL 为可综合 Verilog-2001，共 13 个文件（顶层 `softmax_top` + 12 个
 
 结论：top-1 在全部配置下为 100%；MAX abs 是否达到 1 LSB 取决于 exp 近似本身（h=0.5 约 {{v:err_h05_lsb}} LSB，h≤0.25 为 1 LSB），与 5.4 的 golden 扫描一致。h≤0.25 时的 1 LSB 最坏值来自饱和：概率恰为 1.0 的元素只能表示成 255/256。上表的“FP32”列名继承资料包，参照值由 `np.float64` 计算，不是 IEEE-754 binary32。
 
-P99≤0.5 LSB（资料包 §7.3，0.5/256≈0.00195）是次要目标，**没有在所有 N 上闭合**。golden 扫描（`results/sweep_summary.md` 表 C，PLA h=0.25、iters=4）中，N=8 uniform 的 P99 为 0.00377（约 0.96 LSB），N=64 uniform 为 0.00200（约 0.51 LSB），N=128/256 约为 0.00182–0.00190（约 0.47–0.49 LSB）。验收口径以 MAX≤1 LSB 与 top-1=100% 为主，推荐工作点仍是 h=0.25、iters=4；不要把 P99 写成已经全面达标。
+P99≤0.5 LSB（资料包 §7.3，0.5/256≈0.00195）是次要目标，**没有在所有 N 上闭合**。golden 扫描（`results/sweep_summary.md` 表 C，PLA h=0.25、iters=4）中，N=8 uniform 的 P99 为 0.00377，换算 0.00377×256=0.965 LSB，**四舍五入到 0.01 LSB 为 0.97**（不要截成 0.96）；N=64 uniform 为 0.00200（0.51 LSB），N=128/256 约为 0.00182–0.00190（0.47–0.49 LSB）。`limitations.md` 的 P99 列用同一舍入。验收口径以 MAX≤1 LSB 与 top-1=100% 为主，推荐工作点仍是 h=0.25、iters=4；不要把 P99 写成已经全面达标。
 
 online 路线（cfg_mode=3）的轨 2 参照是 **FP base-2 softmax**（不是 e 底），其误差与 renorm 截断分析单独列在 5.6 与 `results/online_eval.md`，不与本表的 e 底指标混算。
 
@@ -274,7 +274,7 @@ online 路线（cfg_mode=3）的轨 2 参照是 **FP base-2 softmax**（不是 e
 
 ### 4.6 门级网表仿真
 
-主设计布线后的功能网表（`syn/full/softmax_top_funcsim.v`）在 5 种负载下共 {{v:gate_frames}} 帧背靠背仿真，结果{{v:gate_ok}}，cycles/vector 与 RTL 相同（明细见 5.3 的 SAIF 功耗表）。
+主设计布线后的功能网表（`syn/full/softmax_top_funcsim.v`）在 {{v:gate_loads}} 种负载下共 {{v:gate_frames}} 帧背靠背仿真，结果{{v:gate_ok}}，cycles/vector 与 RTL 相同（明细见 5.3 的 SAIF 功耗表，含 h=0.5 对照与验收点 h=0.25）。
 
 ## 5 结果与对比
 
@@ -289,7 +289,7 @@ online 路线（cfg_mode=3）的轨 2 参照是 **FP base-2 softmax**（不是 e
 要点：
 
 - 主设计 `full`（两条 exp 路线、4 档 h 全部运行时可配）：{{v:lut}} LUT（其中 {{v:lutram}} 个用作分布式 RAM）/ {{v:ff}} FF / {{v:dsp}} DSP48E1 / {{v:bram}} BRAM。5 ns 约束下 WNS={{v:wns}} ns、WHS={{v:whs}} ns，违例端点 {{v:fail_ep}} 个。输入 delay 缺失为 0 且违例端点为 0 时，才称为完整接口时序收敛；按 1/(T−WNS) 折算 {{v:fmax_slack}} MHz，这个折算只在约束完整时有意义。
-- Fmax：把约束逐步收紧，4.0 ns（250 MHz）下 {{v:p4p0_ep}} 个端点违例（WNS={{v:p4p0_wns}} ns，折算 {{v:p4p0_fmax}} MHz；违例路径为 PLA MAC 的 DSP C→P 段，对布局布线敏感）；3.5 ns 与 3.0 ns 不收敛（折算最高 {{v:fmax_est_max}} MHz）。online 补丁前的构建曾在 4.0 ns 收敛（WNS=+0.022 ns，存档见 `logs/syn_history/pre_online_p4p0_note.txt`）；补丁后默认构建网表略有变化（{{v:lut}} LUT），该裕量路径不再收敛，如实记录。因此实测保证频率记为 **{{v:fmax_met}} MHz**（{{v:fmax_met_period}} ns，WNS={{v:fmax_met_wns}} ns），报告的工作频率取规格目标 200 MHz。
+- Fmax：把约束逐步收紧。4.0 ns（250 MHz）当前是 {{v:p4p0_desc}}，折算 {{v:p4p0_fmax}} MHz。{{v:p4p0_note}} 3.5 ns 与 3.0 ns 不收敛（折算最高 {{v:fmax_est_max}} MHz）。因此在输入 delay 已闭合且时序满足的变体里，实测保证频率记为 **{{v:fmax_met}} MHz**（{{v:fmax_met_period}} ns，WNS={{v:fmax_met_wns}} ns）。报告的工作频率仍取规格目标 200 MHz。online 补丁前另有一次 4.0 ns 构建（WNS=+0.022 ns，`logs/syn_history/pre_online_p4p0_note.txt`），那是旧批次，不与本表的违例叙述混用。
 - 资料包预估为 3–6k LUT、2–4k FF、3–6 DSP；实测远小于预估，主要因为归约不用树（2.3）、乘法器共享、OUT 遍重算而不加缓冲。
 - 禁用 DSP 的两个变体只用于“纯 LUT 口径”的面积对比，它们在 5 ns 下**不满足时序**（共享乘法器的 4 级流水是按 DSP48 划分的），如实列出。
 
@@ -321,7 +321,7 @@ golden 扫描（`scripts/run_sweep.py`）：每个 (N, 分布) 组合 {{v:sweep_
 
 结论一（分段数）：h 每减半，MAX abs 下降约 2.4–3.3 倍，到 h=0.25 触及输出量化底（{{v:err_h025_lsb}} LSB，其中随机向量最坏 {{v:errr_h025_lsb}} LSB，1 LSB 的最坏值来自 1.0→255/256 的饱和）。规格默认的 h=0.5 为 {{v:err_h05_lsb}} LSB，**{{v:ok_h05}}** “MAX ≤ 1/256”的验收指标；h=0.25 与 h=0.125 **{{v:ok_h025}}**。而面积几乎不随 h 变化：单路线综合 h=0.5/0.25/0.125 分别为 {{v:lut_h05}}/{{v:lut_h025}}/{{v:lut_h0125}} LUT（h=0.5→0.25 只多 {{v:d_lut_h025_vs_h05}} 个 LUT）。原因是系数 ROM 本身很小（16–128 项），用 LUT 实现只占几十个 LUT；并且 INT8 输入、S=1/8 时域内只有 129 个取值点，t 的低 5 位恒为 0。h=0.125 时 t 恒为 0，PLA 退化为逐点查表（图 5-3(b) 中 h=0.125 的误差只剩系数舍入的 ±0.5 LSB@Q0.16）。**所以推荐工作点是 h=0.25（或 0.125），把 h=0.5 作为默认值并没有面积上的理由。**
 
-结论二（i-exp vs PLA）：i-exp 的最坏误差 {{v:err_iexp_lsb}} LSB，略超 1 LSB（{{v:ok_iexp}}指标），P99 与 PLA h=0.25 相当。面积上 i-exp 单路线为 {{v:lut_iexp}} LUT / {{v:ff_iexp}} FF / {{v:dsp_iexp}} DSP，比 PLA h=0.25（{{v:lut_h025}} LUT / {{v:ff_h025}} FF / {{v:dsp_h025}} DSP）多 {{v:d_lut_iexp_vs_h025}} LUT、{{v:d_ff_iexp_vs_h025}} FF、少 1 个 DSP，流水更深（9 级对 6 级），每向量多 6 拍。禁用 DSP 的纯 LUT 口径下，PLA h=0.5 为 {{v:lut_nd_pla}} LUT，i-exp 为 {{v:lut_nd_iexp}} LUT，PLA 仍然更小。在这个输入位宽下，“无 ROM”并不划算：ROM 只有 2 Kbit 且被综合成几十个 LUT，而替代它的常数除法、平方和常数乘法更贵。图 5-2 中 Pareto 前沿上只有 PLA 的点（i-exp 仅在“ROM 容量”这一轴上占优）。
+结论二（i-exp vs PLA）：i-exp 的最坏误差 {{v:err_iexp_lsb}} LSB，略超 1 LSB（{{v:ok_iexp}}指标），P99 与 PLA h=0.25 相当。面积上 i-exp 单路线为 {{v:lut_iexp}} LUT / {{v:ff_iexp}} FF / {{v:dsp_iexp}} DSP，比 PLA h=0.25（{{v:lut_h025}} LUT / {{v:ff_h025}} FF / {{v:dsp_h025}} DSP）多 {{v:d_lut_iexp_vs_h025}} LUT、{{v:d_ff_iexp_vs_h025}} FF、少 1 个 DSP，流水更深（9 级对 6 级），每向量多 6 拍。禁用 DSP 的纯 LUT 口径下，PLA h=0.5 为 {{v:lut_nd_pla}} LUT，i-exp 为 {{v:lut_nd_iexp}} LUT，PLA 仍然更小。在这个输入位宽下，“无 ROM”并不划算：ROM 只有 2 Kbit 且被综合成几十个 LUT，而替代它的常数除法、平方和常数乘法更贵。图 5-2 的误差—面积前沿上只有 PLA 的点（i-exp 仅在“ROM 容量”这一轴上占优，不是全面占优）。
 
 {{inc:results/sweep_summary.md#B.}}
 
@@ -349,7 +349,7 @@ CPU 基线（本机实测，单线程，批量约 2²⁰ 元素，多次取最�
 
 口径与公平性说明：
 
-- **CPU 吞吐**是实测值；**CPU 功耗没有实测**（无功率计），表中用 Intel 标称的处理器基础功耗 {{v:cpu_w}} W 代入，只用于量级比较。单线程实际功耗低于该值，所以“能耗约为 CPU 的 1/{{v:e_ratio_tot}}”是偏向本设计的估计；若按单核 10 W 计，比值相应缩小到约三分之一。
+- **CPU 吞吐**是当次实测的 9 次最小值，不是稳定规格。机器状态不同时，这个最小值可以差到约 1.5 倍（N=128 numpy 曾从 91.7 Melem/s 变到 58.5 Melem/s）。{{v:ratio_vs_fp32}}× 只对应 `results/cpu_baseline.md` 这一批，不要讲成架构变快。min/median/max 见该文件。**CPU 功耗没有实测**（无功率计），表中用 Intel 标称的处理器基础功耗 {{v:cpu_w}} W 代入，只用于量级比较。单线程实际功耗低于该值，所以“能耗约为 CPU 的 1/{{v:e_ratio_tot}}”是偏向本设计的估计；若按单核 10 W 计，比值相应缩小到约三分之一。
 - 与通用 FP32 softmax 相比，本设计单实例的吞吐只有其 {{v:ratio_vs_fp32}}×——**单个串行 PE 并不比一个 CPU 核快**，优势在面积与能耗（{{v:lut}} LUT、{{v:dsp}} DSP，{{v:nj_elem_tot}} nJ/元素（总功耗）或 {{v:nj_elem_dyn}} nJ/元素（仅动态））。与“定点复现”基线（同一算法在 CPU 上用 FP32 执行，Electronics 2025 采用的公平架构对照）相比为 {{v:ratio_vs_fixed}}×，与 golden 整数实现相比为 {{v:ratio_vs_int}}×。
 - 已发表工作的数字直接引自资料包，工艺、位宽、功能范围各不相同，**不能直接比绝对值**：Electronics 2025 是 32 个 PE、含 LayerNorm、32 bit 通路、50 MHz，按 PE 数折算约 708 LUT、4 DSP 每 PE，与本设计单 PE 的 {{v:lut}} LUT、{{v:dsp}} DSP 同量级，而本设计含输入缓冲、输出 FIFO 与两条 exp 路线并工作在 200 MHz；ReHIT 的 1.34 GOPS/W 面向 FP16/32/64 的 0.78 ULP 精度，本设计 {{v:gopsw_tot_128}} GOPS/W（总功耗）/ {{v:gopsw_dyn_128}} GOPS/W（仅动态）对应的是 Q0.8 输出，op 的定义也不同（本报告按资料包 §8.2：每元素 4 个 op）；ITA 的 TOPS/W 是整个注意力加速器（含矩阵乘）的指标。
 - 没有做 GPU 基线（本机无可用 GPU 环境）。
@@ -385,7 +385,7 @@ online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍
 
 ### 5.7 小结与局限
 
-本设计在 200 MHz、{{v:lut}} LUT + {{v:dsp}} DSP 的规模上实现了与定点 golden 逐位一致的 Softmax；h=0.25、iters=4 时输出误差 1 LSB、top-1 不变。局限：（1）吞吐受 8 bit 串行接口与多遍结构限制，N=128 时为 {{v:elem_per_cycle}} 元素/拍；单 pass 结构已在加分项 5.6 实现（帧周期缩短 {{v:on_save_128}}），进一步提高吞吐需要并行多路；（2）小 N 时倒数的 {{v:s_recip_128}} 拍固定开销占比高；（3）输出和不严格为 1；（4）功耗来自工具估算（含 SAIF 标注），没有上板实测。
+本设计在 200 MHz、{{v:lut}} LUT + {{v:dsp}} DSP 的规模上实现了与定点 golden 逐位一致的 Softmax；h=0.25、iters=4 时输出误差 1 LSB、top-1 不变。局限：（1）吞吐受 8 bit 串行接口与多遍结构限制，N=128 时为 {{v:elem_per_cycle}} 元素/拍；单 pass 结构已在加分项 5.6 实现（帧周期缩短 {{v:on_save_128}}），进一步提高吞吐需要并行多路；（2）小 N 时倒数的 {{v:s_recip_128}} 拍固定开销占比高；（3）默认通路的输出和不严格为 1；余数吸收只在未被饱和截断时能使输出和为 1，实测比例 82–100%（见 6.5）；（4）功耗来自工具估算（含 SAIF 标注），没有上板实测。
 
 ## 6 失败记录、AI 使用声明、贡献与复现
 
@@ -398,7 +398,7 @@ online 帧周期约 2N+56：LOAD 遍 N 拍（累加与输入重叠）+ 输出遍
 | 现象 | 第 1 版 RTL 功能回归通过后首次实现：5 ns 约束下 WNS={{v:f1_wns}} ns，{{v:f1_ep}} 个端点违例（折算 {{v:f1_fmax}} MHz）；资源 {{v:f1_lut}} LUT / {{v:f1_ff}} FF / {{v:f1_dsp}} DSP |
 | 定位 | 用 `scripts/timing_probe.tcl` 按端点归类最差路径：① i-exp 的“92·sq+常数”一级里串了多条进位链（{{v:f1_levels}} 级逻辑，数据路径 {{v:f1_delay}} ns）；② i-exp 的 9×9 平方器一级 5.19 ns；③ requant 的 19 bit 舍入加法 + 溢出判定 4.35 ns；④ 模块级 `use_dsp="yes"` 把 PLA 的 13 bit 减法和乘法器外的 50 bit 修正加法都塞进了 DSP48（共 6 个 DSP，DSP 级联路径裕量仅 0.03 ns） |
 | 修复 | i-exp 由 6 级改为 9 级（基 4 恢复除法、平方拆部分积、常数乘拆两级、移位拆粗细）；乘法器改为 rm=r−1 加 C 端口的结构，舍入并入 DSP，requant 只剩饱和；去掉模块级 use_dsp；sub_clamp 并行算两个差；LOD 去掉减法器；计数比较改为寄存标志 |
-| 回归 | 修改后单元测试与全量回归重新通过（bit-exact）。时序：第 2 版 WNS={{v:v2_wns}} ns（{{v:dsp}} 个 DSP）；第 3 版修掉 LOD 路径后 WNS 反而降到 {{v:v3_wns}} ns——综合器把倒数单元的 rm 寄存器吸收进 DSP 的输入寄存器，形成“乘积→加法器→DSP 输入”的新关键路径；给 rm 与 PLA 的 ROM 输出寄存器加 `keep` 后第 4 版 WNS={{v:v4_wns}} ns，并在 4.0 ns 约束下收敛（当时的构建；online 补丁后该裕量路径在 4.0 ns 下有 {{v:p4p0_viol_ps}} ps 违例，见 5.1） |
+| 回归 | 修改后单元测试与全量回归重新通过（bit-exact）。时序：第 2 版 WNS={{v:v2_wns}} ns（{{v:dsp}} 个 DSP）；第 3 版修掉 LOD 路径后 WNS 反而降到 {{v:v3_wns}} ns——综合器把倒数单元的 rm 寄存器吸收进 DSP 的输入寄存器，形成“乘积→加法器→DSP 输入”的新关键路径；给 rm 与 PLA 的 ROM 输出寄存器加 `keep` 后第 4 版 WNS={{v:v4_wns}} ns，并在当时的 4.0 ns 构建下收敛。当前批次的 4.0 ns 结果以 5.1 为准（{{v:p4p0_desc}}），不要把历史违例或“0 ps 违例”写成这一批的事实 |
 | 证据 | `logs/failures/F1_timing_violation_v1/`（违例报告、路径清单、第 1 版 RTL）；`logs/syn_history/`（各版 summary） |
 
 **F2 工具错误（Vivado 并行启动）。** 现象：一次并行启动 3 个 Vivado 进程（同时还有 5 个 xsim 在跑）时，其中一个在 35 s 后以 `couldn't read file ".../unimacro_verilog.tcl"` 报 Synthesis failed。定位：日志显示错误发生在读取 Vivado 安装目录下的公共 Tcl 文件，另外两个同时启动的进程正常，属于并发启动时的文件访问竞争，与设计无关。修复：`run_synth.py` 把各进程的启动错开 25 s，失败自动重试一次并保留首次失败日志。回归：该变体（pla_h0p25）重跑通过（WNS={{v:wns_h025}} ns）。证据：`logs/failures/F2_vivado_parallel_start/`。
@@ -470,9 +470,9 @@ python scripts/run_all.py   依次执行以上三步 + 门级功耗 + CPU 基线
 
 **已解决 / 已定位：**
 
-- **h=0.5 默认不达标 → 已用验收配置解决。** 验收工作点 h=0.25、iters=4 实测 MAX=1.00 LSB，满足 ≤1/256；h=0.5 最坏约 2.4 LSB，仅作对照、不作为验收配置（见验收配置卡与 5.4）。TB 复位默认已为 `cfg_h=2`，激励仍逐帧写 h，回归覆盖不变。
+- **h=0.5 默认不达标 → 已用验收口径规避（指标本身未达标）。** 验收工作点 h=0.25、iters=4 实测 MAX=1.00 LSB，满足 ≤1/256；h=0.5 最坏约 2.4 LSB，指标没有被改掉，只是不再当作验收配置（见验收配置卡与 5.4）。TB 复位默认已为 `cfg_h=2`，激励仍逐帧写 h，回归覆盖不变。
 - **P99≤0.5 LSB 在 N=8/64 未闭合 → 根因已定位，属次要目标。** 小 N 时单个概率值大（量级 1/N），Q0.8 逐元素舍入的绝对误差随之增大，叠加 exp/倒数定点截断，是量化底（h=0.125 也压不到 0.5 LSB 以下）。N=128/256 的全局 P99 已 ≤0.5 LSB。主验收口径 MAX≤1 LSB 与 top-1=100% 已满足；P99 为资料包 §7.3 次要目标，如实披露（见 4.4）。
-- **输出和不严格归一 → 已提供并验证可用修正。** “最大元素吸收余数”后处理 `out[argmax(out)] += 256 − sum(out)` 可使输出和严格为 1。实测严格归一比例 82–100%（受饱和限制）、top-1 保持率 96–100%（残差为负且接近并列时 argmax 可能改变）。默认 bit-exact 通路保持 top-1=100% 不变；需严格归一的下游按此式启用并自行接受取舍；若同时要严格归一与保 top-1，需更高输出位宽（超出本题 Q0.8 范围）。
+- **输出和不严格归一 → 已提供并验证下游修正，但不能写成永远严格为 1。** “最大元素吸收余数”后处理 `out[argmax(out)] += 256 − sum(out)` 在未被饱和截断时可使输出和为 1。实测严格归一比例 82–100%（已有元素饱和到 255 时吸收不完）、top-1 保持率 96–100%（残差为负且接近并列时 argmax 可能改变）。默认 bit-exact 通路保持 top-1=100% 不变；需严格归一的下游按此式启用并自行接受取舍；若同时要严格归一与保 top-1，需更高输出位宽（超出本题 Q0.8 范围）。
 
 **范围外 / 未做（非缺陷）：**
 

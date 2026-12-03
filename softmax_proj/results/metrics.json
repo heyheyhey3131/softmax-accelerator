@@ -247,13 +247,13 @@
    "gops_w_saif_dyn": null
   }
  ],
- "cpu_fp32_n128_melem_s": 58.535844606588554,
- "cpu_fp32_n128_pj_op": 119584.8466362115,
- "cpu_fp32_n128_gops_w": 0.008362263515226937,
- "cpu_fixed_fp32_n128_melem_s": 15.47266030988675,
- "cpu_fixed_fp32_n128_pj_op": 452410.88861280866,
- "cpu_fixed_fp32_n128_gops_w": 0.0022103800442695356,
- "cpu_golden_int_n128_melem_s": 9.029795736148879,
- "cpu_golden_int_n128_pj_op": 775211.3341807921,
- "cpu_golden_int_n128_gops_w": 0.0012899708194498397
+ "cpu_fp32_n128_melem_s": 58.1572934726474,
+ "cpu_fp32_n128_pj_op": 120363.23532305105,
+ "cpu_fp32_n128_gops_w": 0.008308184781806772,
+ "cpu_fixed_fp32_n128_melem_s": 16.47282455747899,
+ "cpu_fixed_fp32_n128_pj_op": 424942.3027347099,
+ "cpu_fixed_fp32_n128_gops_w": 0.002353260651068427,
+ "cpu_golden_int_n128_melem_s": 9.122851587482902,
+ "cpu_golden_int_n128_pj_op": 767303.9436051354,
+ "cpu_golden_int_n128_gops_w": 0.0013032645124975574
 }
