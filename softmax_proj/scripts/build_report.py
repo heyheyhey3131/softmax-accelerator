@@ -22,6 +22,10 @@ import md2docx
 
 REPORT_DIR = os.path.join(ROOT, "report")
 LSB = 1.0 / 256.0
+MEMBERS_JSON = os.path.join(REPORT_DIR, "members.json")
+NAME_PH = "（填写）"
+SID_PH = "（11 位学号）"
+CONTRIB_PH = "（提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节）"
 
 
 def load_json(path):
@@ -31,6 +35,28 @@ def load_json(path):
 
 def kv_file(path):
     return dict(line.strip().split("=", 1) for line in read_text(path).splitlines() if "=" in line)
+
+
+def load_members():
+    """从 report/members.json 读取 4 名组员的 name / sid / contrib。不代填学籍信息。"""
+    empty = [{"name": "", "sid": "", "contrib": ""} for _ in range(4)]
+    if not os.path.exists(MEMBERS_JSON):
+        print("[report] 未找到 report/members.json，封面姓名/学号用占位符")
+        return empty
+    data = load_json(MEMBERS_JSON)
+    if isinstance(data, dict):
+        data = data.get("members", [])
+    if not isinstance(data, list):
+        raise SystemExit('members.json 格式错误：应为 {"members":[...]} 或成员数组')
+    if len(data) != 4:
+        print("[report] 警告：members.json 有 %d 名成员，应为 4 名" % len(data))
+    out = []
+    for i in range(4):
+        m = data[i] if i < len(data) and isinstance(data[i], dict) else {}
+        out.append({"name": str(m.get("name") or ""),
+                    "sid": str(m.get("sid") or ""),
+                    "contrib": str(m.get("contrib") or "")})
+    return out
 
 
 def md_include(spec):
@@ -57,14 +83,15 @@ def md_include(spec):
 def collect():
     V = {}
     V["date"] = time.strftime("%Y-%m-%d")
-    # 学籍信息不在工程里，不代填。小组共 4 人，学号 11 位。
-    # 提交前设 REPORT_M1_NAME / REPORT_M1_SID … REPORT_M4_NAME / REPORT_M4_SID。
+    # 学籍信息不在工程里，不代填。小组共 4 人，学号 11 位，从 report/members.json 读取。
+    members = load_members()
     for i in range(1, 5):
-        V["m%d_name" % i] = os.environ.get("REPORT_M%d_NAME" % i, "（填写）")
-        V["m%d_sid" % i] = os.environ.get("REPORT_M%d_SID" % i, "（11 位学号）")
-        sid = V["m%d_sid" % i]
-        if sid != "（11 位学号）" and not (sid.isdigit() and len(sid) == 11):
-            print("[report] 警告：组员%d 学号应为 11 位数字，当前为 %r" % (i, sid))
+        m = members[i - 1]
+        V["m%d_name" % i] = m["name"] or NAME_PH
+        V["m%d_sid" % i] = m["sid"] or SID_PH
+        V["m%d_contrib" % i] = m["contrib"] or CONTRIB_PH
+        if m["sid"] and not (m["sid"].isdigit() and len(m["sid"]) == 11):
+            print("[report] 警告：组员%d 学号应为 11 位数字，当前为 %r" % (i, m["sid"]))
     # ---------------- regression
     reg = load_json(os.path.join(RES_DIR, "regression.json"))
     V["reg_ok"] = "全部通过" if reg["ok"] else "存在失败"

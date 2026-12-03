@@ -9,6 +9,7 @@ md2docx.py —— 把 report/report.md 导出为 report/report.docx（python-doc
   python scripts/md2docx.py [report/report.md] [report/report.docx]
 """
 import datetime
+import json
 import os
 import re
 import sys
@@ -46,7 +47,7 @@ def set_font(run, size=None, bold=None, mono=False, color=None, cjk=CJK_FONT):
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
 
 
-def add_inline(par, text, size=10.5, bold=False):
+def add_inline(par, text, size=12, bold=False):
     text = text.replace("&nbsp;", "\u00a0")
     for tok in INLINE.split(text):
         if not tok:
@@ -73,7 +74,7 @@ def add_table(doc, rows):
     tbl = doc.add_table(rows=len(rows), cols=ncol)
     tbl.style = "Table Grid"
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    size = 9 if ncol <= 7 else (8 if ncol <= 10 else 7)
+    size = 11 if ncol <= 4 else (9 if ncol <= 7 else (8 if ncol <= 10 else 7))
     for i, r in enumerate(rows):
         trPr = tbl.rows[i]._tr.get_or_add_trPr()
         trPr.append(OxmlElement("w:cantSplit"))
@@ -169,15 +170,25 @@ def fill_static_toc(doc):
             break
 
 
-def set_metadata(doc):
+def set_metadata(doc, base):
     cp = doc.core_properties
     cp.title = "面向 Transformer 的 Softmax 算子定点加速电路"
     cp.subject = "先进数字集成电路设计 课程作业 题13"
     cp.category = "课程设计报告"
     cp.comments = "数据由 scripts/build_report.py 从 results/ 自动填入；不手抄、不编造。"
-    names = [os.environ.get("REPORT_M%d_NAME" % i, "") for i in range(1, 5)]
+    names = []
+    mpath = os.path.join(base, "members.json")
+    if os.path.exists(mpath):
+        try:
+            with open(mpath, encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data = data.get("members", [])
+            names = [str(m.get("name", "")) for m in data if isinstance(m, dict)]
+        except Exception:
+            names = []
     names = [n for n in names if n and n != "（填写）"]
-    author = os.environ.get("REPORT_AUTHOR") or "、".join(names)
+    author = "、".join(names)
     if author:
         cp.author = author
     now = datetime.datetime.now()
@@ -211,7 +222,7 @@ def convert(md_path, docx_path):
     enable_update_fields(doc)
     st = doc.styles["Normal"]
     st.font.name = LATIN_FONT
-    st.font.size = Pt(10.5)
+    st.font.size = Pt(12)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), CJK_FONT)
 
     i, n = 0, len(lines)
@@ -248,7 +259,7 @@ def convert(md_path, docx_path):
             h = doc.add_heading(level=level)
             h.paragraph_format.space_before = Pt(12 if level <= 2 else 8)
             h.paragraph_format.space_after = Pt(6)
-            set_font(h.add_run(title), size={1: 18, 2: 15, 3: 12.5, 4: 11}[level], bold=True,
+            set_font(h.add_run(title), size={1: 18, 2: 15, 3: 13, 4: 12}[level], bold=True,
                      color=(0, 0, 0), cjk=CJK_HEAD)
             if level == 1:
                 h.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -293,7 +304,7 @@ def convert(md_path, docx_path):
             par = doc.add_paragraph()
             par.paragraph_format.left_indent = Cm(0.8)
             par.paragraph_format.space_after = Pt(4)
-            add_inline(par, s.lstrip("> ").strip(), size=10)
+            add_inline(par, s.lstrip("> ").strip(), size=12)
             for r in par.runs:
                 r.font.italic = True
             i += 1
@@ -308,12 +319,12 @@ def convert(md_path, docx_path):
             buf.append(lines[i].strip())
             i += 1
         par = doc.add_paragraph()
-        par.paragraph_format.first_line_indent = Cm(0.74)
+        par.paragraph_format.first_line_indent = Cm(0.85)
         par.paragraph_format.space_after = Pt(4)
         par.paragraph_format.line_spacing = 1.25
         add_inline(par, "".join(buf))
     fill_static_toc(doc)
-    set_metadata(doc)
+    set_metadata(doc, base)
     doc.save(docx_path)
     return docx_path
 

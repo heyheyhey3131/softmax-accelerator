@@ -29,7 +29,8 @@ softmax_proj/
 ├─ report/
 │  ├─ report_template.md # 报告模板（{{v:...}} / {{inc:...}} 占位符）
 │  ├─ report.md          # 自动填数后的最终 Markdown 报告
-│  ├─ report.docx        # 由 scripts/md2docx.py 导出的 Word 报告
+│  ├─ report.docx        # 由 scripts/md2docx.py 导出的 Word 报告（正文小四 12pt）
+│  ├─ members.json       # 4 名组员的 name / sid(11位) / contrib，封面与 §6.3 由此填入
 │  └─ figs/              # 自动生成的全部图件（PNG）
 ├─ syn/                  # Vivado OOC 综合+实现各变体的报告、检查点与网表
 ├─ sim/                  # xsim 仿真工作目录与日志
@@ -82,6 +83,8 @@ python scripts/plot_arch.py          # 生成框图与 FSM 周期图
 python scripts/plot_wave.py          # 跑 VCD 仿真并绘制接口时序波形图
 python scripts/build_report.py       # 由 report_template.md + results/* 生成 report.md 与 report.docx
 ```
+
+封面与 §6.3 的组员信息从 `report/members.json` 读取（4 人，每项含 `name` / `sid` / `contrib`，学号须 11 位数字，脚本会校验）。填写后重跑 `build_report.py` 即可，无需改模板。正文为小四（12 pt）。
 
 若 `Vivado` 不在默认安装目录，运行前先设置环境变量：
 
