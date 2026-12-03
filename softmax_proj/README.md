@@ -110,6 +110,7 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 | `compare.md` | `make_tables.py` | CPU 基线、已发表工作、本设计的三级对比表 |
 | `sweep_summary.md` / `sweep_golden.csv` / `sweep_rtl_keypoints.csv` | `run_sweep.py` | `h` 与 `iters` 设计空间扫描表及 RTL 关键点复核 |
 | `online_eval.md` / `online_eval.csv` | `online_eval.py` | online 单 pass vs FP base-2 误差、renorm 截断影响、base-2/base-e 函数差异、周期/资源对比 |
+| `limitations.md` / `limitations.csv` | `analyze_limitations.py` | 遗留精度指标根因（h 工作点 / P99 量化底）+ 输出和“余数吸收”修正验证；不改 RTL/golden |
 | `whatif_tree.md` / `whatif_tree.csv` | `whatif_tree.py` | 字面 `max_tree` / `sum_tree`（N=256）综合资源对比 |
 | `report_values.json` | `build_report.py` | 报告模板替换用到的全部实测键值快照 |
 
