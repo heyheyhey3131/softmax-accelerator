@@ -19,7 +19,7 @@ Compiling module work.softmax_exp_iexp
 Compiling module work.softmax_exp2_lut
 Compiling module work.softmax_exp_unit(EN_PLA=1'b1,EN_...
 Compiling module work.softmax_online_acc
-Compiling module work.softmax_recip
+Compiling module work.softmax_recip_default
 Compiling module work.softmax_mul25
 Compiling module work.softmax_requant
 Compiling module work.softmax_out_fifo

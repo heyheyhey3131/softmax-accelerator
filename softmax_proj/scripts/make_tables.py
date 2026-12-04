@@ -23,7 +23,7 @@ import json
 import os
 import re
 
-from common import FIG_DIR, RES_DIR, SYN_DIR, md_table, read_csv, read_text, setup_mpl
+from common import FIG_DIR, RES_DIR, SYN_DIR, fs, md_table, read_csv, read_text, setup_mpl
 
 OPS_PER_ELEM = 4
 F_CLK = 200e6
@@ -70,6 +70,9 @@ def main():
     syn = {r["variant"]: r for r in read_csv(os.path.join(RES_DIR, "synth_summary.csv"))}
     cyc = {(int(r["mode"]), int(r["iters"]), int(r["len"])): r for r in read_csv(os.path.join(RES_DIR, "cycles.csv"))}
     saif = {r["workload"]: r for r in read_csv(os.path.join(RES_DIR, "power_saif.csv"))}
+    # P0-3: merge the online SAIF so its efficiency columns are filled too
+    for r in read_csv(os.path.join(RES_DIR, "power_saif_full_online.csv")):
+        saif[r["workload"]] = r
     cpu = {}
     p = os.path.join(RES_DIR, "cpu_baseline.json")
     if os.path.exists(p):
@@ -134,15 +137,38 @@ def main():
                      "%.3f" % r["gops"], "%.0f" % r["pj_op_total"], "%.2f" % r["gops_w_total"],
                      "%.0f" % r["pj_op_dyn"], "%.1f" % r["gops_w_dyn"], "%.0f" % r["nj_vec_total"]] for r in rows])]
     if saif:
-        md.append("门级仿真活动率（SAIF）标注功耗（run_power.py；负载为对应 N 的 attn 分布背靠背帧）：\n")
+        # P0-3: every SAIF workload gets its four efficiency columns filled, by matching
+        # the workload to the perf row of the same route/N (ops = elem/s x 4).  Previously
+        # pla_n128_h025 / pla_n128_uniform / online_n128 fell through the name lookup and
+        # showed "-".  h does not change cycles, so h=0.5/0.25/0.125 share the PLA row ops.
+        route_of_mode = {0: "PLA", 1: "i-exp", 3: "online(base-2)"}
+
+        def wl_mode_n(wl):
+            mode = 3 if wl.startswith("online") else (1 if wl.startswith("iexp") else 0)
+            mm = re.search(r"_n(\d+)", wl)
+            return mode, (int(mm.group(1)) if mm else None)
+
+        row_by_route_n = {(r["route"], r["n"]): r for r in rows}
+        saif_rows = []
+        for k, v in saif.items():
+            mode, n = wl_mode_n(k)
+            pr = row_by_route_n.get((route_of_mode[mode], n))
+            ps, pds = fnum(v.get("p_total_w")), fnum(v.get("p_dynamic_w"))
+            if pr and ps:
+                ops = pr["melem_s"] * 1e6 * OPS_PER_ELEM
+                saif_rows.append([k, v["p_total_w"], v["p_dynamic_w"], v["p_static_w"],
+                                  "%.0f" % (ps / ops * 1e12), "%.2f" % (ops / 1e9 / ps),
+                                  "%.0f" % (pds / ops * 1e12) if pds else "-",
+                                  "%.1f" % (ops / 1e9 / pds) if pds else "-",
+                                  v.get("gate_sim", "")])
+            else:
+                saif_rows.append([k, v["p_total_w"], v["p_dynamic_w"], v["p_static_w"], "-", "-", "-", "-",
+                                  v.get("gate_sim", "")])
+        md.append("门级仿真活动率（SAIF）标注功耗（run_power.py；负载为对应 N 的 attn/uniform 分布背靠背帧）。"
+                  "能效按同路线/N 的实测吞吐折算（ops = elem/s × %d）；h 不改变周期，故 h=0.5/0.25/0.125 共用 PLA 行吞吐。"
+                  "online_n128 取自 full_online 网表。\n" % OPS_PER_ELEM)
         md.append(md_table(["负载", "总功耗(W)", "动态(W)", "静态(W)", "pJ/op(总)", "GOPS/W(总)", "pJ/op(动态)", "GOPS/W(动态)",
-                            "网表功能仿真"],
-                           [[k, v["p_total_w"], v["p_dynamic_w"], v["p_static_w"],
-                             fmt(next((r["pj_op_saif_total"] for r in rows if "%s_n%d" % ("pla" if r["route"] == "PLA" else "iexp", r["n"]) == k), None), "%.0f"),
-                             fmt(next((r["gops_w_saif_total"] for r in rows if "%s_n%d" % ("pla" if r["route"] == "PLA" else "iexp", r["n"]) == k), None)),
-                             fmt(next((r["pj_op_saif_dyn"] for r in rows if "%s_n%d" % ("pla" if r["route"] == "PLA" else "iexp", r["n"]) == k), None), "%.0f"),
-                             fmt(next((r["gops_w_saif_dyn"] for r in rows if "%s_n%d" % ("pla" if r["route"] == "PLA" else "iexp", r["n"]) == k), None), "%.1f"),
-                             v.get("gate_sim", "")] for k, v in saif.items()]))
+                            "网表功能仿真"], saif_rows))
     with open(os.path.join(RES_DIR, "perf_energy.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(md) + "\n")
 
@@ -190,7 +216,7 @@ def main():
         f.write(md_table(["实例", "功能", "LUT", "其中 LUTRAM", "其中 SRL", "FF", "DSP48E1"],
                          [["&nbsp;&nbsp;" * r["depth"] + r["inst"], role.get(r["inst"], r["module"]), r["lut"], r["lutram"],
                            r["srl"], r["ff"], r["dsp"]] for r in hu]))
-    fig, axs = plt.subplots(1, 2, figsize=(12.5, 4.3))
+    fig, axs = plt.subplots(1, 2, figsize=(12.5, 5.4))
     mods = [r for r in hu if r["depth"] in (1, 2) and not r["inst"].startswith("(") and r["inst"] != "u_exp"]
     top_own = next((r for r in hu if r["inst"] == "(softmax_top)"), None)
     labels = [r["inst"].replace("g_pla.", "").replace("g_iexp.", "") for r in mods] + (["top(FSM/计数)"] if top_own else [])
@@ -202,53 +228,51 @@ def main():
     axs[0].bar([x + 0.2 for x in xs], ffs, width=0.4, label="FF", color="#ff7f0e")
     for x, d, l, f_ in zip(xs, dsps, luts, ffs):
         if d:
-            axs[0].text(x, max(l, f_) + 6, "%d DSP" % d, ha="center", fontsize=8, color="#d62728")
+            axs[0].text(x, max(l, f_) + 6, "%d DSP" % d, ha="center", fontsize=fs(8), color="#d62728")
     axs[0].set_xticks(list(xs))
-    axs[0].set_xticklabels(labels, rotation=30, ha="right", fontsize=8)
+    axs[0].set_xticklabels(labels, rotation=40, ha="right", fontsize=fs(8))
     axs[0].set_ylabel("数量")
-    axs[0].set_title("(a) 主设计分模块资源（实现后，共 %s LUT / %s FF / %s DSP）" % (full["lut"], full["ff"], full["dsp"]), fontsize=10)
-    axs[0].legend(fontsize=8)
+    axs[0].set_title("(a) 分模块资源（实现后）", fontsize=fs(10))
+    axs[0].legend(fontsize=fs(8))
     order = [v for v in ("pla_h1", "pla_h0p5", "pla_h0p25", "pla_h0p125", "iexp", "full", "pla_h0p5_nodsp", "iexp_nodsp") if v in syn]
-    names = {"pla_h1": "PLA h=1", "pla_h0p5": "PLA h=0.5", "pla_h0p25": "PLA h=0.25", "pla_h0p125": "PLA h=0.125",
-             "iexp": "i-exp", "full": "全可配置", "pla_h0p5_nodsp": "PLA h=0.5\n(禁用DSP)", "iexp_nodsp": "i-exp\n(禁用DSP)"}
+    names = {"pla_h1": "h=1", "pla_h0p5": "h=0.5", "pla_h0p25": "h=0.25", "pla_h0p125": "h=0.125",
+             "iexp": "i-exp", "full": "全可配", "pla_h0p5_nodsp": "h=0.5\n无DSP", "iexp_nodsp": "i-exp\n无DSP"}
     xs = range(len(order))
     axs[1].bar([x - 0.2 for x in xs], [int(syn[v]["lut"]) for v in order], width=0.4, label="LUT", color="#1f77b4")
     axs[1].bar([x + 0.2 for x in xs], [int(syn[v]["ff"]) for v in order], width=0.4, label="FF", color="#ff7f0e")
-    for x, v in zip(xs, order):
-        axs[1].text(x, max(int(syn[v]["lut"]), int(syn[v]["ff"])) + 12, "%s DSP" % syn[v]["dsp"], ha="center", fontsize=8,
-                    color="#d62728")
     axs[1].set_xticks(list(xs))
-    axs[1].set_xticklabels([names[v] for v in order], fontsize=8)
-    axs[1].set_title("(b) 各综合变体的整机资源（xc7z020-1，约束 5 ns）", fontsize=10)
-    axs[1].legend(fontsize=8)
+    axs[1].set_xticklabels([names[v] for v in order], rotation=35, ha="right", fontsize=fs(8))
+    axs[1].set_title("(b) 各综合变体资源（约束 5 ns）", fontsize=fs(10))
+    axs[1].legend(fontsize=fs(8))
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "fig_resources.png"))
     plt.close(fig)
 
     # fig_compare: throughput and energy/op, CPU vs this design
     if cpu_rows:
-        fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.2))
-        lab = ["CPU FP32\n(numpy)", "CPU 定点复现\n(FP32 执行)", "CPU golden\n(int64)", "本设计\n(总功耗)", "本设计\n(仅动态)"]
+        fig, axs = plt.subplots(1, 2, figsize=(11.5, 5.0))
+        lab = ["CPU\nFP32", "CPU\n定点", "CPU\nint64", "本设计\n总功耗", "本设计\n仅动态"]
         thr = [cpu_rows[(k, 128)]["elem_per_s"] / 1e6 for k in ("fp32", "fixed_fp32", "golden_int")] + [r128["melem_s"]] * 2
         epo = [CPU_POWER_W / (cpu_rows[(k, 128)]["elem_per_s"] * 4) * 1e12 for k in ("fp32", "fixed_fp32", "golden_int")] + \
               [r128["pj_op_total"], r128["pj_op_dyn"]]
         col = ["#7f7f7f", "#7f7f7f", "#7f7f7f", "#2ca02c", "#98df8a"]
         axs[0].bar(range(4), thr[:4], color=col[:4])
         axs[0].set_xticks(range(4))
-        axs[0].set_xticklabels(lab[:3] + ["本设计\n(200 MHz)"], fontsize=8)
+        axs[0].set_xticklabels(lab[:3] + ["本设计\n(200 MHz)"], fontsize=fs(8))
         axs[0].set_yscale("log")
         axs[0].set_ylabel("吞吐 (Melem/s)，N=128")
         for i, v in enumerate(thr[:4]):
-            axs[0].text(i, v * 1.08, "%.1f" % v, ha="center", fontsize=8)
-        axs[0].set_title("(a) 吞吐", fontsize=10)
+            axs[0].text(i, v * 1.08, "%.1f" % v, ha="center", fontsize=fs(8))
+        axs[0].set_title("(a) 吞吐", fontsize=fs(10))
         axs[1].bar(range(5), epo, color=col)
         axs[1].set_xticks(range(5))
-        axs[1].set_xticklabels(lab, fontsize=8)
+        axs[1].set_xticklabels(lab, fontsize=fs(8))
         axs[1].set_yscale("log")
         axs[1].set_ylabel("能耗 (pJ/op)，N=128")
         for i, v in enumerate(epo):
-            axs[1].text(i, v * 1.08, "%.0f" % v, ha="center", fontsize=8)
-        axs[1].set_title("(b) 每 op 能耗（CPU 按标称 %.0f W，非实测）" % CPU_POWER_W, fontsize=10)
+            txt = ("%.0fk" % (v / 1e3)) if v >= 1e4 else ("%.0f" % v)
+            axs[1].text(i, v * 1.08, txt, ha="center", fontsize=fs(8))
+        axs[1].set_title("(b) 每 op 能耗（CPU 按标称 %.0f W）" % CPU_POWER_W, fontsize=fs(10))
         fig.tight_layout()
         fig.savefig(os.path.join(FIG_DIR, "fig_compare.png"))
         plt.close(fig)

@@ -14,8 +14,15 @@
 // the two-pass softmax is not needed (2N + c instead of 3N + c cycles).
 //
 // Pipeline: A  shift amounts from din and the running max (before update)
-//           B  term t = T20[lo] >> k
-//           C  S = (clr ? 0 : S >> ds) + t        (one shift + add per element)
+//           B  term t = T20[lo] >> k ; pre-decode zero (ds>=29 -> S>>ds == 0)
+//           C  S = (clr|zero ? 0 : S >> ds) + t        (one shift + add per element)
+//              P1-2: ds>=29 is pre-decoded to a clear flag in stage B, removing the
+//              29..31 don't-cares from the stage-C barrel shifter.  A split low/high
+//              adder (21-bit carry + parallel high increment + mux) was implemented
+//              and measured to be WORSE on this device: the final carry-select mux
+//              adds more route delay than the shortened carry chain saves, so the
+//              single 29-bit shift+add is kept.  Bit-exact and cycle-identical to
+//              golden_ext.online_trace().
 // ============================================================================
 module softmax_online_acc (
     input  wire              clk,
@@ -43,7 +50,7 @@ module softmax_online_acc (
     wire [20:0] t20;
     softmax_exp2_lut u_lut (.lo(lo_a), .t20(t20));
 
-    reg        v_b, clr_b;
+    reg        v_b, clr_b, zero_b;
     reg [4:0]  ds_b;
     reg [20:0] t_b;
 
@@ -67,12 +74,18 @@ module softmax_online_acc (
             lo_a  <= din[2:0];
         end
         if (v_a) begin
-            clr_b <= clr_a;
-            ds_b  <= ds_a;
-            t_b   <= t20 >> k_a;
+            clr_b   <= clr_a;
+            ds_b    <= ds_a;
+            t_b     <= t20 >> k_a;
+            // P1-2: pre-decode ds>=29 in stage B.  S < 2^29, so S>>ds == 0 there;
+            // folding it into the clear flag removes the 29..31 don't-cares from the
+            // stage-C barrel shifter without adding any serial logic to the feedback
+            // path (a split low/high adder was measured to be worse: the final carry
+            // mux adds more route delay than the shortened carry chain saves).
+            zero_b  <= (ds_a >= 5'd29);
         end
         if (v_b) begin
-            s20   <= (clr_b ? 29'd0 : (s20 >> ds_b)) + {8'd0, t_b};
+            s20 <= ((clr_b | zero_b) ? 29'd0 : (s20 >> ds_b)) + {8'd0, t_b};
         end
     end
 endmodule

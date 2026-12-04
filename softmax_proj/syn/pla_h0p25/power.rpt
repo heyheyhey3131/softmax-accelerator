@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Thu Dec  3 16:46:47 2026
+| Date             : Fri Dec  4 19:36:17 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/pla_h0p25/power.rpt
 | Design           : softmax_top
@@ -53,14 +53,14 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.007 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |      868 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      299 |     53200 |            0.56 |
+| Slice Logic              |     0.002 |      865 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      296 |     53200 |            0.56 |
 |   CARRY4                 |    <0.001 |       27 |     13300 |            0.20 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   Register               |    <0.001 |      386 |    106400 |            0.36 |
 |   Others                 |     0.000 |       20 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        3 |     17400 |            0.02 |
-| Signals                  |     0.002 |      711 |       --- |             --- |
+| Signals                  |     0.002 |      713 |       --- |             --- |
 | DSPs                     |     0.004 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
 | Total                    |     0.118 |          |           |                 |
@@ -153,7 +153,7 @@ Table of Contents
 |   u_exp         |     0.002 |
 |     g_pla.u_pla |     0.002 |
 |   u_in_buf      |     0.001 |
-|   u_mul         |     0.005 |
+|   u_mul         |     0.006 |
 |   u_recip       |     0.003 |
 +-----------------+-----------+
 

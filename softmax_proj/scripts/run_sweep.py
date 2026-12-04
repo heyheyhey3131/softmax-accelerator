@@ -114,6 +114,22 @@ def sweep_golden(trials):
                         hist = hist or {}
                         hist[(mode, hcode)] = ((out / 256.0 - p) / LSB).ravel()
         log("golden sweep N=%d done" % n)
+    # P0-1: 对抗边界向量扫描（4 类合法 INT8 反例，含奇数长度 236/255），并入全局最坏口径
+    adv = ref.adversarial_vectors()
+    for mode, hcode in ROUTES:
+        for it in ITERS:
+            for name, q in adv:
+                q = np.asarray(q, dtype=np.int64)[None, :]
+                p = fp_ref(q)
+                out = fixed_batch(q, mode, hcode, it)
+                g = gm.softmax_fixed(q[0], ref.MODE_NAME[mode], ref.H_OF_CODE[hcode], it,
+                                     ref.coeffs(hcode) if mode == 0 else None)
+                assert np.array_equal(g, out[0]), "adversarial sweep != golden"
+                m = metrics(out, p, 1)
+                m.update(mode=mode, hcode=hcode, route=route_name(mode, hcode), iters=it,
+                         n=len(q[0]), dist="adversarial", vectors=1, adv_name=name)
+                rows.append(m)
+    log("adversarial sweep done (%d vectors x %d routes x %d iters)" % (len(adv), len(ROUTES), len(ITERS)))
     return rows, hist
 
 
@@ -210,20 +226,23 @@ def main():
         p99 = worst(rows, mode, hcode, 4, "p99")
         mean = worst(rows, mode, hcode, 4, "mean")
         t1 = worst(rows, mode, hcode, 4, "top1", min)
+        t1t = worst(rows, mode, hcode, 4, "top1_tie", min)
         r128 = [r for r in rows if r["mode"] == mode and r["hcode"] == hcode and r["iters"] == 4 and r["n"] == 128
                 and r["dist"] == "uniform"][0]
         s = syn.get(SYN_VARIANT[(mode, hcode)], {})
         tab.append([route_name(mode, hcode), ref.NSEG_OF_CODE[hcode] if mode == 0 else "-", ROM_BITS[(mode, hcode)],
                     "%.5f" % r128["max_abs"], "%.5f" % r128["p99"], "%.5f" % mx, "%.2f" % (mx / LSB),
-                    "%.5f" % p99, "%.5f" % mean, "%.2f%%" % (100 * t1),
+                    "%.5f" % p99, "%.5f" % mean, "%.2f%%" % (100 * t1), "%.2f%%" % (100 * t1t),
                     "是" if mx <= LSB else "否",
                     s.get("lut", "-"), s.get("ff", "-"), s.get("dsp", "-")])
         pts_rom.append((ROM_BITS[(mode, hcode)], mx, route_name(mode, hcode)))
         if s.get("lut"):
             pts_lut.append((int(s["lut"]), mx, "%s\n(%s LUT, %s DSP)" % (route_name(mode, hcode), s["lut"], s["dsp"])))
     md.append(md_table(["路线", "段数", "ROM(bit)", "MAX abs (N=128,uniform)", "P99 (N=128,uniform)", "MAX abs 全局最坏",
-                        "折合 LSB", "P99 全局最坏", "mean 全局最坏", "top-1 最低", "MAX≤1 LSB", "LUT", "FF", "DSP"], tab))
-    md.append("LUT/FF/DSP 为该路线单独综合（FIX_MODE/FIX_H）后的整机资源，取自 results/synth_summary.csv。\n")
+                        "折合 LSB", "P99 全局最坏", "mean 全局最坏", "严格 top-1 最低", "并列感知 top-1 最低", "MAX≤1 LSB", "LUT", "FF", "DSP"], tab))
+    md.append("LUT/FF/DSP 为该路线单独综合（FIX_MODE/FIX_H）后的整机资源，取自 results/synth_summary.csv。"
+              "“全局最坏”含 4 类对抗边界向量（P0-1）：h=0.25 在段中点合法输入上 MAX 超 1 LSB，h=0.125 全部 ≤1 LSB；"
+              "严格 top-1 在 N=256 近并列输入下会偏移，并列感知 top-1 仍为 100%。\n")
 
     # ---------------------------------------------------------------- table B: iters sweep
     md.append("## B. Newton–Raphson 迭代次数扫描\n")
@@ -244,9 +263,11 @@ def main():
     for r in rows:
         if r["iters"] == 4:
             tab.append([r["route"], r["n"], r["dist"], "%.5f" % r["max_abs"], "%.5f" % r["max_abs_rand"],
-                        "%.5f" % r["p99"], "%.5f" % r["mean"], "%.4f" % r["sum_dev"], "%.2f%%" % (100 * r["top1"])])
+                        "%.5f" % r["p99"], "%.5f" % r["mean"], "%.4f" % r["sum_dev"],
+                        "%.2f%%" % (100 * r["top1"]), "%.2f%%" % (100 * r["top1_tie"])])
     tab.sort(key=lambda t: (t[0], t[1], t[2]))
-    md.append(md_table(["路线", "N", "分布", "MAX abs(含边界)", "MAX abs(仅随机)", "P99", "mean", "sum_dev 均值", "top-1"], tab))
+    md.append(md_table(["路线", "N", "分布", "MAX abs(含边界/对抗)", "MAX abs(仅随机)", "P99", "mean", "sum_dev 均值",
+                        "严格 top-1", "并列感知 top-1"], tab))
 
     # ---------------------------------------------------------------- RTL key points
     if not a.no_rtl:
@@ -269,9 +290,8 @@ def main():
     colors = {"PLA h=1": "#d62728", "PLA h=0.5": "#ff7f0e", "PLA h=0.25": "#2ca02c", "PLA h=0.125": "#1f77b4",
               "i-exp": "#9467bd"}
     # fig_pareto: error vs ROM bits / vs LUT
-    ncol = 2 if pts_lut else 1
-    fig, axs = plt.subplots(1, ncol, figsize=(6.2 * ncol, 4.4), squeeze=False)
-    ax = axs[0][0]
+    fig, axs = plt.subplots(2, 1, figsize=(6.4, 8.4))
+    ax = axs[0]
     for x, y, lab in pts_rom:
         ax.scatter([x], [y / LSB], s=90, color=colors[lab], zorder=3, marker="s" if lab == "i-exp" else "o",
                    label=lab)
@@ -280,106 +300,110 @@ def main():
     fr = sorted(pareto_front(pts_rom), key=lambda i: pts_rom[i][0])
     ax.plot([pts_rom[i][0] for i in fr], [pts_rom[i][1] / LSB for i in fr], "k--", lw=1, label="Pareto 前沿")
     ax.axhline(1.0, color="gray", lw=1, ls=":")
-    ax.text(600, 0.93, "1 LSB = 1/256", ha="left", va="top", fontsize=8, color="gray")
     ax.set_ylim(0.85, 10)
-    ax.set_xlabel("系数 ROM 容量 (bit)")
-    ax.set_ylabel("MAX abs 误差，全局最坏 (LSB@Q0.8)")
+    ax.set_xlabel("系数 ROM 容量 (bit)", fontsize=10.5)
+    ax.set_ylabel("MAX 误差 (LSB@Q0.8)", fontsize=10.5)
     ax.set_yscale("log")
-    ax.set_title("(a) 误差 vs ROM（iters=4）")
-    ax.legend(fontsize=8)
-    if pts_lut:
-        ax = axs[0][1]
-        for x, y, lab in pts_lut:
-            name = lab.split("\n")[0]
-            ax.scatter([x], [y / LSB], s=90, color=colors[name], zorder=3, marker="s" if name == "i-exp" else "o")
-            off = {"PLA h=0.25": (-58, 12), "PLA h=0.125": (10, -22)}.get(name, (8, -4))
-            ax.annotate(lab, (x, y / LSB), textcoords="offset points", xytext=off, fontsize=8)
-        fr = sorted(pareto_front(pts_lut), key=lambda i: pts_lut[i][0])
-        ax.plot([pts_lut[i][0] for i in fr], [pts_lut[i][1] / LSB for i in fr], "k--", lw=1, label="Pareto 前沿")
-        ax.axhline(1.0, color="gray", lw=1, ls=":")
-        ax.set_xlabel("整机 LUT 数（单路线综合，xc7z020-1 @200 MHz）")
-        ax.set_ylabel("MAX abs 误差，全局最坏 (LSB@Q0.8)")
-        ax.set_yscale("log")
-        lo, hi = ax.get_xlim()
-        ax.set_xlim(lo - 25, hi + 60)
-        ax.set_ylim(0.85, 10)
-        ax.set_title("(b) 误差 vs 面积（iters=4）")
-        ax.legend(fontsize=8)
+    ax.tick_params(labelsize=10.5)
+    ax.set_title("(a) 误差 vs ROM（iters=4）", fontsize=12.5)
+    ax.legend(fontsize=9, loc="upper right")
+    ax = axs[1]
+    for x, y, lab in pts_lut:
+        name = lab.split("\n")[0]
+        ax.scatter([x], [y / LSB], s=90, color=colors[name], zorder=3, marker="s" if name == "i-exp" else "o",
+                   label=name)
+    fr = sorted(pareto_front(pts_lut), key=lambda i: pts_lut[i][0])
+    ax.plot([pts_lut[i][0] for i in fr], [pts_lut[i][1] / LSB for i in fr], "k--", lw=1, label="Pareto 前沿")
+    ax.axhline(1.0, color="gray", lw=1, ls=":")
+    ax.set_xlabel("整机 LUT 数（单路线综合）", fontsize=10.5)
+    ax.set_ylabel("MAX 误差 (LSB@Q0.8)", fontsize=10.5)
+    ax.set_yscale("log")
+    lo, hi = ax.get_xlim()
+    ax.set_xlim(lo - 25, hi + 60)
+    ax.set_ylim(0.85, 10)
+    ax.tick_params(labelsize=10.5)
+    ax.set_title("(b) 误差 vs 面积（iters=4）", fontsize=12.5)
+    ax.legend(fontsize=9, loc="upper right")
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG_DIR, "fig_pareto.png"))
+    fig.savefig(os.path.join(FIG_DIR, "fig_pareto.png"), bbox_inches="tight")
     plt.close(fig)
 
     # fig_iters: error vs iters + cycles
-    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    fig, ax = plt.subplots(figsize=(6.4, 6.0))
     for mode, hcode in ROUTES:
         lab = route_name(mode, hcode)
         ax.plot(ITERS, [worst(rows, mode, hcode, it, "max_abs") / LSB for it in ITERS], "o-", color=colors[lab],
-                label=lab + " MAX")
+                label=lab.replace("PLA ", "").replace(" MAX", ""))
     ax.plot(ITERS, [worst(rows, 0, 2, it, "p99") / LSB for it in ITERS], "x:", color=colors["PLA h=0.25"],
-            label="PLA h=0.25 P99")
+            label="h=0.25 P99")
     ax.axhline(1.0, color="gray", lw=1, ls=":")
     ax.set_yscale("log")
     ax.set_xticks(ITERS)
-    ax.set_xlabel("Newton–Raphson 迭代次数 iters")
-    ax.set_ylabel("误差，全局最坏 (LSB@Q0.8)")
+    ax.set_xlabel("NR 迭代次数 iters", fontsize=16)
+    ax.set_ylabel("MAX 误差 (LSB@Q0.8)", fontsize=16)
+    ax.tick_params(labelsize=16)
     if cyc:
         ax2 = ax.twinx()
         its = [it for it in ITERS if (0, it, 128) in cyc]
-        ax2.bar(its, [cyc[(0, it, 128)] for it in its], width=0.35, alpha=0.18, color="k",
-                label="cycles/vector (N=128)")
-        ax2.set_ylabel("cycles/vector（N=128，RTL 实测）")
+        ax2.bar(its, [cyc[(0, it, 128)] for it in its], width=0.35, alpha=0.18, color="k")
+        ax2.set_ylabel("cycles/vector (N=128)", fontsize=14)
+        ax2.tick_params(labelsize=16)
         ax2.set_ylim(0, max(cyc[(0, it, 128)] for it in its) * 1.25)
         ax2.grid(False)
-        ax2.legend(loc="upper right", fontsize=8)
-    ax.legend(loc="upper center", fontsize=8, ncol=2)
-    ax.set_title("误差 / 周期数 vs NR 迭代次数")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=13, ncol=3, frameon=False)
+    ax.set_title("误差 vs NR 迭代次数", fontsize=20)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG_DIR, "fig_iters.png"))
+    fig.savefig(os.path.join(FIG_DIR, "fig_iters.png"), bbox_inches="tight")
     plt.close(fig)
 
     # fig_exp_err: relative error of the integer exp approximations
-    fig, axs = plt.subplots(1, 2, figsize=(12, 4.2))
+    fig, axs = plt.subplots(2, 1, figsize=(6.4, 7.8))
     q_x = np.arange(-8 * 256, 1, dtype=np.int64)
     x = q_x / 256.0
+    lines = []
     for mode, hcode in ROUTES:
         lab = route_name(mode, hcode)
         e = ref.exp_int(q_x, mode, hcode) / 65536.0
-        axs[0].plot(x, 100 * np.abs(e - np.exp(x)) / np.exp(x), color=colors[lab], lw=1, label=lab)
+        ln, = axs[0].plot(x, 100 * np.abs(e - np.exp(x)) / np.exp(x), color=colors[lab], lw=1, label=lab)
+        lines.append(ln)
     axs[0].set_yscale("log")
     axs[0].set_ylim(1e-3, 100)
-    axs[0].set_xlabel("x = x_i − max")
-    axs[0].set_ylabel("exp 相对误差 (%)")
-    axs[0].set_title("(a) 整数 exp 近似的相对误差（全部 Q8.8 取值）")
-    axs[0].legend(fontsize=8, ncol=2)
+    axs[0].set_xlabel("x = x_i − max", fontsize=10.5)
+    axs[0].set_ylabel("相对误差 (%)", fontsize=10.5)
+    axs[0].tick_params(labelsize=10.5)
+    axs[0].set_title("(a) 整数 exp 的相对误差", fontsize=12.5)
     d = np.arange(0, 65, dtype=np.int64)
     for mode, hcode in ROUTES:
         lab = route_name(mode, hcode)
         e = ref.exp_int(-32 * d, mode, hcode) / 65536.0
         axs[1].plot(-d / 8.0, (e - np.exp(-d / 8.0)) * 65536, "o-", ms=3, color=colors[lab], lw=1, label=lab)
-    axs[1].set_xlabel("x = x_i − max（INT8 输入实际可达的取值点，步长 1/8）")
-    axs[1].set_ylabel("exp 绝对误差 (LSB@Q0.16)")
+    axs[1].set_xlabel("x = x_i − max（步长 1/8）", fontsize=10.5)
+    axs[1].set_ylabel("绝对误差 (LSB@Q0.16)", fontsize=10.5)
     axs[1].set_yscale("symlog", linthresh=10)
-    axs[1].set_title("(b) INT8 可达取值点上的 exp 绝对误差")
-    axs[1].legend(fontsize=8, ncol=2)
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIG_DIR, "fig_exp_err.png"))
+    axs[1].tick_params(labelsize=10.5)
+    axs[1].set_title("(b) INT8 可达点的绝对误差", fontsize=12.5)
+    fig.legend(lines, [ln.get_label() for ln in lines], loc="lower center", ncol=3, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(os.path.join(FIG_DIR, "fig_exp_err.png"), bbox_inches="tight")
     plt.close(fig)
 
     # fig_err_hist: output error histogram, N=128 attn, iters=4
     if hist:
-        fig, ax = plt.subplots(figsize=(6.4, 4.0))
+        fig, ax = plt.subplots(figsize=(6.4, 5.6))
         bins = np.linspace(-3, 3, 97)
         for key in ((0, 1), (0, 2), (1, 1)):
             lab = route_name(*key)
-            ax.hist(hist[key], bins=bins, histtype="step", lw=1.3, color=colors[lab], label=lab, log=True)
+            ax.hist(hist[key], bins=bins, histtype="step", lw=1.3, color=colors[lab],
+                    label=lab.replace("PLA ", ""), log=True)
         ax.axvline(-1, color="gray", ls=":", lw=1)
         ax.axvline(1, color="gray", ls=":", lw=1)
-        ax.set_xlabel("输出误差 (定点 − FP)，单位 LSB@Q0.8")
-        ax.set_ylabel("元素个数（对数）")
-        ax.set_title("输出误差分布（N=128，attn 分布，iters=4）")
-        ax.legend(fontsize=8)
+        ax.set_xlabel("误差 (LSB@Q0.8)", fontsize=16)
+        ax.set_ylabel("元素个数（对数）", fontsize=16)
+        ax.tick_params(labelsize=16)
+        ax.set_title("输出误差分布（attn，N=128）", fontsize=20)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=14, ncol=3, frameon=False)
         fig.tight_layout()
-        fig.savefig(os.path.join(FIG_DIR, "fig_err_hist.png"))
+        fig.savefig(os.path.join(FIG_DIR, "fig_err_hist.png"), bbox_inches="tight")
         plt.close(fig)
 
     log("tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png")

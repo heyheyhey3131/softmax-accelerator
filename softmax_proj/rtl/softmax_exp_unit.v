@@ -22,6 +22,7 @@ module softmax_exp_unit #(
     input  wire [1:0]        h,        // PLA step code (static in a frame)
     input  wire              vld_i,
     input  wire              last_i,
+    input  wire              x_mask,   // 1: element valid; 0: masked -> e_q=0 (P1-3); tied 1 in default build
     input  wire signed [7:0] x,
     input  wire signed [7:0] x_max,
     output wire              e_vld,
@@ -33,7 +34,7 @@ module softmax_exp_unit #(
 
     softmax_sub_clamp u_sub (
         .clk(clk), .rst_n(rst_n),
-        .vld_i(vld_i & ~on), .last_i(last_i), .x(x), .x_max(x_max),
+        .vld_i(vld_i & ~on), .last_i(last_i), .zero_i(~x_mask), .x(x), .x_max(x_max),
         .vld_o(sc_vld), .last_o(sc_last), .n(sc_n), .u(sc_u), .zero(sc_zero)
     );
 
@@ -68,7 +69,7 @@ module softmax_exp_unit #(
         if (EN_ONLINE) begin : g_on
             // 2^(x - m), m = integer part of the frame maximum (x_max[7:3])
             wire [4:0]  kdiff = x_max[7:3] - x[7:3];         // m - hi, 0..31
-            reg         v1, l1, v2, l2;
+            reg         v1, l1, v2, l2, mk1;
             reg  [4:0]  k1;
             reg  [2:0]  lo1;
             reg  [16:0] e2;
@@ -87,8 +88,9 @@ module softmax_exp_unit #(
                 if (vld_i & on) begin
                     k1  <= kdiff;
                     lo1 <= x[2:0];
+                    mk1 <= x_mask;                          // masked element -> e_q = 0
                 end
-                if (v1) e2 <= t20 >> sh;
+                if (v1) e2 <= mk1 ? (t20 >> sh) : 17'd0;
             end
             assign on_vld  = v2;
             assign on_last = l2;

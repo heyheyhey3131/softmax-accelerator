@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Thu Dec  3 17:05:10 2026
+| Date             : Fri Dec  4 19:57:06 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file {D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\gate_full\power_pla_n128_h025.rpt}
 | Design           : softmax_top
@@ -41,7 +41,7 @@ Table of Contents
 | Confidence Level         | High                                                                           |
 | Setting File             | ---                                                                            |
 | Simulation Activity File | D:\Agent_Projects\xyf_final_proj\softmax_proj\sim\gate_full\pla_n128_h025.saif |
-| Design Nets Matched      | 99%   (1834/1859)                                                              |
+| Design Nets Matched      | 99%   (1835/1860)                                                              |
 +--------------------------+--------------------------------------------------------------------------------+
 * Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
 
@@ -53,15 +53,15 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.015 |        3 |       --- |             --- |
-| Slice Logic              |     0.003 |     1555 |       --- |             --- |
-|   LUT as Logic           |     0.003 |      634 |     53200 |            1.19 |
+| Slice Logic              |     0.003 |     1556 |       --- |             --- |
+|   LUT as Logic           |     0.003 |      636 |     53200 |            1.20 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   CARRY4                 |    <0.001 |       61 |     13300 |            0.46 |
 |   Register               |    <0.001 |      613 |    106400 |            0.58 |
 |   F7/F8 Muxes            |    <0.001 |       18 |     53200 |            0.03 |
 |   LUT as Shift Register  |    <0.001 |        4 |     17400 |            0.02 |
 |   Others                 |     0.000 |       22 |       --- |             --- |
-| Signals                  |     0.003 |     1153 |       --- |             --- |
+| Signals                  |     0.003 |     1155 |       --- |             --- |
 | DSPs                     |    <0.001 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
 | Total                    |     0.125 |          |           |                 |
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.029 |       0.022 |      0.007 |
+| Vccint    |       1.000 |     0.030 |       0.022 |      0.007 |
 | Vccaux    |       1.800 |     0.010 |       0.000 |      0.010 |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -155,6 +155,7 @@ Table of Contents
 |     g_iexp.u_iexp |     0.005 |
 |     g_pla.u_pla   |     0.006 |
 |     u_sub         |     0.001 |
+|   u_fifo          |     0.001 |
 |   u_in_buf        |     0.002 |
 |   u_mul           |     0.001 |
 |   u_recip         |     0.002 |

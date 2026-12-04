@@ -19,6 +19,7 @@ module softmax_sub_clamp (
     input  wire              rst_n,
     input  wire              vld_i,
     input  wire              last_i,
+    input  wire              zero_i,   // external force-zero (attention mask, P1-3); 0 in default build
     input  wire signed [7:0] x,
     input  wire signed [7:0] x_max,
     output reg               vld_o,
@@ -44,7 +45,7 @@ module softmax_sub_clamp (
         if (vld_i) begin
             n    <= {d[7:0], 5'd0};
             u    <= {~s[7], s[6:0], 5'd0};
-            zero <= s[8] & ~s[7];
+            zero <= (s[8] & ~s[7]) | zero_i;
         end
     end
 endmodule

@@ -50,26 +50,62 @@ def cfg_name(mode, hcode, iters):
     return "iexp_it%d" % iters
 
 
-def softmax_trace(q_in, mode=MODE_PLA, hcode=1, iters=4, check=True):
+def softmax_trace(q_in, mode=MODE_PLA, hcode=1, iters=4, check=True, seedlut=False):
     """与 golden_model.softmax_fixed 相同的运算序列，额外返回中间量。
-    mode=3（加分项 online base-2）转到 golden_ext.online_trace()。"""
+    mode=3（加分项 online base-2）转到 golden_ext.online_trace()。
+    seedlut=True（P1-4 可选 SEED_LUT 倒数构建）改用 golden_seed 的尾数种子倒数，
+    参照换成 golden_seed.softmax_fixed_seed / online 的 seed 版，不与主设计 golden 混用。"""
     q_in = np.asarray(q_in, dtype=np.int64)
     if mode == MODE_ONLINE:
         import golden_ext
+        if seedlut:
+            return _online_trace_seed(q_in, iters)
         return golden_ext.online_trace(q_in, iters)
     q_x = np.round(q_in * (1 << gm.F_X) / gm.S_IN).astype(np.int64)
     q_x = q_x - q_x.max()
     e_q = exp_int(q_x, mode, hcode)
     acc = int(e_q.sum())
-    r = int(gm.recip_int(np.array([acc]), iters=iters)[0])
+    if seedlut:
+        import golden_seed
+        r = int(golden_seed.recip_seedlut_int(np.array([acc]), iters=iters)[0])
+    else:
+        r = int(gm.recip_int(np.array([acc]), iters=iters)[0])
     sh = gm.F_E + gm.F_R - gm.F_O
     raw = (e_q * r + (1 << (sh - 1))) >> sh
     out = np.clip(raw, 0, (1 << gm.F_O) - 1).astype(np.int64)
     if check:
-        ref = gm.softmax_fixed(q_in, MODE_NAME[mode], H_OF_CODE[hcode], iters,
-                               coeffs(hcode) if mode == MODE_PLA else None)
-        assert np.array_equal(ref, out), "trace != golden_model.softmax_fixed"
+        if seedlut:
+            import golden_seed
+            ref = golden_seed.softmax_fixed_seed(q_in, MODE_NAME[mode], H_OF_CODE[hcode], iters,
+                                                 coeffs(hcode) if mode == MODE_PLA else None)
+        else:
+            ref = gm.softmax_fixed(q_in, MODE_NAME[mode], H_OF_CODE[hcode], iters,
+                                   coeffs(hcode) if mode == MODE_PLA else None)
+        assert np.array_equal(ref, out), "trace != golden softmax_fixed"
     return dict(out=out, acc=acc, r=r, sat=int((raw > 255).sum()), e_q=e_q, q_x=q_x)
+
+
+def _online_trace_seed(q_in, iters):
+    """online base-2 路线 + SEED_LUT 倒数（golden_ext 的累加/输出，倒数换 golden_seed）。"""
+    import golden_ext as ge
+    import golden_seed
+    q = [int(v) for v in q_in]
+    m, s, renorms = None, 0, 0
+    for v in q:
+        hi, lo = v >> 3, v & 7
+        if m is None:
+            m = hi
+        elif hi > m:
+            s >>= (hi - m)
+            m = hi
+            renorms += 1
+        s += ge.T20[lo] >> (m - hi)
+    acc = s >> ge.G
+    r = int(golden_seed.recip_seedlut_int(np.array([acc]), iters=iters)[0])
+    e = np.array([ge.T20[v & 7] >> (m - (v >> 3) + ge.G) for v in q], dtype=np.int64)
+    raw = (e * r + (1 << 31)) >> 32
+    out = np.clip(raw, 0, 255).astype(np.int64)
+    return dict(out=out, acc=acc, r=r, sat=int((raw > 255).sum()), m=m, renorms=renorms, e_q=e)
 
 
 def seg_index(q_x, hcode):
@@ -81,6 +117,38 @@ def seg_index(q_x, hcode):
 
 def boundary_vectors(n):
     return gm.boundary_vectors(n)
+
+
+def adversarial_vectors():
+    """P0-1 定向对抗边界向量（全部为合法 INT8 输入，S=1/8）。
+
+    第三方验收复核给出的 4 类反例，用于区分“原随机+6 边界测试集指标”与
+    “全合法 INT8 输入空间边界”。每条都已与 golden_model 逐位核对：
+      adv_mid37_n128   : N=128 [0, -37×127]  -37/8=-4.625 恰落 h=0.25 段中点，
+                         凸函数线性插值正偏在 127 个尾项累加 -> h=0.25 MAX=1.0279 LSB（超标），
+                         h=0.125 MAX=0.1179 LSB（通过）。
+      adv_mid57_n236   : N=236 [0, -57×235]  -57/8=-7.125 同落 h=0.25 段中点，
+                         235 个尾项放大分母正偏 -> h=0.25 MAX=1.2867 LSB（超标），
+                         h=0.125 MAX=0.2867 LSB（通过）。
+      adv_near_tie_n256: N=256 [-1, 0, -1×254] 近并列输入，Q0.8 把全行折叠成同一编码 1，
+                         严格 argmax 索引从 1 偏到 0（top-1 严格口径不成立），
+                         并列感知 top-1 仍成立；h=0.25/0.125 均如此（量化固有）。
+      adv_sum_knife_n255: N=255 [0×8, -28×247] 尾项真实概率×256=0.50007 恰越过 round-half-up
+                         进位门槛，247 个尾项同向进位成 1 -> 输出和=1.4961（+49.6%），
+                         h=0.25/0.125 均如此（Q0.8 舍入固有上限，MAX 仍 ≤1 LSB）。
+    注：复核建议表中写作“-31×247 类构造”，经逐位复算，精确复现 1.4961 的尾项值为 -28。
+    """
+    return [
+        ("adv_mid37_n128", np.array([0] + [-37] * 127, dtype=np.int64)),
+        ("adv_mid57_n236", np.array([0] + [-57] * 235, dtype=np.int64)),
+        ("adv_near_tie_n256", np.array([-1, 0] + [-1] * 254, dtype=np.int64)),
+        ("adv_sum_knife_n255", np.array([0] * 8 + [-28] * 247, dtype=np.int64)),
+    ]
+
+
+def adversarial_for_n(n):
+    """长度恰为 n 的对抗向量（用于按 N 分组的回归/扫描）。"""
+    return [(name, v) for name, v in adversarial_vectors() if len(v) == n]
 
 
 def random_vector(rng, n, dist):

@@ -40,12 +40,13 @@ puts $fh "set_property HD.CLK_SRC BUFGCTRL_X0Y0 \[get_ports clk\]"
 puts $fh "set_output_delay -clock clk $io_delay \[all_outputs\]"
 # Explicit port list: legal in XDC, and it fails loudly if a name is wrong
 # instead of silently dropping the constraint.
-puts $fh "set_input_delay -clock clk -max $io_delay \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
-puts $fh "set_input_delay -clock clk -min 0 \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+puts $fh "set_input_delay -clock clk -max $io_delay \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+puts $fh "set_input_delay -clock clk -min 0 \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
 # OOC artifact: the input's launch clock has 0 source latency, the capture clock
 # has ~1.7 ns insertion delay. That skew is not present when the core shares a
 # clock tree with the external register. Waive input hold only; setup stays checked.
-puts $fh "set_false_path -hold -from \[get_ports {rst_n start s_axis_tvalid s_axis_tlast m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# This is an OOC-stage exemption, NOT a board-level/system hold sign-off (see report 5.1/6.1 F5).
+puts $fh "set_false_path -hold -from \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
 close $fh
 read_xdc -mode out_of_context $xdc
 
@@ -93,6 +94,16 @@ report_utilization -hierarchical   -file [file join $outdir util_route_hier.rpt]
 report_timing_summary -max_paths 10 -file [file join $outdir timing_route.rpt]
 report_timing -setup -max_paths 5 -nworst 1 -file [file join $outdir timing_paths_setup.rpt]
 report_timing -hold  -max_paths 3 -nworst 1 -file [file join $outdir timing_paths_hold.rpt]
+# P0-2: split post-route setup paths into the three OOC path groups so that internal
+# (reg-to-reg) timing is reported independently of the I/O boundary paths.  The total
+# failing-endpoint count alone cannot be attributed to output ports: a 3.5/3.0 ns build
+# can fail on internal reg-to-reg paths as well (see report 5.1).
+report_timing -setup -from [all_registers] -to [all_registers] -max_paths 5 -nworst 1 \
+    -file [file join $outdir timing_paths_reg2reg.rpt]
+report_timing -setup -from [all_inputs] -to [all_registers] -max_paths 5 -nworst 1 \
+    -file [file join $outdir timing_paths_in2reg.rpt]
+report_timing -setup -from [all_registers] -to [all_outputs] -max_paths 5 -nworst 1 \
+    -file [file join $outdir timing_paths_out2reg.rpt]
 report_power                       -file [file join $outdir power.rpt]
 report_route_status                -file [file join $outdir route_status.rpt]
 
@@ -114,6 +125,24 @@ puts $fh "wns_endpoint=[get_property ENDPOINT_PIN $sp]"
 puts $fh "wns_logic_levels=[get_property LOGIC_LEVELS $sp]"
 puts $fh "wns_datapath_delay=[get_property DATAPATH_DELAY $sp]"
 puts $fh "tns_failing_endpoints=[llength [get_timing_paths -setup -max_paths 1000 -slack_lesser_than 0]]"
+# ---- P0-2: per-path-group WNS and failing-endpoint counts (internal vs interface)
+set sp_int [get_timing_paths -setup -from [all_registers] -to [all_registers] -max_paths 1 -nworst 1]
+set sp_in  [get_timing_paths -setup -from [all_inputs]    -to [all_registers] -max_paths 1 -nworst 1]
+set sp_out [get_timing_paths -setup -from [all_registers] -to [all_outputs]   -max_paths 1 -nworst 1]
+if {[llength $sp_int] > 0} {
+    puts $fh "int_wns_ns=[get_property SLACK $sp_int]"
+    puts $fh "int_startpoint=[get_property STARTPOINT_PIN $sp_int]"
+    puts $fh "int_endpoint=[get_property ENDPOINT_PIN $sp_int]"
+    puts $fh "int_logic_levels=[get_property LOGIC_LEVELS $sp_int]"
+    puts $fh "int_datapath_delay=[get_property DATAPATH_DELAY $sp_int]"
+} else {
+    puts $fh "int_wns_ns=NA"
+}
+if {[llength $sp_in] > 0} { puts $fh "in_wns_ns=[get_property SLACK $sp_in]" } else { puts $fh "in_wns_ns=NA" }
+if {[llength $sp_out] > 0} { puts $fh "out_wns_ns=[get_property SLACK $sp_out]" } else { puts $fh "out_wns_ns=NA" }
+puts $fh "fail_int_endpoints=[llength [get_timing_paths -setup -from [all_registers] -to [all_registers] -max_paths 1000 -nworst 1 -slack_lesser_than 0]]"
+puts $fh "fail_in_endpoints=[llength [get_timing_paths -setup -from [all_inputs] -to [all_registers] -max_paths 1000 -nworst 1 -slack_lesser_than 0]]"
+puts $fh "fail_out_endpoints=[llength [get_timing_paths -setup -from [all_registers] -to [all_outputs] -max_paths 1000 -nworst 1 -slack_lesser_than 0]]"
 set ct [file join $outdir check_timing.rpt]
 check_timing -verbose -file $ct
 set ctf [open $ct r]

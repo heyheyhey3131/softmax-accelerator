@@ -1,128 +1,140 @@
-run_all finished 2026-12-03 17:12:38
+run_all finished 2026-12-04 20:05:20
 failed steps: none
 
-[run_all 16:40:25] regression OK  (910s)  log: logs/run_all_regression.log
-[run_all 16:57:19] synth      OK  (1014s)  log: logs/run_all_synth.log
-[run_all 17:06:35] power      OK  (556s)  log: logs/run_all_power.log
-[run_all 17:10:26] whatif     OK  (231s)  log: logs/run_all_whatif.log
-[run_all 17:10:39] baseline   OK  (13s)  log: logs/run_all_baseline.log
-[run_all 17:11:34] sweep      OK  (54s)  log: logs/run_all_sweep.log
-[run_all 17:11:40] online_eval OK  (6s)  log: logs/run_all_online_eval.log
-[run_all 17:11:43] limitations OK  (2s)  log: logs/run_all_limitations.log
-[run_all 17:11:44] tables     OK  (1s)  log: logs/run_all_tables.log
-[run_all 17:11:53] figs       OK  (9s)  log: logs/run_all_figs.log
-[run_all 17:12:38] report     OK  (45s)  log: logs/run_all_report.log
+[run_all 19:30:10] regression OK  (824s)  log: logs/run_all_regression.log
+[run_all 19:49:42] synth      OK  (1172s)  log: logs/run_all_synth.log
+[run_all 19:59:32] power      OK  (589s)  log: logs/run_all_power.log
+[run_all 20:03:02] whatif     OK  (210s)  log: logs/run_all_whatif.log
+[run_all 20:03:13] baseline   OK  (11s)  log: logs/run_all_baseline.log
+[run_all 20:04:00] sweep      OK  (47s)  log: logs/run_all_sweep.log
+[run_all 20:04:12] online_eval OK  (12s)  log: logs/run_all_online_eval.log
+[run_all 20:04:15] limitations OK  (3s)  log: logs/run_all_limitations.log
+[run_all 20:04:16] pv_eval    OK  (1s)  log: logs/run_all_pv_eval.log
+[run_all 20:04:17] tables     OK  (1s)  log: logs/run_all_tables.log
+[run_all 20:04:26] figs       OK  (8s)  log: logs/run_all_figs.log
+[run_all 20:05:20] report     OK  (55s)  log: logs/run_all_report.log
 
 ===== regression =====
-[regress 16:25:16] ROM check: PASS
-[regress 16:25:32] unit exp_unit  : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 errs=0
-[regress 16:25:44] unit recip     : PASS  recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0��recip latency (start->done, iters=4): min=42 max=42 cycles
-[regress 16:26:00] generated n8          :  32102 vectors (15.5s)
-[regress 16:26:18] generated n64         :  32102 vectors (18.4s)
-[regress 16:26:41] generated n128        :  32102 vectors (22.9s)
-[regress 16:27:10] generated n256        :  32102 vectors (28.9s)
-[regress 16:27:11] generated misc        :   2265 vectors (1.4s)
-[regress 16:27:13] generated var_pla_h0  :   2472 vectors (1.7s)
-[regress 16:27:15] generated var_pla_h1  :   2472 vectors (1.7s)
-[regress 16:27:16] generated var_pla_h2  :   2472 vectors (1.8s)
-[regress 16:27:18] generated var_pla_h3  :   2472 vectors (1.7s)
-[regress 16:27:20] generated var_iexp    :   2472 vectors (1.7s)
-[regress 16:27:26] generated online      :  13472 vectors (6.4s)
-[regress 16:27:26] running 11 xsim jobs (5 in parallel) ...
-[regress 16:39:15] group n8          : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 62s
-[regress 16:39:29] group n64         : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 203s
-[regress 16:39:46] group n128        : PASS  TB[vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 365s
-[regress 16:40:09] group n256        : PASS  TB[vectors=32102 bad_vectors=0 elems=8218112 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 691s
-[regress 16:40:10] group misc        : PASS  TB[vectors=2265 bad_vectors=0 elems=179280 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 22s
-[regress 16:40:12] group var_pla_h0  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 22s
-[regress 16:40:13] group var_pla_h1  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 23s
-[regress 16:40:14] group var_pla_h2  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 21s
-[regress 16:40:16] group var_pla_h3  : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 24s
-[regress 16:40:17] group var_iexp    : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 24s
-[regress 16:40:24] group online      : PASS  TB[vectors=13472 bad_vectors=0 elems=1498807 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 95s
-[regress 16:40:25] hashes -> results/regression_hashes.txt
-[regress 16:40:25] summary -> results/regression_summary.md  (910s total)
-[regress 16:40:25] REGRESSION PASS : 156505 vectors, 17725639 elements
+[regress 19:16:27] ROM check: PASS
+[regress 19:16:27] SEED ROM check: PASS
+[regress 19:16:32] unit exp_unit  : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 errs=0
+[regress 19:16:38] unit recip     : PASS  recip_checked=13104 recip_errs=0 mul_checked=20003 mul_errs=0；recip latency (start->done, iters=4): min=42 max=42 cycles
+[regress 19:16:52] generated n8          :  32102 vectors (13.4s)
+[regress 19:17:07] generated n64         :  32102 vectors (15.3s)
+[regress 19:17:26] generated n128        :  32117 vectors (18.6s)
+[regress 19:17:50] generated n256        :  32117 vectors (24.5s)
+[regress 19:17:51] generated misc        :   2277 vectors (1.2s)
+[regress 19:17:53] generated var_pla_h0  :   2478 vectors (1.4s)
+[regress 19:17:54] generated var_pla_h1  :   2478 vectors (1.3s)
+[regress 19:17:55] generated var_pla_h2  :   2478 vectors (1.5s)
+[regress 19:17:57] generated var_pla_h3  :   2478 vectors (1.4s)
+[regress 19:17:58] generated var_iexp    :   2478 vectors (1.3s)
+[regress 19:18:04] generated online      :  13478 vectors (5.5s)
+[regress 19:18:06] generated mask        :   3444 vectors (2.3s)
+[regress 19:18:12] generated seedlut     :  12982 vectors (5.7s)
+[regress 19:18:12] running 13 xsim jobs (5 in parallel) ...
+[regress 19:29:05] group n8          : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 58s
+[regress 19:29:16] group n64         : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 205s
+[regress 19:29:31] group n128        : PASS  TB[vectors=32117 bad_vectors=0 elems=4110976 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 361s
+[regress 19:29:50] group n256        : PASS  TB[vectors=32117 bad_vectors=0 elems=8221952 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 642s
+[regress 19:29:51] group misc        : PASS  TB[vectors=2277 bad_vectors=0 elems=181905 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 19s
+[regress 19:29:52] group var_pla_h0  : PASS  TB[vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 18s
+[regress 19:29:53] group var_pla_h1  : PASS  TB[vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 19s
+[regress 19:29:54] group var_pla_h2  : PASS  TB[vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 20s
+[regress 19:29:55] group var_pla_h3  : PASS  TB[vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 19s
+[regress 19:29:56] group var_iexp    : PASS  TB[vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 22s
+[regress 19:30:02] group online      : PASS  TB[vectors=13478 bad_vectors=0 elems=1499959 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 98s
+[regress 19:30:03] group mask        : PASS  TB[vectors=3444 bad_vectors=0 elems=392488 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 32s
+[regress 19:30:09] group seedlut     : PASS  TB[vectors=12982 bad_vectors=0 elems=1481040 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 120s
+[regress 19:30:10] hashes -> results/regression_hashes.txt
+[regress 19:30:10] summary -> results/regression_summary.md  (823s total)
+[regress 19:30:10] REGRESSION PASS : 173009 vectors, 19614464 elements
 
 ===== synth =====
-[synth 16:40:26] running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0'] (3 parallel jobs)
-[synth 16:43:49] full            finished rc=0 in 203s
-[synth 16:43:56] pla_h1          finished rc=0 in 185s
-[synth 16:44:18] pla_h0p5        finished rc=0 in 182s
-[synth 16:46:48] pla_h0p25       finished rc=0 in 180s
-[synth 16:47:15] pla_h0p125      finished rc=0 in 182s
-[synth 16:47:44] iexp            finished rc=0 in 185s
-[synth 16:50:34] full_online     finished rc=0 in 226s
-[synth 16:52:00] pla_h0p5_nodsp  finished rc=0 in 285s
-[synth 16:52:04] full_p4p0       constraint/error check failed (20-1307 or ERROR in vivado.log)
-[synth 16:52:04] full_p4p0       finished rc=1 in 90s
-[synth 16:52:04] full_p4p0       FAILED, log kept as D:\Agent_Projects\xyf_final_proj\softmax_proj\syn\full_p4p0\vivado_failed_attempt1.log, retrying once
-[synth 16:52:37] iexp_nodsp      finished rc=0 in 293s
-[synth 16:55:56] full_p3p5       finished rc=0 in 235s
-[synth 16:56:18] full_p4p0       finished rc=0 in 233s (retry)
-[synth 16:57:19] full_p3p0       finished rc=0 in 268s
-[synth 16:57:19] full            T=5.00ns WNS=+0.807 WHS=+0.091 Fmax=238.5MHz LUT=694 FF=613 DSP=3 BRAM=0.0 P=0.125W (dyn 0.022W) MET
-[synth 16:57:19] pla_h1          T=5.00ns WNS=+0.659 WHS=+0.096 Fmax=230.4MHz LUT=353 FF=381 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 16:57:19] pla_h0p5        T=5.00ns WNS=+0.612 WHS=+0.114 Fmax=227.9MHz LUT=356 FF=387 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 16:57:19] pla_h0p25       T=5.00ns WNS=+0.787 WHS=+0.078 Fmax=237.4MHz LUT=358 FF=386 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 16:57:19] pla_h0p125      T=5.00ns WNS=+0.758 WHS=+0.056 Fmax=235.7MHz LUT=379 FF=385 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
-[synth 16:57:19] iexp            T=5.00ns WNS=+0.626 WHS=+0.077 Fmax=228.6MHz LUT=521 FF=493 DSP=2 BRAM=0.0 P=0.12W (dyn 0.018W) MET
-[synth 16:57:19] full_online     T=5.00ns WNS=+0.389 WHS=+0.032 Fmax=216.9MHz LUT=912 FF=715 DSP=3 BRAM=0.0 P=0.128W (dyn 0.025W) MET
-[synth 16:57:19] pla_h0p5_nodsp  T=5.00ns WNS=-3.352 WHS=+0.075 Fmax=119.7MHz LUT=1198 FF=750 DSP=0 BRAM=0.0 P=0.154W (dyn 0.05W) VIOLATED
-[synth 16:57:19] iexp_nodsp      T=5.00ns WNS=-3.311 WHS=+0.075 Fmax=120.3MHz LUT=1290 FF=720 DSP=0 BRAM=0.0 P=0.15W (dyn 0.046W) VIOLATED
-[synth 16:57:19] full_p4p0       T=4.00ns WNS=+0.023 WHS=+0.015 Fmax=251.4MHz LUT=703 FF=664 DSP=3 BRAM=0.0 P=0.133W (dyn 0.03W) MET
-[synth 16:57:19] full_p3p5       T=3.50ns WNS=-0.409 WHS=+0.058 Fmax=255.8MHz LUT=714 FF=646 DSP=3 BRAM=0.0 P=0.136W (dyn 0.033W) VIOLATED
-[synth 16:57:19] full_p3p0       T=3.00ns WNS=-0.795 WHS=+0.025 Fmax=263.5MHz LUT=737 FF=671 DSP=3 BRAM=0.0 P=0.144W (dyn 0.041W) VIOLATED
-[synth 16:57:19] summary -> results/synth_summary.md
+[synth 19:30:10] running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'full_mask', 'full_seed', 'full_online_seed', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0'] (3 parallel jobs)
+[synth 19:33:22] full            finished rc=0 in 192s
+[synth 19:33:42] pla_h1          finished rc=0 in 187s
+[synth 19:34:07] pla_h0p5        finished rc=0 in 187s
+[synth 19:36:18] pla_h0p25       finished rc=0 in 176s
+[synth 19:36:50] pla_h0p125      finished rc=0 in 183s
+[synth 19:37:03] iexp            finished rc=0 in 171s
+[synth 19:40:01] full_mask       finished rc=0 in 191s
+[synth 19:40:06] full_online     finished rc=0 in 228s
+[synth 19:40:37] full_seed       finished rc=0 in 202s
+[synth 19:44:06] full_online_seed finished rc=0 in 245s
+[synth 19:45:21] pla_h0p5_nodsp  finished rc=0 in 295s
+[synth 19:45:52] iexp_nodsp      finished rc=0 in 301s
+[synth 19:47:51] full_p4p0       finished rc=0 in 226s
+[synth 19:49:02] full_p3p5       finished rc=0 in 221s
+[synth 19:49:42] full_p3p0       finished rc=0 in 230s
+[synth 19:49:42] full            T=5.00ns WNS=+0.682 intWNS=+0.816 WHS=+0.076 pass=200MHz LUT=696 FF=613 DSP=3 BRAM=0.0 P=0.124W (dyn 0.022W) MET
+[synth 19:49:42] pla_h1          T=5.00ns WNS=+0.438 intWNS=+0.438 WHS=+0.034 pass=200MHz LUT=347 FF=381 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 19:49:42] pla_h0p5        T=5.00ns WNS=+0.642 intWNS=+0.642 WHS=+0.050 pass=200MHz LUT=351 FF=387 DSP=3 BRAM=0.0 P=0.118W (dyn 0.016W) MET
+[synth 19:49:42] pla_h0p25       T=5.00ns WNS=+0.614 intWNS=+0.614 WHS=+0.080 pass=200MHz LUT=355 FF=386 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 19:49:42] pla_h0p125      T=5.00ns WNS=+0.688 intWNS=+0.808 WHS=+0.032 pass=200MHz LUT=375 FF=385 DSP=3 BRAM=0.0 P=0.118W (dyn 0.015W) MET
+[synth 19:49:42] iexp            T=5.00ns WNS=+0.557 intWNS=+0.557 WHS=+0.092 pass=200MHz LUT=520 FF=493 DSP=2 BRAM=0.0 P=0.121W (dyn 0.018W) MET
+[synth 19:49:42] full_online     T=5.00ns WNS=+0.166 intWNS=+0.166 WHS=+0.076 pass=200MHz LUT=919 FF=716 DSP=3 BRAM=0.0 P=0.128W (dyn 0.025W) MET
+[synth 19:49:42] full_mask       T=5.00ns WNS=+0.727 intWNS=+0.945 WHS=+0.085 pass=200MHz LUT=698 FF=614 DSP=3 BRAM=0.0 P=0.125W (dyn 0.022W) MET
+[synth 19:49:42] full_seed       T=5.00ns WNS=+0.645 intWNS=+0.645 WHS=+0.030 pass=200MHz LUT=810 FF=619 DSP=3 BRAM=0.0 P=0.126W (dyn 0.023W) MET
+[synth 19:49:42] full_online_seed T=5.00ns WNS=+0.037 intWNS=+0.037 WHS=+0.114 pass=200MHz LUT=1033 FF=722 DSP=3 BRAM=0.0 P=0.128W (dyn 0.025W) MET
+[synth 19:49:42] pla_h0p5_nodsp  T=5.00ns WNS=-3.588 intWNS=-3.588 WHS=+0.125 pass=— LUT=1205 FF=711 DSP=0 BRAM=0.0 P=0.151W (dyn 0.048W) VIOLATED
+[synth 19:49:42] iexp_nodsp      T=5.00ns WNS=-3.269 intWNS=-3.269 WHS=+0.140 pass=— LUT=1290 FF=730 DSP=0 BRAM=0.0 P=0.149W (dyn 0.046W) VIOLATED
+[synth 19:49:42] full_p4p0       T=4.00ns WNS=-0.100 intWNS=-0.100 WHS=+0.066 pass=— LUT=708 FF=664 DSP=3 BRAM=0.0 P=0.133W (dyn 0.03W) VIOLATED
+[synth 19:49:42] full_p3p5       T=3.50ns WNS=-0.395 intWNS=-0.059 WHS=+0.035 pass=— LUT=717 FF=646 DSP=3 BRAM=0.0 P=0.137W (dyn 0.033W) VIOLATED
+[synth 19:49:42] full_p3p0       T=3.00ns WNS=-0.796 intWNS=-0.691 WHS=+0.054 pass=— LUT=733 FF=663 DSP=3 BRAM=0.0 P=0.144W (dyn 0.04W) VIOLATED
+[synth 19:49:42] summary -> results/synth_summary.md
 
 ===== power =====
-[power 16:58:02] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 36s
-[power 16:58:47] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (45s)
-[power 16:59:13] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 26s
-[power 16:59:58] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:00:31] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 33s
-[power 17:01:12] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (41s)
-[power 17:01:53] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 41s
-[power 17:02:38] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:03:08] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 30s
-[power 17:03:52] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:04:27] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 35s
-[power 17:05:11] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:05:11] -> results/power_saif.md  (OK)
-[power 17:05:50] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 28s
-[power 17:06:35] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2201 of 2224] (45s)
-[power 17:06:35] -> results/power_saif_full_online.md  (OK)
+[power 19:50:23] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:51:03] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:51:29] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 25s
+[power 19:52:09] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:52:41] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 31s
+[power 19:53:22] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:54:01] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 39s
+[power 19:54:41] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:55:11] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 30s
+[power 19:55:52] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:56:26] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:57:06] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (40s)
+[power 19:57:40] pla_n128_h0125     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:58:21] pla_n128_h0125     power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (40s)
+[power 19:58:21] -> results/power_saif.md  (OK)
+[power 19:58:50] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 23s
+[power 19:59:32] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2211 of 2234] (42s)
+[power 19:59:32] -> results/power_saif_full_online.md  (OK)
 
 ===== whatif =====
-[whatif 17:08:29] whatif_max_tree rc=0 114s
-[whatif 17:10:26] whatif_sum_tree rc=0 117s
+[whatif 20:01:14] whatif_max_tree rc=0 102s
+[whatif 20:03:02] whatif_sum_tree rc=0 108s
 [whatif] whatif_max_tree  LUT=2304 FF=4088
 [whatif] whatif_sum_tree  LUT=4846 FF=9189
 
 ===== baseline =====
 [baseline] CPU: 12th Gen Intel(R) Core(TM) i5-1240P | numpy 2.3.5
-[baseline] fp32       N=  8 batch=131072 :    36.05 Melem/s  (median 29.12, slowest 26.41)
-[baseline] fixed_fp32 N=  8 batch=131072 :    12.56 Melem/s  (median 11.56, slowest 11.22)
-[baseline] golden_int N=  8 batch=131072 :     7.89 Melem/s  (median 7.41, slowest 7.31)
-[baseline] fp32       N= 64 batch= 16384 :    70.06 Melem/s  (median 65.39, slowest 58.07)
-[baseline] fixed_fp32 N= 64 batch= 16384 :    15.61 Melem/s  (median 15.18, slowest 14.42)
-[baseline] golden_int N= 64 batch= 16384 :     9.08 Melem/s  (median 8.63, slowest 8.37)
-[baseline] fp32       N=128 batch=  8192 :    58.16 Melem/s  (median 53.71, slowest 50.05)
-[baseline] fixed_fp32 N=128 batch=  8192 :    16.47 Melem/s  (median 15.42, slowest 14.82)
-[baseline] golden_int N=128 batch=  8192 :     9.12 Melem/s  (median 8.74, slowest 8.39)
-[baseline] fp32       N=256 batch=  4096 :    61.02 Melem/s  (median 59.24, slowest 50.40)
-[baseline] fixed_fp32 N=256 batch=  4096 :    14.86 Melem/s  (median 14.26, slowest 12.72)
-[baseline] golden_int N=256 batch=  4096 :     9.13 Melem/s  (median 8.87, slowest 7.71)
-[baseline] sgemm 512x512 single thread: 0.0161 ns per multiply-accumulate
+[baseline] fp32       N=  8 batch=131072 :   103.91 Melem/s  (median 96.72, slowest 89.05)
+[baseline] fixed_fp32 N=  8 batch=131072 :    30.32 Melem/s  (median 22.01, slowest 11.35)
+[baseline] golden_int N=  8 batch=131072 :     7.89 Melem/s  (median 7.59, slowest 7.46)
+[baseline] fp32       N= 64 batch= 16384 :   120.80 Melem/s  (median 108.05, slowest 54.25)
+[baseline] fixed_fp32 N= 64 batch= 16384 :    15.23 Melem/s  (median 14.58, slowest 13.69)
+[baseline] golden_int N= 64 batch= 16384 :     9.09 Melem/s  (median 8.76, slowest 8.54)
+[baseline] fp32       N=128 batch=  8192 :    88.96 Melem/s  (median 64.93, slowest 52.41)
+[baseline] fixed_fp32 N=128 batch=  8192 :    16.08 Melem/s  (median 15.60, slowest 14.57)
+[baseline] golden_int N=128 batch=  8192 :     9.41 Melem/s  (median 9.00, slowest 8.83)
+[baseline] fp32       N=256 batch=  4096 :    95.60 Melem/s  (median 89.30, slowest 59.29)
+[baseline] fixed_fp32 N=256 batch=  4096 :    16.32 Melem/s  (median 15.82, slowest 14.80)
+[baseline] golden_int N=256 batch=  4096 :     9.45 Melem/s  (median 9.17, slowest 8.63)
+[baseline] sgemm 512x512 single thread: 0.0159 ns per multiply-accumulate
 [baseline] -> results/cpu_baseline.md
 
 ===== sweep =====
-[sweep 17:10:41] golden sweep N=8 done
-[sweep 17:10:41] golden sweep N=64 done
-[sweep 17:10:44] golden sweep N=128 done
-[sweep 17:10:50] golden sweep N=256 done
-[sweep 17:11:29] RTL keypoints: 36 groups, TB PASS, all bit-exact=True (33s)
-[sweep 17:11:34] tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png
+[sweep 20:03:14] golden sweep N=8 done
+[sweep 20:03:14] golden sweep N=64 done
+[sweep 20:03:15] golden sweep N=128 done
+[sweep 20:03:21] golden sweep N=256 done
+[sweep 20:03:21] adversarial sweep done (4 vectors x 5 routes x 5 iters)
+[sweep 20:03:55] RTL keypoints: 36 groups, TB PASS, all bit-exact=True (29s)
+[sweep 20:04:00] tables -> results/sweep_summary.md ; figures -> report/figs/fig_pareto.png, fig_iters.png, fig_exp_err.png, fig_err_hist.png
 
 ===== online_eval =====
 [online_eval] N=8 done
@@ -133,14 +145,30 @@ failed steps: none
 
 ===== limitations =====
 [limitations] -> results/limitations.md
-  N=8   uniform MAX25=1.00 P99=0.97 MAX05=2.38 absorb_exact=82.2% top1=99.9%
-  N=8   attn    MAX25=1.00 P99=0.75 MAX05=2.45 absorb_exact=94.7% top1=99.5%
-  N=64  uniform MAX25=1.00 P99=0.51 MAX05=2.39 absorb_exact=100.0% top1=98.4%
-  N=64  attn    MAX25=1.00 P99=0.50 MAX05=2.34 absorb_exact=99.0% top1=99.9%
-  N=128 uniform MAX25=1.00 P99=0.49 MAX05=2.06 absorb_exact=100.0% top1=97.3%
-  N=128 attn    MAX25=1.00 P99=0.48 MAX05=2.28 absorb_exact=99.2% top1=100.0%
-  N=256 uniform MAX25=1.00 P99=0.48 MAX05=1.42 absorb_exact=100.0% top1=96.6%
-  N=256 attn    MAX25=1.00 P99=0.47 MAX05=2.21 absorb_exact=99.9% top1=100.0%
+  N=8   uniform MAX125=1.00 MAX025=1.00 MAX05=2.38 tie_top1=100.0% absorb_exact=82.2%
+  N=8   attn    MAX125=1.00 MAX025=1.00 MAX05=2.45 tie_top1=100.0% absorb_exact=94.7%
+  N=64  uniform MAX125=1.00 MAX025=1.00 MAX05=2.39 tie_top1=100.0% absorb_exact=100.0%
+  N=64  attn    MAX125=1.00 MAX025=1.00 MAX05=2.34 tie_top1=100.0% absorb_exact=99.0%
+  N=128 uniform MAX125=1.00 MAX025=1.03 MAX05=2.06 tie_top1=100.0% absorb_exact=100.0%
+  N=128 attn    MAX125=1.00 MAX025=1.03 MAX05=2.28 tie_top1=100.0% absorb_exact=99.2%
+  N=256 uniform MAX125=1.00 MAX025=1.00 MAX05=1.42 tie_top1=100.0% absorb_exact=100.0%
+  N=256 attn    MAX125=1.00 MAX025=1.00 MAX05=2.21 tie_top1=100.0% absorb_exact=99.9%
+  worst output sum deviation = 0.4961 (N=128 uniform)
+
+===== pv_eval =====
+[pv_eval] N=8 done
+[pv_eval] N=64 done
+[pv_eval] N=128 done
+[pv_eval] N=256 done
+[pv_eval] -> results/pv_eval.md
+  PLA h=0.125    N=128 attn    relL2=0.0096 cos=0.99992 sumdev=0.0122
+  PLA h=0.25     N=128 attn    relL2=0.0098 cos=0.99992 sumdev=0.0124
+  PLA h=0.5      N=128 attn    relL2=0.0128 cos=0.99988 sumdev=0.0119
+  online base-2  N=128 attn    relL2=0.0176 cos=0.99974 sumdev=0.0230
+  PLA h=0.125    N=128 uniform relL2=0.0165 cos=0.99986 sumdev=0.0066
+  PLA h=0.25     N=128 uniform relL2=0.0169 cos=0.99985 sumdev=0.0065
+  PLA h=0.5      N=128 uniform relL2=0.0210 cos=0.99978 sumdev=0.0068
+  online base-2  N=128 uniform relL2=0.0228 cos=0.99973 sumdev=0.0084
 
 ===== tables =====
 [tables] -> results/perf_energy.md, compare.md, metrics.json ; figs fig_resources.png, fig_compare.png
@@ -150,4 +178,4 @@ failed steps: none
 [plot_wave] -> report/figs/fig_wave.png (2 frames)
 
 ===== report =====
-[report] D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.md (65959 chars) and D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.docx written; 231 values filled
+[report] D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.md (93961 chars) and D:\Agent_Projects\xyf_final_proj\softmax_proj\report\report.docx written; 306 values filled

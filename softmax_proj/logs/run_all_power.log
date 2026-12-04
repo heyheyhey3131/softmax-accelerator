@@ -1,16 +1,18 @@
-[power 16:58:02] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 36s
-[power 16:58:47] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (45s)
-[power 16:59:13] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 26s
-[power 16:59:58] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:00:31] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 33s
-[power 17:01:12] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (41s)
-[power 17:01:53] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 41s
-[power 17:02:38] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:03:08] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 30s
-[power 17:03:52] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:04:27] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 35s
-[power 17:05:11] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 17:05:11] -> results/power_saif.md  (OK)
-[power 17:05:50] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 28s
-[power 17:06:35] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2201 of 2224] (45s)
-[power 17:06:35] -> results/power_saif_full_online.md  (OK)
+[power 19:50:23] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:51:03] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:51:29] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 25s
+[power 19:52:09] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:52:41] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 31s
+[power 19:53:22] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:54:01] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 39s
+[power 19:54:41] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:55:11] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 30s
+[power 19:55:52] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1837 of 1860] (41s)
+[power 19:56:26] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:57:06] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (40s)
+[power 19:57:40] pla_n128_h0125     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
+[power 19:58:21] pla_n128_h0125     power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1837 of 1860] (40s)
+[power 19:58:21] -> results/power_saif.md  (OK)
+[power 19:58:50] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 23s
+[power 19:59:32] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2211 of 2234] (42s)
+[power 19:59:32] -> results/power_saif_full_online.md  (OK)

@@ -241,8 +241,8 @@ def convert(md_path, docx_path):
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
-    sec.left_margin = sec.right_margin = Cm(2.2)
-    sec.top_margin = sec.bottom_margin = Cm(2.2)
+    sec.left_margin = sec.right_margin = Cm(1.9)
+    sec.top_margin = sec.bottom_margin = Cm(2.0)
     footer = sec.footer
     footer.is_linked_to_previous = False
     fp = footer.paragraphs[0]

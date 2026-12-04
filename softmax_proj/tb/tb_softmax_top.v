@@ -23,6 +23,8 @@ module tb_softmax_top;
     parameter FIX_MODE    = -1;
     parameter FIX_H       = -1;
     parameter EN_ONLINE   = 0;
+    parameter EN_MASK     = 0;
+    parameter SEED_LUT    = 0;
     parameter CLK_PERIOD  = 5.0;
     parameter TIMEOUT_CYC = 100000;
 
@@ -37,7 +39,7 @@ module tb_softmax_top;
     // ------------------------------------------------------------ DUT
     reg  [9:0]  cfg_N     = 10'd8;
     reg  [1:0]  cfg_mode  = 2'd0;
-    reg  [2:0]  cfg_h     = 3'd2;   // acceptance default h=0.25; stim overwrites this per frame
+    reg  [2:0]  cfg_h     = 3'd3;   // acceptance default h=0.125; stim overwrites this per frame
     reg  [2:0]  cfg_iters = 3'd4;
     reg         start     = 1'b0;
     wire        busy, done, err_sat, err_tlast;
@@ -45,6 +47,7 @@ module tb_softmax_top;
     reg  [7:0]  s_tdata   = 8'd0;
     reg         s_tvalid  = 1'b0;
     reg         s_tlast   = 1'b0;
+    reg         s_tuser   = 1'b1;   // attention mask (EN_MASK): 1=valid
     wire        s_tready;
     wire [7:0]  m_tdata;
     wire        m_tvalid, m_tlast;
@@ -53,13 +56,15 @@ module tb_softmax_top;
 `ifdef NETLIST
     softmax_top dut (
 `else
-    softmax_top #(.FIX_MODE(FIX_MODE), .FIX_H(FIX_H), .EN_ONLINE(EN_ONLINE)) dut (
+    softmax_top #(.FIX_MODE(FIX_MODE), .FIX_H(FIX_H), .EN_ONLINE(EN_ONLINE),
+                  .EN_MASK(EN_MASK), .SEED_LUT(SEED_LUT)) dut (
 `endif
         .clk(clk), .rst_n(rst_n),
         .cfg_N(cfg_N), .cfg_mode(cfg_mode), .cfg_h(cfg_h), .cfg_iters(cfg_iters),
         .start(start), .busy(busy), .done(done),
         .err_sat(err_sat), .err_tlast(err_tlast), .sat_cnt(sat_cnt),
         .s_axis_tdata(s_tdata), .s_axis_tvalid(s_tvalid), .s_axis_tready(s_tready), .s_axis_tlast(s_tlast),
+        .s_axis_tuser(s_tuser),
         .m_axis_tdata(m_tdata), .m_axis_tvalid(m_tvalid), .m_axis_tready(m_tready), .m_axis_tlast(m_tlast)
     );
 
@@ -71,6 +76,7 @@ module tb_softmax_top;
     reg [7:0] in_vec  [0:255];
     reg [7:0] exp_vec [0:255];
     reg [7:0] got_vec [0:255];
+    reg [7:0] mask_vec [0:255];   // per-element attention mask (flags bit3 = mask line present)
 
     // ------------------------------------------------------------ statistics
     integer n_vec = 0, n_vec_bad = 0, n_elem = 0, n_elem_bad = 0;
@@ -88,6 +94,7 @@ module tb_softmax_top;
     integer per_min [0:8191];
     integer per_max [0:8191];
     integer renorm_cnt = 0, renorm_max = 0;
+    integer mask_cnt = 0, allmask_frames = 0, frame_allmask = 0;
 
     // coverage
     integer seg_hit [0:511];      // {h[1:0], idx[6:0]}
@@ -110,6 +117,7 @@ module tb_softmax_top;
                 end else begin
                     s_tvalid <= 1'b1;
                     s_tdata  <= in_vec[di];
+                    s_tuser  <= mask_vec[di];
                     s_tlast  <= (di == len-1) && !flags[2];
                     @(posedge clk);
                     while (!s_tready) @(posedge clk);
@@ -267,6 +275,16 @@ module tb_softmax_top;
             code = $fscanf(fd, "%d %d %d %d %d %d %d %d %d", cfgn, len, mode, hcode, iters, flags, exp_acc, exp_r, exp_sat);
             for (i = 0; i < len; i = i + 1) code = $fscanf(fd, "%h", in_vec[i]);
             for (i = 0; i < len; i = i + 1) code = $fscanf(fd, "%h", exp_vec[i]);
+            for (i = 0; i < len; i = i + 1) mask_vec[i] = 8'd1;
+            if (flags[3]) begin
+                for (i = 0; i < len; i = i + 1) code = $fscanf(fd, "%h", mask_vec[i]);
+            end
+            frame_allmask = 1;
+            for (i = 0; i < len; i = i + 1) begin
+                if (mask_vec[i] != 0) frame_allmask = 0;
+                else mask_cnt = mask_cnt + 1;
+            end
+            if (frame_allmask) allmask_frames = allmask_frames + 1;
 
             // ---- run one frame
             cfg_N     <= cfgn;
@@ -367,6 +385,7 @@ module tb_softmax_top;
 `else
         $display("COVER sat_events=%0d sat_cnt_port=%0d", sat_total, sat_cnt);
 `endif
+        $display("COVER mask_events=%0d allmask_frames=%0d", mask_cnt, allmask_frames);
         $display("SUMMARY vectors=%0d bad_vectors=%0d elems=%0d bad_elems=%0d acc_errs=%0d r_errs=%0d nr_fails=%0d flag_errs=%0d tlast_errs=%0d proto_errs=%0d",
                  n_vec, n_vec_bad, n_elem, n_elem_bad, acc_errs, r_errs, nr_fails, flag_errs, tlast_errs, proto_errs);
         if (n_vec != 0 && n_vec_bad == 0 && n_elem_bad == 0 && acc_errs == 0 && r_errs == 0 && nr_fails == 0 &&

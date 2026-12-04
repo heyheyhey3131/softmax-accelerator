@@ -11,7 +11,7 @@ import re
 
 import numpy as np
 
-from common import FIG_DIR, RTL_DIR, RTL_FILES, SIM_DIR, TB_DIR, read_text, setup_mpl, xsim_build, xsim_run
+from common import FIG_DIR, RTL_DIR, RTL_FILES, SIM_DIR, TB_DIR, read_text, setup_mpl, fs as tfs, xsim_build, xsim_run
 import gen_vectors as gv
 import softmax_ref as ref
 
@@ -132,18 +132,18 @@ def main():
                         show = (gate == "1")
                     ax.fill_between([k, m + 1], y0, y0 + 0.9, color="#dbe5f1" if show else "#f2f2f2", lw=0)
                     ax.plot([k, k], [y0, y0 + 0.9], color="#7f7f7f", lw=0.5)
-                    if show and (m + 1 - k) * 15.5 / n > 0.12 * max(1, len(txt)) * 0.55:
-                        ax.text((k + m + 1) / 2, y0 + 0.45, txt, ha="center", va="center", fontsize=6.5)
+                    if show and (m + 1 - k) * 15.5 / n > 0.24 * max(1, len(txt)) * 0.55:
+                        ax.text((k + m + 1) / 2, y0 + 0.45, txt, ha="center", va="center", fontsize=tfs(6.5))
                     k = m + 1
             else:
                 ys = [y0 + (0.9 if v == "1" else 0.0) for v in vals]
                 ax.step(range(n + 1), ys + [ys[-1]], where="post", color="#1f4e79", lw=1.0)
-            ax.text(-0.8, y0 + 0.45, name, ha="right", va="center", fontsize=8)
+            ax.text(-0.8, y0 + 0.45, name, ha="right", va="center", fontsize=tfs(8))
         ax.set_xlim(-0.5, n)
         ax.set_ylim(-0.3, len(rows) * 1.3)
         ax.set_yticks([])
         ax.set_xlabel("时钟周期（从该帧起点前 2 拍计）")
-        ax.set_title(title, fontsize=10)
+        ax.set_title(title, fontsize=tfs(10))
         ax.grid(False)
         for sp in ("top", "right", "left"):
             ax.spines[sp].set_visible(False)

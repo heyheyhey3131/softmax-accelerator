@@ -16,6 +16,7 @@ run_all.py —— 依次执行全部复现步骤（每步的标准输出保存�
   sweep       h / iters 设计空间扫描 + RTL 关键点复核 + Pareto 图
   online_eval 加分项 online 单 pass 的定点误差单独评估
   limitations 遗留精度指标根因定位 + 输出和余数吸收修正验证（不改 RTL/golden）
+  pv_eval     下游 O=P·V 误差传播（相对 L2 / 余弦，P1-4）
   tables      性能/能效/对比表与图
   figs        框图、FSM 图、波形图
   report      生成 report/report.md 与 report/report.docx
@@ -37,6 +38,7 @@ STEPS = [
     ("sweep", [["run_sweep.py"]]),
     ("online_eval", [["online_eval.py"]]),
     ("limitations", [["analyze_limitations.py"]]),
+    ("pv_eval", [["pv_eval.py"]]),
     ("tables", [["make_tables.py"]]),
     ("figs", [["plot_arch.py"], ["plot_wave.py"]]),
     ("report", [["build_report.py"]]),

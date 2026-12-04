@@ -11,22 +11,23 @@ source xsim.dir/snap_top/xsim_script.tcl
 Vivado Simulator 2019.2
 Time resolution is 1 ps
 run -all
-CYC mode=0 iters=2 len=128 cyc_min=431 cyc_max=431 per_min=432 per_max=432 cnt=6524 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=143
-CYC mode=0 iters=3 len=128 cyc_min=441 cyc_max=441 per_min=442 per_max=442 cnt=6524 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=32 s_out=143
-CYC mode=0 iters=4 len=128 cyc_min=451 cyc_max=451 per_min=452 per_max=452 cnt=8149 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=42 s_out=143
-CYC mode=1 iters=2 len=128 cyc_min=437 cyc_max=437 per_min=438 per_max=438 cnt=1631 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=22 s_out=146
-CYC mode=1 iters=3 len=128 cyc_min=447 cyc_max=447 per_min=448 per_max=448 cnt=1631 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=32 s_out=146
-CYC mode=1 iters=4 len=128 cyc_min=457 cyc_max=457 per_min=458 per_max=458 cnt=1631 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=42 s_out=146
+CYC mode=0 iters=2 len=128 cyc_min=431 cyc_max=431 per_min=432 per_max=432 cnt=6528 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=143
+CYC mode=0 iters=3 len=128 cyc_min=441 cyc_max=441 per_min=442 per_max=442 cnt=6528 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=32 s_out=143
+CYC mode=0 iters=4 len=128 cyc_min=451 cyc_max=451 per_min=452 per_max=452 cnt=8153 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=42 s_out=143
+CYC mode=1 iters=2 len=128 cyc_min=437 cyc_max=437 per_min=438 per_max=438 cnt=1632 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=22 s_out=146
+CYC mode=1 iters=3 len=128 cyc_min=447 cyc_max=447 per_min=448 per_max=448 cnt=1632 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=32 s_out=146
+CYC mode=1 iters=4 len=128 cyc_min=457 cyc_max=457 per_min=458 per_max=458 cnt=1632 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=42 s_out=146
 COVER pla h=0 seg_hit=16 seg_total=16
 COVER pla h=1 seg_hit=32 seg_total=32
 COVER pla h=2 seg_hit=64 seg_total=64
 COVER pla h=3 seg_hit=128 seg_total=128
 COVER iexp z_hit=24 z_total=24
 COVER online renorm_events=0 renorm_max_shift=0
-COVER clamp_events=1204554 sat_events=20 sat_cnt_port=20 prot_events=0 nr_checks=32102
-SUMMARY vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+COVER clamp_events=1204238 sat_events=21 sat_cnt_port=21 prot_events=0 nr_checks=32117
+COVER mask_events=0 allmask_frames=0
+SUMMARY vectors=32117 bad_vectors=0 elems=4110976 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
 RESULT: PASS
-$finish called at time : 72929167500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 377
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:05:58 . Memory (MB): peak = 224.703 ; gain = 0.000
+$finish called at time : 72961892500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 396
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:05:57 . Memory (MB): peak = 223.680 ; gain = 0.000
 exit
-INFO: [Common 17-206] Exiting xsim at Thu Dec  3 16:33:39 2026...
+INFO: [Common 17-206] Exiting xsim at Fri Dec  4 19:24:17 2026...

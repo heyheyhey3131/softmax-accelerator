@@ -19,6 +19,20 @@ F5 已修复并重跑 `full`、`full_online`。`remove_from_collection` 在本�
 
 最终全量 `run_all.py` 于 2026-12-02 21:41 完成（`failed steps: none`），综合、回归、功耗、扫描、报告为同一批次。12 个变体 `input_delay_missing=0`、`out_delay_missing=0`、无 CRITICAL WARNING。封面姓名/学号仍须作者填写（`REPORT_AUTHOR` 等环境变量）。
 
+### 0.4 第五阶段：第三方验收对照修订（OpenCode · Qwen4 Max，2026-12-04）
+
+按 `第三方验收修改建议.md` 完成除组员信息/贡献外的全部修改建议（组员姓名/学号/贡献仍留 `report/members.json` 待作者填写）：
+
+- **P0-1**：验收工作点升级 `cfg_h=3`（h=0.125，t=0 精确查表消除段中点插值正偏）；4 类合法 INT8 对抗边界向量（N=128 [0,-37×127]、N=236 [0,-57×235]、N=256 [-1,0,-1×254]、N=255 [0×8,-28×247]，精确复现 1.4961 行和的尾项值为 -28）纳入 `gen_vectors.py` 定向回归与 `run_sweep.py` 扫描；top-1 收紧为并列感知口径并披露严格 argmax 偏移；`run_power.py` 补 `pla_n128_h0125` SAIF；`analyze_limitations.py` 改用 h=0.125 验收并增对抗向量逐条对比。
+- **P0-2**：`synth.tcl` 增布线后 reg2reg/in2reg/out2reg 分路径组报告与片内 WNS/非输出违例端点字段；`run_synth.py` 停止用含变比 io_delay 的违例值反推 Fmax，改报各变体片内 reg-to-reg WNS 与“已通过最高实测频点”；报告明确 OOC 输入 hold 豁免≠板级签核。
+- **P0-3**：§5.6 “舍入”勘误为“右移 4 位截断”；`make_tables.py` 补齐 h025/h0125/uniform/online 的 SAIF 能效列；`baseline_cpu.py` 定点对照同步 h=0.125；§5.5 区分最快/中位吞吐、弱化标称 PBP 能效比。
+- **P0-4**：全文“资料包”改正式表述、清理 AI 交接口吻、§6.5 重复拼接的 limitations 移入附录 B。
+- **P1-1/P1-2**：recip guard 加 `max_fanout`/`direct_reset`；online_acc 预解码 ds≥29 清零（分裂加法器实测更差已弃用，保留单级移位+加）；均保持 bit-exact。片内 WNS 布局布线敏感，以当次布线后报告为准。
+- **P1-3**：`EN_MASK=1` Attention Mask 完整数据通路（`s_axis_tuser`、9 bit in_buf、`any_valid` 全屏蔽行输出全 0），独立 `model/golden_mask.py`，回归组 `mask`，综合变体 `full_mask`。
+- **P1-4**：`SEED_LUT=1` 64 项尾数种子倒数（NR 1~2 轮，12~22 拍），独立 `model/golden_seed.py` + `model/gen_seed_rom.py`，回归组 `seedlut`，变体 `full_seed`/`full_online_seed`；新增 `scripts/pv_eval.py` 下游 O=P·V 误差评估；`online_eval.py` 增 1/ln2 等效缩放实测（暴露 INT8 饱和代价）。
+
+红线不变：`model/golden_model.py` 与 `题13_资料包/` 未改动；默认构建（EN_ONLINE/EN_MASK/SEED_LUT=0）与 MVP 逐位一致；报告数字由脚本从 results/ 生成。
+
 
 > 生成时间：2026-12-01 · 前任：Devin（Claude Fable 5.2 Max，会话 `veiled-search`，因订阅额度耗尽被手动中止，累计约 56.7 万 tokens）
 > **MVP 已完整交付并全部验收通过**；剩余工作 = 少量收尾（P0）+ online 单 pass 加分项（P1，补丁已备好未应用）+ RMSNorm 加分项（P2，未开始）+ 最终复跑（P3）。

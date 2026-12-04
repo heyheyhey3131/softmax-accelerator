@@ -78,6 +78,7 @@ python scripts/run_power.py --variant full_online  # online 的 SAIF，结果 re
 python scripts/whatif_tree.py        # N=256 字面归约树综合代价实验
 python scripts/baseline_cpu.py       # 本机 CPU 基线实测（FP32 numpy / 定点复现 / golden 整数 / sgemm）
 python scripts/online_eval.py        # 加分项 online 单 pass 的定点误差单独评估（需先有回归与综合结果）
+python scripts/pv_eval.py            # 下游 O=P·V 误差传播评估（相对 L2 / 余弦，P1-4）
 python scripts/make_tables.py        # 生成性能/能效/三级对比表与资源/对比图
 python scripts/plot_arch.py          # 生成框图与 FSM 周期图
 python scripts/plot_wave.py          # 跑 VCD 仿真并绘制接口时序波形图
@@ -110,7 +111,10 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 | `compare.md` | `make_tables.py` | CPU 基线、已发表工作、本设计的三级对比表 |
 | `sweep_summary.md` / `sweep_golden.csv` / `sweep_rtl_keypoints.csv` | `run_sweep.py` | `h` 与 `iters` 设计空间扫描表及 RTL 关键点复核 |
 | `online_eval.md` / `online_eval.csv` | `online_eval.py` | online 单 pass vs FP base-2 误差、renorm 截断影响、base-2/base-e 函数差异、周期/资源对比 |
-| `limitations.md` / `limitations.csv` | `analyze_limitations.py` | 遗留精度指标根因（h 工作点 / P99 量化底）+ 输出和“余数吸收”修正验证；不改 RTL/golden |
+| `limitations.md` / `limitations.csv` | `analyze_limitations.py` | 遗留精度指标根因（h 工作点 / P99 量化底）+ 对抗边界向量对比 + 输出和“余数吸收”修正验证；不改 RTL/golden |
+| `pv_eval.md` / `pv_eval.csv` | `pv_eval.py` | 下游 O=P·V 误差传播（相对 L2 / 余弦相似度，P1-4） |
+| `online_equiv_scale.csv` | `online_eval.py` | 1/ln2 折进上游 INT8 后 online base-2 vs 自然底 FP softmax 的实测误差（P1-2） |
+| `seed_rom.csv` | `model/gen_seed_rom.py` | SEED_LUT 尾数种子表明细（P1-4） |
 | `whatif_tree.md` / `whatif_tree.csv` | `whatif_tree.py` | 字面 `max_tree` / `sum_tree`（N=256）综合资源对比 |
 | `report_values.json` | `build_report.py` | 报告模板替换用到的全部实测键值快照 |
 
@@ -123,6 +127,8 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 - `pla_h1` / `pla_h0p5` / `pla_h0p25` / `pla_h0p125`：仅保留 PLA 路线且固定 `FIX_H=0..3`（16/32/64/128 段）
 - `iexp`：仅保留 `i-exp` 路线（`FIX_MODE=1`，无 ROM）
 - `full_online`：主设计 + online 单 pass base-2 路线（`EN_ONLINE=1`，`cfg_mode=3`），约束 5.0 ns
+- `full_mask`：主设计 + Attention Mask 数据通路（`EN_MASK=1`，`s_axis_tuser`），约束 5.0 ns（P1-3）
+- `full_seed` / `full_online_seed`：尾数种子倒数（`SEED_LUT=1`，NR iters 1~2），后者叠加 online（P1-4）
 - `pla_h0p5_nodsp` / `iexp_nodsp`：禁用 DSP48（`-max_dsp 0`），用于纯 LUT 口径面积对照
 - `whatif_max_tree` / `whatif_sum_tree`：字面归约树综合对照实验
 
@@ -130,9 +136,10 @@ $env:VIVADO_BIN = "D:\Applications\Xilinx\Vivado\2019.2\bin"
 
 ## 已知限制与使用说明
 
-1. **工作点选择**：资料包默认 `h=0.5` 最坏输出误差约 2.44 LSB，不满足 `MAX ≤ 1/256` 指标；验收配置是 `cfg_h=2`（h=0.25）、`cfg_iters=4`、`cfg_mode=0`。TB 复位默认已是 `cfg_h=2`，激励文件仍逐帧写入 h。P99≤0.5 LSB 在 N=8/64 未闭合。`i-exp` 最坏误差 1.20 LSB。
-2. **输出和归一化**：Q0.8 逐元素 round-half-up 舍入使输出和略偏离 1（N=256 attn 平均偏差约 0.019），本设计未做余数吸收修正。
-3. **功耗与基线口径**：FPGA 功耗为 Vivado `report_power` 估算值（不是上板实测，不含 I/O 缓冲）。h=0.25 与 online 均已有 SAIF（`power_saif.*` 与 `power_saif_full_online.*`）；h=0.5 负载仅作对照。CPU 功耗按标称 PBP 28 W 估算。未做 GPU 基线与 ASIC 后端。
-4. **接口时序**：`remove_from_collection` 不能写进 XDC（Vivado 2019.2 会丢弃整句 `set_input_delay`，见 `logs/failures/F5_input_delay_xdc/`）。当前脚本在综合后用 Tcl 施加输入 delay，并以 `check_timing` 的 `no input delay = 0` 为通过条件。修复前的 WNS 不能称为完整接口时序。
+1. **工作点选择（P0-1 升级）**：项目规格书默认 `h=0.5` 最坏输出误差约 2.44 LSB、`h=0.25` 在段中点合法输入上可达 1.29 LSB，均不满足 `MAX ≤ 1/256`；**验收配置升级为 `cfg_h=3`（h=0.125）、`cfg_iters=4`、`cfg_mode=0`**（INT8 可达值全落网格节点 t=0，消除插值正偏，全合法输入空间 MAX≤1 LSB）。TB 复位默认已是 `cfg_h=3`，激励文件仍逐帧写入 h。4 类对抗边界向量已纳入定向回归。`top-1` 采用**并列感知**口径（N=256 近并列输入下严格 argmax 会偏移，Q0.8 固有）；P99≤0.5 LSB 在 N=8/64 未闭合；`i-exp` 最坏误差 1.20 LSB。
+2. **输出和归一化**：Q0.8 逐元素 round-half-up 舍入使输出和略偏离 1（N=256 attn 平均偏差约 0.019），极端 knife-edge 合法输入下可达 1.4961；本设计未做余数吸收修正（下游可选，见报告附录 B）。
+3. **功耗与基线口径**：FPGA 功耗为 Vivado `report_power` 估算值（不是上板实测，不含 I/O 缓冲）。验收点 h=0.125（`pla_n128_h0125`）、h=0.25 与 online 均已有 SAIF；h=0.5 负载仅作对照。CPU 定点对照已同步到 h=0.125；CPU 功耗按标称 PBP 28 W 估算（非实测）。未做 GPU 基线与 ASIC 后端。
+4. **接口时序（OOC 口径）**：`remove_from_collection` 不能写进 XDC（Vivado 2019.2 会丢弃整句 `set_input_delay`，见 `logs/failures/F5_input_delay_xdc/`）。当前脚本在综合后用 Tcl 施加输入 delay，并以 `check_timing` 的 `no input delay = 0` 为通过条件。输入 hold 的 `set_false_path` **仅为 OOC 阶段豁免**，系统级集成后须在共享时钟树下重新签核 I/O hold/setup。布线后时序按 reg-to-reg / in2reg / out2reg 分路径组报告；外部延迟预算随周期联动（20%），`1/(T−WNS)` 折算不能当作保证频率。
 5. **工具使用注意事项**：Windows 下 Vivado 并发启动限 ≤2~3 个且需错峰 25 s（`run_synth.py` 已内置处理）；通过 `.bat` 调用 `xsim` 时含 `=` 的参数需加引号（`scripts/common.py` 已处理）。
-6. **online 路线的函数语义**：base-2 softmax 等价于 softmax(x·ln2)，不是 e 底 softmax 的近似；用于注意力归一化需把 1/ln2 折进输入缩放或微调模型（报告 §5.6）。默认构建（`EN_ONLINE=0`）不含该路径，行为与 MVP 逐位一致。
+6. **online 路线的函数语义**：base-2 softmax 等价于 softmax(x·ln2)，不是 e 底 softmax 的近似；用于注意力归一化需把 1/ln2 折进输入缩放（实测含 INT8 舍入与饱和代价，见 `results/online_eval.md` C 节）或微调模型。默认构建（`EN_ONLINE=0`）不含该路径，行为与 MVP 逐位一致。
+7. **可选扩展**：`EN_MASK=1` 补齐 Attention Mask 完整数据通路（`s_axis_tuser`，9 bit 输入缓冲，`any_valid` 全屏蔽行输出全 0，独立 `golden_mask`）；`SEED_LUT=1` 用 64 项尾数种子表把 NR 降到 1~2 轮（12~22 拍，独立 `golden_seed`）。两者默认 0，主设计行为/资源不变。

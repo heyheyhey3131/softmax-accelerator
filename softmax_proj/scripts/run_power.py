@@ -37,6 +37,8 @@ WORKLOADS = {
     "pla_n128_uniform": (0, 1, 4, 128, "uniform", 120),
     # 验收工作点 h=0.25，与上面的 h=0.5 负载分开，避免把不达标配置的能耗写成推荐能效
     "pla_n128_h025": (0, 2, 4, 128, "attn", 120),
+    # P0-1 升级后的验收工作点 h=0.125（cfg_h=3），与验收卡/功耗表对齐
+    "pla_n128_h0125": (0, 3, 4, 128, "attn", 120),
 }
 ONLINE_WORKLOADS = {
     "online_n128": (3, 0, 4, 128, "attn", 120),
@@ -158,7 +160,7 @@ def main():
           "布线后功能网表（syn/%s/softmax_top_funcsim.v）在同一自校验 TB 下仿真（200 MHz，背靠背帧，iters=4），" % variant,
           "仿真翻转率经 read_saif 标注到布线后设计，再 report_power。",
           "“SAIF 匹配”取自 read_saif 的 Design nets matched，不是 report_power 里的网络总数；两者口径不同。",
-          "PLA 的 hcode=1 是资料包默认 h=0.5；hcode=2 是验收工作点 h=0.25。online 负载 cfg_mode=3。",
+          "PLA 的 hcode=1 是项目规格书默认 h=0.5（仅对照）；hcode=2 是 h=0.25；hcode=3 是升级后的验收工作点 h=0.125。online 负载 cfg_mode=3。",
           "这些数字是 Vivado 估算，不是上板实测。\n",
           md_table(["负载", "路线", "hcode", "N", "分布", "帧数", "网表仿真(bit-exact)", "总功耗(W)", "动态(W)", "静态(W)", "置信度", "SAIF 匹配"],
                    [[r["workload"], r["mode"], r["hcode"], r["n"], r["dist"], r["frames"], r["gate_sim"], r["p_total_w"],

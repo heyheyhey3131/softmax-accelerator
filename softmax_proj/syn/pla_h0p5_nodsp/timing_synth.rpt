@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Thu Dec  3 16:48:49 2026
+| Date         : Fri Dec  4 19:42:00 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/pla_h0p5_nodsp/timing_synth.rpt
 | Design       : softmax_top
@@ -128,7 +128,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-     -3.294     -132.471                     79                 1755        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
+     -3.294     -132.471                     79                 1763        0.200        0.000                      0                 1633        1.250        0.000                       0                   734  
 
 
 Timing constraints are not met.
@@ -151,7 +151,7 @@ clk    {0.000 2.500}        5.000           200.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk                -3.294     -132.471                     79                 1755        0.200        0.000                      0                 1625        1.250        0.000                       0                   734  
+clk                -3.294     -132.471                     79                 1763        0.200        0.000                      0                 1633        1.250        0.000                       0                   734  
 
 
 ------------------------------------------------------------------------------------------------
@@ -302,8 +302,8 @@ Slack (MET) :             0.200ns  (arrival time - required time)
                          FDSE (Prop_fdse_C_Q)         0.118     0.528 r  u_recip/rm_reg[0]/Q
                          net (fo=3, unplaced)         0.089     0.617    u_recip/out[0]
                          CARRY4 (Prop_carry4_DI[0]_O[1])
-                                                      0.092     0.709 r  u_recip/rm0_inferred__0/i__carry/O[1]
-                         net (fo=1, unplaced)         0.000     0.709    u_recip/rm0_inferred__0/i__carry_n_6
+                                                      0.092     0.709 r  u_recip/rm0_carry/O[1]
+                         net (fo=1, unplaced)         0.000     0.709    u_recip/rm0_carry_n_6
                          FDSE                                         r  u_recip/rm_reg[1]/D
   -------------------------------------------------------------------    -------------------
 

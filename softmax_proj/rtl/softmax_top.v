@@ -29,6 +29,8 @@ module softmax_top #(
     parameter FIX_MODE     = -1,
     parameter FIX_H        = -1,
     parameter EN_ONLINE    = 0,               // 1: include the online base-2 softmax (cfg_mode = 3)
+    parameter EN_MASK      = 0,               // 1: attention-mask datapath (s_axis_tuser, P1-3)
+    parameter SEED_LUT     = 0,               // 1: mantissa-seed reciprocal (P1-4), NR iters 1~2
     parameter FIFO_AW      = 5,               // output FIFO depth 2^FIFO_AW
     parameter IN_BUF_STYLE = "distributed"
 ) (
@@ -52,6 +54,7 @@ module softmax_top #(
     input  wire        s_axis_tvalid,
     output wire        s_axis_tready,
     input  wire        s_axis_tlast,
+    input  wire        s_axis_tuser,          // attention mask (EN_MASK): 1=valid, 0=masked; ignored when EN_MASK=0
 
     // AXI4-Stream master: Q0.8 probabilities
     output wire [7:0]  m_axis_tdata,
@@ -63,6 +66,7 @@ module softmax_top #(
     localparam EN_PLA  = (FIX_MODE != 1);
     localparam EN_IEXP = (FIX_MODE != 0);
     localparam [1:0] FIX_H_V = (FIX_H < 0) ? 2'd1 : FIX_H;
+    localparam IB_DW   = (EN_MASK != 0) ? 9 : 8;   // in_buf stores {mask, x} when EN_MASK
 
     localparam [2:0] S_IDLE = 3'd0, S_LOAD = 3'd1, S_MAX = 3'd2, S_EXP = 3'd3,
                      S_SUM  = 3'd4, S_RECIP = 3'd5, S_OUT = 3'd6;
@@ -89,14 +93,22 @@ module softmax_top #(
     reg        wr_first;                      // next beat is element 0
     reg        wr_is_last;                    // next beat is element cfg_N-1 (registered compare)
     reg  [7:0] n_last;                        // index of the last element of this frame
+    reg        any_valid;                     // P1-3: at least one unmasked element in this frame
 
     assign s_axis_tready = (state == S_LOAD);
     wire in_fire = s_axis_tvalid & s_axis_tready;
     wire in_end  = in_fire & (s_axis_tlast | wr_is_last);
+    // attention mask (P1-3): tuser=1 valid, 0 masked.  EN_MASK=0 ties it to 1 so the
+    // default build is bit-exact and resource-identical to the unmasked design.
+    wire in_mask   = (EN_MASK != 0) ? s_axis_tuser : 1'b1;
+    wire in_valid  = in_fire & in_mask;
+    // "first element" for max/online must be the first *valid* beat when masking:
+    // a masked beat 0 must not latch the running max.  EN_MASK=0 -> wr_first (unchanged).
+    wire first_el  = (EN_MASK != 0) ? ~any_valid : wr_first;
 
     wire signed [7:0] x_max;
     softmax_max u_max (
-        .clk(clk), .en(in_fire), .first(wr_first),
+        .clk(clk), .en(in_valid), .first(first_el),
         .din(s_axis_tdata), .max_q(x_max)
     );
 
@@ -114,19 +126,25 @@ module softmax_top #(
     wire issue_last = rd_is_last;
     wire iss_out    = issue & st_out;
 
-    wire [7:0] buf_q;
-    softmax_in_buf #(.AW(8), .DW(8), .RAM_STYLE(IN_BUF_STYLE)) u_in_buf (
+    wire [IB_DW-1:0] buf_q;
+    wire [8:0] ib_wdata = {in_mask, s_axis_tdata};   // {mask, x}; EN_MASK=0 stores only x
+    softmax_in_buf #(.AW(8), .DW(IB_DW), .RAM_STYLE(IN_BUF_STYLE)) u_in_buf (
         .clk(clk),
-        .we(in_fire), .waddr(wr_cnt), .wdata(s_axis_tdata),
+        .we(in_fire), .waddr(wr_cnt), .wdata(ib_wdata[IB_DW-1:0]),
         .re(issue),   .raddr(rd_cnt), .rdata(buf_q)
     );
+    wire [7:0] buf_x    = buf_q[7:0];
+    wire       buf_mask = (EN_MASK != 0) ? buf_q[8] : 1'b1;
+    // masked element -> e_q=0; an all-masked frame (any_valid=0) forces every output 0.
+    // EN_MASK=0 ties this to 1 so the default build is unchanged.
+    wire       x_mask_eff = (EN_MASK != 0) ? (buf_mask & any_valid) : 1'b1;
 
     // ------------------------------------------------------------------ exp
     wire        e_vld, e_last;
     wire [16:0] e_q;
     softmax_exp_unit #(.EN_PLA(EN_PLA), .EN_IEXP(EN_IEXP), .EN_ONLINE(EN_ONLINE)) u_exp (
         .clk(clk), .rst_n(rst_n), .mode(mode_r), .on(mode_on), .h(h_r),
-        .vld_i(v1), .last_i(l1), .x(buf_q), .x_max(x_max),
+        .vld_i(v1), .last_i(l1), .x_mask(x_mask_eff), .x(buf_x), .x_max(x_max),
         .e_vld(e_vld), .e_last(e_last), .e_q(e_q)
     );
 
@@ -140,7 +158,7 @@ module softmax_top #(
         if (EN_ONLINE) begin : g_online
             softmax_online_acc u_on (
                 .clk(clk), .rst_n(rst_n),
-                .en(in_fire & mode_on), .first(wr_first), .din(s_axis_tdata), .max_q(x_max),
+                .en(in_valid & mode_on), .first(first_el), .din(s_axis_tdata), .max_q(x_max),
                 .busy(on_busy), .s20(on_s20)
             );
         end else begin : g_noonline
@@ -148,7 +166,10 @@ module softmax_top #(
             assign on_s20  = 29'd0;
         end
     endgenerate
-    wire [24:0] acc_sel = mode_on ? on_s20[28:4] : acc;   // sum handed to the reciprocal unit
+    // sum handed to the reciprocal unit.  EN_MASK: an all-masked online frame never
+    // clears s20 (no valid beat), so force 0 when any_valid=0 (EN_MASK=0 path unchanged).
+    wire [24:0] on_acc  = (EN_MASK != 0) ? (any_valid ? on_s20[28:4] : 25'd0) : on_s20[28:4];
+    wire [24:0] acc_sel = mode_on ? on_acc : acc;
 
     // ------------------------------------------- recip + shared multiplier
     wire        recip_start = (state == S_SUM);
@@ -157,7 +178,7 @@ module softmax_top #(
     wire [24:0] recip_b;
     wire [49:0] mul_p;
 
-    softmax_recip #(.LM(LM)) u_recip (
+    softmax_recip #(.LM(LM), .SEED_LUT(SEED_LUT)) u_recip (
         .clk(clk), .rst_n(rst_n),
         .start(recip_start), .acc(acc_sel), .iters(iters_q),
         .done(recip_done), .rm(rm), .prot(recip_prot),
@@ -277,6 +298,7 @@ module softmax_top #(
             wr_cnt     <= 8'd0;
             wr_first   <= 1'b1;
             wr_is_last <= (n_last_c == 8'd0);
+            any_valid  <= 1'b0;
         end
         if (in_fire) begin
             wr_cnt     <= wr_cnt + 8'd1;
@@ -284,6 +306,7 @@ module softmax_top #(
             wr_is_last <= ((wr_cnt + 8'd1) == n_last_cfg);
             if (in_end) n_last <= wr_cnt;
         end
+        if (in_valid) any_valid <= 1'b1;
 
         if ((state == S_MAX) | ((state == S_RECIP) & recip_done)) begin
             rd_cnt     <= 8'd0;

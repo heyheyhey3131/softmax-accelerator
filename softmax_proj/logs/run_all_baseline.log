@@ -1,15 +1,15 @@
 [baseline] CPU: 12th Gen Intel(R) Core(TM) i5-1240P | numpy 2.3.5
-[baseline] fp32       N=  8 batch=131072 :    36.05 Melem/s  (median 29.12, slowest 26.41)
-[baseline] fixed_fp32 N=  8 batch=131072 :    12.56 Melem/s  (median 11.56, slowest 11.22)
-[baseline] golden_int N=  8 batch=131072 :     7.89 Melem/s  (median 7.41, slowest 7.31)
-[baseline] fp32       N= 64 batch= 16384 :    70.06 Melem/s  (median 65.39, slowest 58.07)
-[baseline] fixed_fp32 N= 64 batch= 16384 :    15.61 Melem/s  (median 15.18, slowest 14.42)
-[baseline] golden_int N= 64 batch= 16384 :     9.08 Melem/s  (median 8.63, slowest 8.37)
-[baseline] fp32       N=128 batch=  8192 :    58.16 Melem/s  (median 53.71, slowest 50.05)
-[baseline] fixed_fp32 N=128 batch=  8192 :    16.47 Melem/s  (median 15.42, slowest 14.82)
-[baseline] golden_int N=128 batch=  8192 :     9.12 Melem/s  (median 8.74, slowest 8.39)
-[baseline] fp32       N=256 batch=  4096 :    61.02 Melem/s  (median 59.24, slowest 50.40)
-[baseline] fixed_fp32 N=256 batch=  4096 :    14.86 Melem/s  (median 14.26, slowest 12.72)
-[baseline] golden_int N=256 batch=  4096 :     9.13 Melem/s  (median 8.87, slowest 7.71)
-[baseline] sgemm 512x512 single thread: 0.0161 ns per multiply-accumulate
+[baseline] fp32       N=  8 batch=131072 :   103.91 Melem/s  (median 96.72, slowest 89.05)
+[baseline] fixed_fp32 N=  8 batch=131072 :    30.32 Melem/s  (median 22.01, slowest 11.35)
+[baseline] golden_int N=  8 batch=131072 :     7.89 Melem/s  (median 7.59, slowest 7.46)
+[baseline] fp32       N= 64 batch= 16384 :   120.80 Melem/s  (median 108.05, slowest 54.25)
+[baseline] fixed_fp32 N= 64 batch= 16384 :    15.23 Melem/s  (median 14.58, slowest 13.69)
+[baseline] golden_int N= 64 batch= 16384 :     9.09 Melem/s  (median 8.76, slowest 8.54)
+[baseline] fp32       N=128 batch=  8192 :    88.96 Melem/s  (median 64.93, slowest 52.41)
+[baseline] fixed_fp32 N=128 batch=  8192 :    16.08 Melem/s  (median 15.60, slowest 14.57)
+[baseline] golden_int N=128 batch=  8192 :     9.41 Melem/s  (median 9.00, slowest 8.83)
+[baseline] fp32       N=256 batch=  4096 :    95.60 Melem/s  (median 89.30, slowest 59.29)
+[baseline] fixed_fp32 N=256 batch=  4096 :    16.32 Melem/s  (median 15.82, slowest 14.80)
+[baseline] golden_int N=256 batch=  4096 :     9.45 Melem/s  (median 9.17, slowest 8.63)
+[baseline] sgemm 512x512 single thread: 0.0159 ns per multiply-accumulate
 [baseline] -> results/cpu_baseline.md

@@ -4,7 +4,7 @@
 baseline_cpu.py —— CPU 基线实测（资料包 §8.2）。
 
   A) fp32      : numpy FP32 safe softmax（exp / sum / div），批量向量化
-  B) fixed_fp32: “定点复现”基线——与硬件相同的算法（PLA h=0.5 + LOD 种子/NR×4 + requant），
+  B) fixed_fp32: “定点复现”基线——与硬件相同的算法（PLA h=0.125 + LOD 种子/NR×4 + requant），
                  但用 FP32 numpy 运算执行（Electronics 2025 的公平架构对照做法）
   C) golden_int: golden_model 的整数算法（int64 numpy 向量化，与 RTL bit-exact）
 
@@ -51,8 +51,9 @@ def softmax_fp32(x):
 
 
 # ------------------------------------------------------------------ B) fixed-point algorithm in FP32
-H = 0.5
-_w_q, _b_q, _lo_q, _h_q = ref.coeffs(1)
+# P0-3: CPU 定点对照与 FPGA 推荐/验收工作点同步到 h=0.125（原为 h=0.5，步长不一致）
+H = 0.125
+_w_q, _b_q, _lo_q, _h_q = ref.coeffs(3)
 W_F = (_w_q / 65536.0).astype(np.float32)
 B_F = (_b_q / 65536.0).astype(np.float32)
 NSEG = len(W_F)
@@ -136,7 +137,7 @@ def main():
         # ---- sanity: the vectorised integer version equals golden_model.softmax_fixed, FP variants are close
         gi = softmax_golden_int(q)
         for i in range(0, bsz, max(1, bsz // 50)):
-            assert np.array_equal(gi[i], gm.softmax_fixed(q[i].astype(np.int64), "pla", 0.5, 4))
+            assert np.array_equal(gi[i], gm.softmax_fixed(q[i].astype(np.int64), "pla", 0.125, 4))
         pf = softmax_fp32(xf)
         fx = softmax_fixed_fp32(q)
         err_fx = float(np.abs(fx.astype(np.float64) / 256 - pf).max())
@@ -166,8 +167,9 @@ def main():
     md = ["# CPU 基线实测（自动生成：scripts/baseline_cpu.py）\n",
           "- CPU：%s（%d 逻辑核）；Python %s，numpy %s；%s" % (info["cpu"], info["logical_cpus"], info["python"],
                                                           info["numpy"], info["os"]),
-          "- 口径：单进程单线程；每次约 2^20 个元素的批量；%d 次重复。表中 Melem/s 是最快一次；" % REPEAT,
-          "同时给出最慢一次和中位数。不同批次的最快值可以差到约 1.5 倍，对比只用当次最快值。\n",
+          "- 定点对照工作点：PLA h=0.125、iters=4（与 FPGA 升级后的验收工作点同步，P0-3）。",
+          "- 口径：单进程单线程；每次约 2^20 个元素的批量；%d 次重复。表中“最快 Melem/s”是 9 次最小值，" % REPEAT,
+          "同时给出中位数与最慢值。不同批次的最快值可以差到约 1.5 倍；吞吐胜负须同时看最快值与中位数，不能只引最快值。\n",
           md_table(["实现", "N", "batch", "最快 Melem/s", "中位 Melem/s", "最慢 Melem/s", "ns/elem", "kvec/s"],
                    [[name_cn[r["impl"]], r["n"], r["batch"], "%.2f" % r["melem_max"],
                      "%.2f" % r["melem_median"], "%.2f" % r["melem_min"],

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Thu Dec  3 16:43:46 2026
+| Date         : Fri Dec  4 19:33:18 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full/util_route.rpt
 | Design       : softmax_top
@@ -31,8 +31,8 @@ Table of Contents
 +----------------------------+------+-------+-----------+-------+
 |          Site Type         | Used | Fixed | Available | Util% |
 +----------------------------+------+-------+-----------+-------+
-| Slice LUTs                 |  694 |     0 |     53200 |  1.30 |
-|   LUT as Logic             |  634 |     0 |     53200 |  1.19 |
+| Slice LUTs                 |  696 |     0 |     53200 |  1.31 |
+|   LUT as Logic             |  636 |     0 |     53200 |  1.20 |
 |   LUT as Memory            |   60 |     0 |     17400 |  0.34 |
 |     LUT as Distributed RAM |   56 |     0 |           |       |
 |     LUT as Shift Register  |    4 |     0 |           |       |
@@ -69,13 +69,13 @@ Table of Contents
 +--------------------------------------------+------+-------+-----------+-------+
 |                  Site Type                 | Used | Fixed | Available | Util% |
 +--------------------------------------------+------+-------+-----------+-------+
-| Slice                                      |  253 |     0 |     13300 |  1.90 |
-|   SLICEL                                   |  153 |     0 |           |       |
-|   SLICEM                                   |  100 |     0 |           |       |
-| LUT as Logic                               |  634 |     0 |     53200 |  1.19 |
+| Slice                                      |  251 |     0 |     13300 |  1.89 |
+|   SLICEL                                   |  150 |     0 |           |       |
+|   SLICEM                                   |  101 |     0 |           |       |
+| LUT as Logic                               |  636 |     0 |     53200 |  1.20 |
 |   using O5 output only                     |    1 |       |           |       |
-|   using O6 output only                     |  494 |       |           |       |
-|   using O5 and O6                          |  139 |       |           |       |
+|   using O6 output only                     |  497 |       |           |       |
+|   using O5 and O6                          |  138 |       |           |       |
 | LUT as Memory                              |   60 |     0 |     17400 |  0.34 |
 |   LUT as Distributed RAM                   |   56 |     0 |           |       |
 |     using O5 output only                   |    0 |       |           |       |
@@ -86,10 +86,10 @@ Table of Contents
 |     using O6 output only                   |    0 |       |           |       |
 |     using O5 and O6                        |    0 |       |           |       |
 | Slice Registers                            |  613 |     0 |    106400 |  0.58 |
-|   Register driven from within the Slice    |  410 |       |           |       |
-|   Register driven from outside the Slice   |  203 |       |           |       |
-|     LUT in front of the register is unused |  129 |       |           |       |
-|     LUT in front of the register is used   |   74 |       |           |       |
+|   Register driven from within the Slice    |  405 |       |           |       |
+|   Register driven from outside the Slice   |  208 |       |           |       |
+|     LUT in front of the register is unused |  130 |       |           |       |
+|     LUT in front of the register is used   |   78 |       |           |       |
 | Unique Control Sets                        |   44 |       |     13300 |  0.33 |
 +--------------------------------------------+------+-------+-----------+-------+
 * Note: Available Control Sets calculated as Slice Registers / 8, Review the Control Sets Report for more information regarding control sets.
@@ -183,8 +183,8 @@ Table of Contents
 +----------+------+---------------------+
 | FDRE     |  595 |        Flop & Latch |
 | LUT6     |  227 |                 LUT |
-| LUT5     |  143 |                 LUT |
-| LUT2     |  129 |                 LUT |
+| LUT5     |  146 |                 LUT |
+| LUT2     |  127 |                 LUT |
 | LUT4     |  120 |                 LUT |
 | LUT3     |  102 |                 LUT |
 | CARRY4   |   61 |          CarryLogic |

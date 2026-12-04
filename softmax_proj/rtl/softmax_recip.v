@@ -17,7 +17,8 @@
 //   together with s_q; the seed is formed one cycle later.
 // ============================================================================
 module softmax_recip #(
-    parameter LM = 4                 // latency of the shared multiplier
+    parameter LM = 4,                // latency of the shared multiplier
+    parameter SEED_LUT = 0           // 1: 64-entry normalized-mantissa seed ROM (P1-4), NR iters 1~2
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -36,32 +37,60 @@ module softmax_recip #(
     reg [2:0]  st;
     reg [2:0]  it_cnt;
     reg [2:0]  wcnt;
+    // P1-1: keep the guard mux in fabric logic instead of mapping it onto the
+    // dedicated synchronous-reset pin (R) of 16+ FDREs.  The guard = (acc[24:16]==0)
+    // net was the worst internal path (acc_reg -> guard LUTs -> s_q_reg[*]/R,
+    // Setup_fdre_C_R = -0.429 ns).  direct_reset="no" is a pure mapping change:
+    // s_q still loads max(acc,65536) on start, bit-exact and cycle-identical.
+    (* direct_reset = "no" *)
     reg [24:0] s_q;
     reg [3:0]  k_r;
+    reg [5:0]  idx_r;                  // SEED_LUT mantissa index (registered with s_q)
 
     wire [24:0] r = {1'b0, rm} + 25'd1;          // observation only (testbench)
 
+    // P1-1: guard fans out to 16+ s_q reset pins + prot + LOD; cap the fanout so the
+    // driver is replicated and placed near its loads (the path was ~70% route).
+    (* max_fanout = 12 *)
     wire        guard = (acc[24:16] == 9'd0);
     wire [24:0] acc_p = guard ? 25'd65536 : acc;
 
-    // ---- leading-one detector: k = ceil(log2(s_q)) - 16, seed rm0 = 2^(24-k) - 1
+    // ---- leading-one detector: k = ceil(log2(s_q)) - 16.  The SEED_LUT mantissa
+    // index is computed in the SAME casez (parallel with k, no extra barrel shift):
+    // for a leading one at p, idx = acc[p-1:p-6] when acc != 2^p, else 63 (m == 1).
+    // This keeps the acc->idx_r path at the LOD depth instead of LOD + barrel.
     wire       lo16 = |acc[15:0];
     reg  [3:0] k;
+    reg  [5:0] idx_c;
     always @* begin
         casez (acc[24:16])
-            9'b1????????: k = 4'd8 + {3'd0, (|acc[23:16]) | lo16};  // 2^24 .. 2^25-1 (online route)
-            9'b01???????: k = 4'd7 + {3'd0, (|acc[22:16]) | lo16};
-            9'b001??????: k = 4'd6 + {3'd0, (|acc[21:16]) | lo16};
-            9'b0001?????: k = 4'd5 + {3'd0, (|acc[20:16]) | lo16};
-            9'b00001????: k = 4'd4 + {3'd0, (|acc[19:16]) | lo16};
-            9'b000001???: k = 4'd3 + {3'd0, (|acc[18:16]) | lo16};
-            9'b0000001??: k = 4'd2 + {3'd0, (|acc[17:16]) | lo16};
-            9'b00000001?: k = 4'd1 + {3'd0, acc[16] | lo16};
-            9'b000000001: k = 4'd0 + {3'd0, lo16};
-            default:      k = 4'd0;                                  // guard: s_q = 65536
+            9'b1????????: begin k = 4'd8 + {3'd0, (|acc[23:16]) | lo16}; idx_c = acc[23:18] | {6{~((|acc[23:16]) | lo16)}}; end
+            9'b01???????: begin k = 4'd7 + {3'd0, (|acc[22:16]) | lo16}; idx_c = acc[22:17] | {6{~((|acc[22:16]) | lo16)}}; end
+            9'b001??????: begin k = 4'd6 + {3'd0, (|acc[21:16]) | lo16}; idx_c = acc[21:16] | {6{~((|acc[21:16]) | lo16)}}; end
+            9'b0001?????: begin k = 4'd5 + {3'd0, (|acc[20:16]) | lo16}; idx_c = acc[20:15] | {6{~((|acc[20:16]) | lo16)}}; end
+            9'b00001????: begin k = 4'd4 + {3'd0, (|acc[19:16]) | lo16}; idx_c = acc[19:14] | {6{~((|acc[19:16]) | lo16)}}; end
+            9'b000001???: begin k = 4'd3 + {3'd0, (|acc[18:16]) | lo16}; idx_c = acc[18:13] | {6{~((|acc[18:16]) | lo16)}}; end
+            9'b0000001??: begin k = 4'd2 + {3'd0, (|acc[17:16]) | lo16}; idx_c = acc[17:12] | {6{~((|acc[17:16]) | lo16)}}; end
+            9'b00000001?: begin k = 4'd1 + {3'd0, acc[16] | lo16};       idx_c = acc[16:11] | {6{~(acc[16] | lo16)}}; end
+            9'b000000001: begin k = 4'd0 + {3'd0, lo16};                idx_c = acc[15:10] | {6{~lo16}}; end
+            default:      begin k = 4'd0;                               idx_c = 6'd63; end   // guard: s_q = 65536
         endcase
     end
-    wire [23:0] rm0 = 24'hFFFFFF >> k_r;
+    wire [23:0] rm0_lod = 24'hFFFFFF >> k_r;
+
+    // ---- SEED_LUT (P1-4): normalized-mantissa seed, NR iters 1~2 instead of 4.
+    // ROM stores seed-1 (seed rounded to a multiple of 512, k<=9), so
+    //   rm0 = (seed-1) >> k_r = (seed>>k_r) - 1 = r0 - 1  (pure shift, no decrementer).
+    wire [24:0] seed_w;
+    generate
+        if (SEED_LUT != 0) begin : g_seed
+            softmax_seed_rom u_seed (.idx(idx_r), .seed(seed_w));
+        end else begin : g_noseed
+            assign seed_w = 25'd0;
+        end
+    endgenerate
+    wire [24:0] seed_shift = seed_w >> k_r;          // < 2^24 for all k in 0..9
+    wire [23:0] rm0 = (SEED_LUT != 0) ? seed_shift[23:0] : rm0_lod;
 
     wire wait_done = (wcnt == LM);
 
@@ -88,6 +117,7 @@ module softmax_recip #(
                 if (start) begin
                     s_q    <= acc_p;
                     k_r    <= k;
+                    idx_r  <= idx_c;
                     it_cnt <= iters;
                     prot   <= guard;
                 end

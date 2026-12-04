@@ -24,7 +24,8 @@ VIVADO_BIN = os.environ.get("VIVADO_BIN", r"D:\Applications\Xilinx\Vivado\2019.2
 RTL_FILES = [
     "softmax_in_buf.v", "softmax_max.v", "softmax_sub_clamp.v", "softmax_pla_rom.v",
     "softmax_exp_pla.v", "softmax_exp_iexp.v", "softmax_exp_unit.v", "softmax_mul25.v",
-    "softmax_recip.v", "softmax_requant.v", "softmax_out_fifo.v", "softmax_online_acc.v", "softmax_top.v",
+    "softmax_recip.v", "softmax_seed_rom.v", "softmax_requant.v", "softmax_out_fifo.v",
+    "softmax_online_acc.v", "softmax_top.v",
 ]
 
 
@@ -103,6 +104,17 @@ def md_table(header, rows):
         out.append("| " + " | ".join(_md_cell(c) for c in r) + " |")
     return "\n".join(out) + "\n"
 
+# Report figures are inserted at a fixed 16.2 cm width, so a figure drawn on a
+# wide canvas gets its text scaled down.  All figure text is therefore authored
+# at 2x and inserted at 16.2 cm, which restores the intended on-page size.
+FIG_TEXT_SCALE = 2.0
+
+
+def fs(x):
+    """Figure font size in points after the report scaling factor."""
+    return x * FIG_TEXT_SCALE
+
+
 def setup_mpl():
     """matplotlib with a CJK-capable font (Windows: Microsoft YaHei / SimHei)."""
     import matplotlib
@@ -114,6 +126,15 @@ def setup_mpl():
     plt.rcParams["savefig.dpi"] = 160
     plt.rcParams["axes.grid"] = True
     plt.rcParams["grid.alpha"] = 0.3
+    plt.rcParams.update({
+        "font.size": fs(10),
+        "axes.titlesize": fs(12),
+        "axes.labelsize": fs(10),
+        "xtick.labelsize": fs(10),
+        "ytick.labelsize": fs(10),
+        "legend.fontsize": fs(10),
+        "figure.titlesize": fs(12),
+    })
     return plt
 
 

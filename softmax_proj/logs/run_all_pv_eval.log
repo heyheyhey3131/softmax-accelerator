@@ -1,0 +1,13 @@
+[pv_eval] N=8 done
+[pv_eval] N=64 done
+[pv_eval] N=128 done
+[pv_eval] N=256 done
+[pv_eval] -> results/pv_eval.md
+  PLA h=0.125    N=128 attn    relL2=0.0096 cos=0.99992 sumdev=0.0122
+  PLA h=0.25     N=128 attn    relL2=0.0098 cos=0.99992 sumdev=0.0124
+  PLA h=0.5      N=128 attn    relL2=0.0128 cos=0.99988 sumdev=0.0119
+  online base-2  N=128 attn    relL2=0.0176 cos=0.99974 sumdev=0.0230
+  PLA h=0.125    N=128 uniform relL2=0.0165 cos=0.99986 sumdev=0.0066
+  PLA h=0.25     N=128 uniform relL2=0.0169 cos=0.99985 sumdev=0.0065
+  PLA h=0.5      N=128 uniform relL2=0.0210 cos=0.99978 sumdev=0.0068
+  online base-2  N=128 uniform relL2=0.0228 cos=0.99973 sumdev=0.0084

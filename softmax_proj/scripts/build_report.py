@@ -129,14 +129,31 @@ def collect():
     V["fmax_met"] = "%.0f" % (1000.0 / float(best["period_ns"]))
     V["fmax_met_period"] = "%.1f" % float(best["period_ns"])
     V["fmax_met_wns"] = "%+.3f" % float(best["wns_ns"])
-    V["fmax_est_max"] = "%.0f" % max(float(r["fmax_mhz"]) for r in syn.values() if r["variant"].startswith("full"))
+    V["fmax_met_variant"] = best["variant"]
+    # P0-2: 不再用含变比 io_delay 的违例值反推 Fmax；改报各变体布线后片内 reg-to-reg WNS
+    def intwns(var):
+        v = syn.get(var, {}).get("int_wns_ns", "")
+        try:
+            return "%+.3f" % float(v)
+        except (TypeError, ValueError):
+            return "n/a"
+    for var, tag in (("full", "full"), ("full_online", "on"), ("full_p4p0", "p4p0"),
+                     ("full_p3p5", "p3p5"), ("full_p3p0", "p3p0"), ("pla_h0p25", "h025"),
+                     ("pla_h0p125", "h0125"), ("iexp", "iexp")):
+        V["intwns_" + tag] = intwns(var)
+    for var, tag in (("full_p3p5", "p3p5"), ("full_p3p0", "p3p0")):
+        r = syn.get(var, {})
+        V["failnonout_" + tag] = r.get("fail_nonout", "n/a")
+        V["failout_" + tag] = r.get("fail_out", "n/a")
+        V["failep_" + tag] = r.get("fail_endpoints", "n/a")
     for var, tag in (("pla_h1", "h1"), ("pla_h0p5", "h05"), ("pla_h0p25", "h025"), ("pla_h0p125", "h0125"),
                      ("iexp", "iexp"), ("pla_h0p5_nodsp", "nd_pla"), ("iexp_nodsp", "nd_iexp")):
         if var in syn:
             V["lut_" + tag] = syn[var]["lut"]
             V["ff_" + tag] = syn[var]["ff"]
             V["dsp_" + tag] = syn[var]["dsp"]
-            V["fmax_" + tag] = "%.0f" % float(syn[var]["fmax_mhz"])
+            fm = syn[var].get("fmax_mhz", "")
+            V["fmax_" + tag] = ("%.0f" % float(fm)) if fm not in ("", None) else "—"
             V["wns_" + tag] = "%+.3f" % float(syn[var]["wns_ns"])
     V["d_lut_iexp_vs_h025"] = str(int(syn["iexp"]["lut"]) - int(syn["pla_h0p25"]["lut"]))
     V["d_ff_iexp_vs_h025"] = str(int(syn["iexp"]["ff"]) - int(syn["pla_h0p25"]["ff"]))
@@ -147,12 +164,12 @@ def collect():
         V["p4p0_wns"] = "%+.3f" % float(p4["wns_ns"])
         V["p4p0_ep"] = p4["fail_endpoints"]
         V["p4p0_viol_ps"] = "%.0f" % max(0.0, -float(p4["wns_ns"]) * 1000)
-        V["p4p0_fmax"] = "%.1f" % float(p4["fmax_mhz"])
+        V["p4p0_fmax"] = "%.1f" % (1000.0 / float(p4["period_ns"]))
         ep = int(p4["fail_endpoints"])
         V["p4p0_desc"] = ("无违例（WNS %s ns）" % V["p4p0_wns"]) if ep == 0 else (
             "%d 个端点违例（WNS %s ns）" % (ep, V["p4p0_wns"]))
-        V["p4p0_note"] = ("该点当前无违例端点，不把历史违例路径写成仍在违例。" if ep == 0 else
-                          "违例路径为 PLA MAC 的 DSP C→P 段，对布局布线敏感。")
+        V["p4p0_note"] = ("该点当前无违例端点。" if ep == 0 else
+                          "违例端点见 `syn/full_p4p0/timing_paths_reg2reg.rpt`（PLA 输出级路径），对布局布线敏感；该约束频点未通过，不计入已通过最高频点。")
     # ---------------- power (SAIF)
     pw = {r["workload"]: r for r in read_csv(os.path.join(RES_DIR, "power_saif.csv"))}
     V["saif_total_128"] = pw["pla_n128"]["p_total_w"]
@@ -161,8 +178,14 @@ def collect():
     V["saif_dyn_iexp"] = pw["iexp_n128"]["p_dynamic_w"]
     V["saif_match"] = pw["pla_n128"]["saif_matched"]
     if "pla_n128_h025" not in pw or not pw["pla_n128_h025"].get("p_dynamic_w"):
-        raise SystemExit("SAIF for acceptance point pla_n128_h025 is missing; run scripts/run_power.py")
+        raise SystemExit("SAIF for pla_n128_h025 is missing; run scripts/run_power.py")
     V["saif_h025_dyn"] = pw["pla_n128_h025"]["p_dynamic_w"]
+    V["saif_h025_total"] = pw["pla_n128_h025"]["p_total_w"]
+    # P0-1 升级后的验收工作点 h=0.125 的 SAIF（验收卡/功耗表对齐）
+    if "pla_n128_h0125" not in pw or not pw["pla_n128_h0125"].get("p_dynamic_w"):
+        raise SystemExit("SAIF for acceptance point pla_n128_h0125 is missing; run scripts/run_power.py")
+    V["saif_h0125_dyn"] = pw["pla_n128_h0125"]["p_dynamic_w"]
+    V["saif_h0125_total"] = pw["pla_n128_h0125"]["p_total_w"]
     online_csv = os.path.join(RES_DIR, "power_saif_full_online.csv")
     if not os.path.exists(online_csv):
         raise SystemExit("online SAIF missing: results/power_saif_full_online.csv")
@@ -222,6 +245,7 @@ def collect():
     for impl, tag in (("fp32", "fp32"), ("fixed_fp32", "fixed"), ("golden_int", "int")):
         V["cpu_%s_128" % tag] = "%.1f" % (cr[(impl, 128)]["elem_per_s"] / 1e6)
         V["cpu_%s_ns" % tag] = "%.1f" % cr[(impl, 128)]["ns_per_elem"]
+        V["cpu_%s_128_median" % tag] = "%.1f" % cr[(impl, 128)]["melem_median"]
     V["ratio_vs_fixed"] = "%.1f" % (r128["melem_s"] * 1e6 / cr[("fixed_fp32", 128)]["elem_per_s"])
     V["ratio_vs_int"] = "%.1f" % (r128["melem_s"] * 1e6 / cr[("golden_int", 128)]["elem_per_s"])
     V["ratio_vs_fp32"] = "%.2f" % (r128["melem_s"] * 1e6 / cr[("fp32", 128)]["elem_per_s"])
@@ -246,8 +270,10 @@ def collect():
         V["ok_" + tag] = "满足" if e <= LSB else "不满足"
         V["p99_" + tag] = "%.5f" % worst(route, 4, "p99")
         V["errr_%s_lsb" % tag] = "%.2f" % (worst(route, 4, "max_abs_rand") / LSB)
-    V["top1_min"] = "%.2f%%" % (100 * min(float(r["top1"]) for r in sw if int(r["iters"]) == 4))
-    V["top1_min_all"] = "%.2f%%" % (100 * min(float(r["top1"]) for r in sw if int(r["iters"]) >= 2))
+    V["top1_min"] = "%.2f%%" % (100 * min(float(r["top1_tie"]) for r in sw if int(r["iters"]) == 4))
+    V["top1_strict_min"] = "%.2f%%" % (100 * min(float(r["top1"]) for r in sw if int(r["iters"]) == 4
+                                                 and r["dist"] != "adversarial"))
+    V["top1_min_all"] = "%.2f%%" % (100 * min(float(r["top1_tie"]) for r in sw if int(r["iters"]) >= 2))
     V["err_h025_it3_lsb"] = "%.2f" % (worst("PLA h=0.25", 3) / LSB)
     V["err_h025_it2_lsb"] = "%.2f" % (worst("PLA h=0.25", 2) / LSB)
     V["sumdev_256"] = "%.4f" % max(float(r["sum_dev"]) for r in sw if r["route"] == "PLA h=0.25" and int(r["iters"]) == 4
@@ -260,6 +286,76 @@ def collect():
     wt = {r["case"]: r for r in read_csv(os.path.join(RES_DIR, "whatif_tree.csv"))}
     V.update(tree_max_lut=wt["whatif_max_tree"]["lut"], tree_max_ff=wt["whatif_max_tree"]["ff"],
              tree_sum_lut=wt["whatif_sum_tree"]["lut"], tree_sum_ff=wt["whatif_sum_tree"]["ff"])
+    # ---------------- P0-1 regression worst-case口径 / 掩码覆盖
+    t2w = reg.get("track2_worst", {})
+    # 严格 top-1 最低取大样本随机+边界行（对抗近并列单向量单独披露），直接从 CSV 重算
+    t2csv = read_csv(os.path.join(RES_DIR, "track2_errors.csv"))
+    big = [float(r["top1_rate"]) for r in t2csv if int(r["iters"]) == 4 and r["dist"] in ("uniform", "attn", "boundary")]
+    V["reg_top1_strict_min"] = "%.2f%%" % (100 * min(big)) if big else "100.00%"
+    sums = [float(r["sum_dev_max"]) for r in t2csv if int(r["iters"]) == 4 and r["dist"] == "adversarial" and r["mode"] == "pla"]
+    V["reg_sumdev_max"] = "%.4f" % max(sums) if sums else "%.4f" % float(t2w.get("sum_dev_max", 0.0))
+    V["reg_top1_tie_min"] = "%.2f%%" % (100 * float(t2w.get("top1_tie_min", 1.0)))
+    V["cov_prot_events_mask"] = "{:,}".format(cov.get("prot_events_mask", 0))
+    V["cov_mask_events"] = "{:,}".format(cov.get("mask_events", 0))
+    V["cov_allmask_frames"] = "{:,}".format(cov.get("allmask_frames", 0))
+    V["sumdev_256_h0125"] = "%.4f" % max(float(r["sum_dev"]) for r in sw if r["route"] == "PLA h=0.125"
+                                         and int(r["iters"]) == 4 and r["n"] == "256")
+    # ---------------- P1-3 mask variant
+    if "full_mask" in syn:
+        mk = syn["full_mask"]
+        V.update(mask_lut=mk["lut"], mask_ff=mk["ff"], mask_dsp=mk["dsp"],
+                 mask_wns="%+.3f" % float(mk["wns_ns"]), mask_intwns=intwns("full_mask"),
+                 mask_met="收敛" if mk["ok"] == "True" else "违例",
+                 d_mask_lut=str(int(mk["lut"]) - int(f["lut"])), d_mask_ff=str(int(mk["ff"]) - int(f["ff"])))
+    # ---------------- P1-4 SEED_LUT variants + cycles + accuracy
+    for var, tag in (("full_seed", "seed"), ("full_online_seed", "onseed")):
+        if var in syn:
+            sd = syn[var]
+            V[tag + "_lut"] = sd["lut"]
+            V[tag + "_ff"] = sd["ff"]
+            V[tag + "_dsp"] = sd["dsp"]
+            V[tag + "_wns"] = "%+.3f" % float(sd["wns_ns"])
+            V[tag + "_intwns"] = intwns(var)
+            V[tag + "_met"] = "收敛" if sd["ok"] == "True" else "违例"
+    if "full_seed" in syn:
+        V["d_seed_lut"] = str(int(syn["full_seed"]["lut"]) - int(f["lut"]))
+    # seed cycles: iters=1/2 vs the LOD iters=4 baseline (same FSM, fewer NR rounds)
+    for it in (1, 2, 4):
+        if (0, it, 128) in cyc:
+            V["seed_cyc_pla_128_it%d" % it] = cyc[(0, it, 128)]["cyc_min"]
+            V["seed_per_pla_128_it%d" % it] = cyc[(0, it, 128)]["per_min"]
+        if (0, it, 8) in cyc:
+            V["seed_cyc_pla_8_it%d" % it] = cyc[(0, it, 8)]["cyc_min"]
+        if (3, it, 128) in cyc:
+            V["seed_per_on_128_it%d" % it] = cyc[(3, it, 128)]["per_min"]
+    if (3, 1, 128) in cyc and (3, 2, 128) in cyc:
+        V["seed_on_melem_it1"] = "%.1f" % (200e6 * 128 / int(cyc[(3, 1, 128)]["per_min"]) / 1e6)
+        V["seed_on_melem_it2"] = "%.1f" % (200e6 * 128 / int(cyc[(3, 2, 128)]["per_min"]) / 1e6)
+    if (0, 1, 8) in cyc and (0, 4, 8) in cyc:
+        V["seed_n8_save_it1"] = "%.0f%%" % (100 * (1 - int(cyc[(0, 1, 8)]["cyc_min"]) / int(cyc[(0, 4, 8)]["cyc_min"])))
+        V["seed_n8_save_it2"] = "%.0f%%" % (100 * (1 - int(cyc[(0, 2, 8)]["cyc_min"]) / int(cyc[(0, 4, 8)]["cyc_min"])))
+    # seed accuracy from the RTL track-2 (dist=seed)
+    t2 = read_csv(os.path.join(RES_DIR, "track2_errors.csv"))
+    for it in (1, 2):
+        sr = [r for r in t2 if r["dist"] == "seed" and int(r["iters"]) == it and r["mode"] == "pla"]
+        if sr:
+            V["seed_err_it%d_lsb" % it] = "%.2f" % (max(float(r["max_abs"]) for r in sr) * 256)
+            V["seed_top1_it%d" % it] = "%.2f%%" % (100 * min(float(r["top1_tie_aware"]) for r in sr))
+    # ---------------- P1-4 downstream PV error
+    pv = read_csv(os.path.join(RES_DIR, "pv_eval.csv"))
+    pva = [r for r in pv if r["route"] == "PLA h=0.125" and r["n"] == "128" and r["dist"] == "attn"]
+    if pva:
+        V["pv_rel_l2"] = "%.4f" % float(pva[0]["rel_l2"])
+        V["pv_cos"] = "%.5f" % float(pva[0]["cos_mean"])
+    # ---------------- P1-2 online equivalent-scaling measured error
+    eq = read_csv(os.path.join(RES_DIR, "online_equiv_scale.csv"))
+    if eq:
+        V["on_equiv_max_lsb"] = "%.2f" % max(float(r["max_lsb"]) for r in eq)
+        V["on_equiv_sat_uni"] = "%.1f%%" % (100 * max(float(r["sat_frac"]) for r in eq if r["dist"] == "uniform"))
+        V["on_equiv_sat_attn"] = "%.1f%%" % (100 * max(float(r["sat_frac"]) for r in eq if r["dist"] == "attn"))
+        eqa = [r for r in eq if r["dist"] == "attn" and r["n"] == "128"]
+        if eqa:
+            V["on_equiv_attn_lsb"] = "%.2f" % float(eqa[0]["max_lsb"])
     # ---------------- failure history (kept logs)
     f1 = kv_file(os.path.join(LOG_DIR, "failures", "F1_timing_violation_v1", "summary.txt"))
     u1 = read_text(os.path.join(LOG_DIR, "failures", "F1_timing_violation_v1", "util_route.rpt"))

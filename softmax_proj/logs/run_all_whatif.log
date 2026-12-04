@@ -1,4 +1,4 @@
-[whatif 17:08:29] whatif_max_tree rc=0 114s
-[whatif 17:10:26] whatif_sum_tree rc=0 117s
+[whatif 20:01:14] whatif_max_tree rc=0 102s
+[whatif 20:03:02] whatif_sum_tree rc=0 108s
 [whatif] whatif_max_tree  LUT=2304 FF=4088
 [whatif] whatif_sum_tree  LUT=4846 FF=9189

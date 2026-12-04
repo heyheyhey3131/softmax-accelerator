@@ -13,16 +13,16 @@ Time resolution is 1 ps
 run -all
 CYC mode=0 iters=2 len=8 cyc_min=71 cyc_max=71 per_min=72 per_max=72 cnt=88 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=22 s_out=23
 CYC mode=0 iters=2 len=64 cyc_min=239 cyc_max=239 per_min=240 per_max=240 cnt=88 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=22 s_out=79
-CYC mode=0 iters=2 len=128 cyc_min=431 cyc_max=431 per_min=432 per_max=432 cnt=88 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=143
-CYC mode=0 iters=2 len=256 cyc_min=815 cyc_max=815 per_min=816 per_max=816 cnt=88 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=22 s_out=271
+CYC mode=0 iters=2 len=128 cyc_min=431 cyc_max=431 per_min=432 per_max=432 cnt=89 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=143
+CYC mode=0 iters=2 len=256 cyc_min=815 cyc_max=815 per_min=816 per_max=816 cnt=89 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=22 s_out=271
 CYC mode=0 iters=3 len=8 cyc_min=81 cyc_max=81 per_min=82 per_max=82 cnt=88 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=32 s_out=23
 CYC mode=0 iters=3 len=64 cyc_min=249 cyc_max=249 per_min=250 per_max=250 cnt=88 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=32 s_out=79
-CYC mode=0 iters=3 len=128 cyc_min=441 cyc_max=441 per_min=442 per_max=442 cnt=88 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=32 s_out=143
-CYC mode=0 iters=3 len=256 cyc_min=825 cyc_max=825 per_min=826 per_max=826 cnt=88 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=32 s_out=271
+CYC mode=0 iters=3 len=128 cyc_min=441 cyc_max=441 per_min=442 per_max=442 cnt=89 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=32 s_out=143
+CYC mode=0 iters=3 len=256 cyc_min=825 cyc_max=825 per_min=826 per_max=826 cnt=89 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=32 s_out=271
 CYC mode=0 iters=4 len=8 cyc_min=91 cyc_max=91 per_min=92 per_max=92 cnt=331 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=42 s_out=23
 CYC mode=0 iters=4 len=64 cyc_min=259 cyc_max=259 per_min=260 per_max=260 cnt=331 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=42 s_out=79
-CYC mode=0 iters=4 len=128 cyc_min=451 cyc_max=451 per_min=452 per_max=452 cnt=331 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=42 s_out=143
-CYC mode=0 iters=4 len=256 cyc_min=835 cyc_max=835 per_min=836 per_max=836 cnt=331 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=42 s_out=271
+CYC mode=0 iters=4 len=128 cyc_min=451 cyc_max=451 per_min=452 per_max=452 cnt=332 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=42 s_out=143
+CYC mode=0 iters=4 len=256 cyc_min=835 cyc_max=835 per_min=836 per_max=836 cnt=332 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=42 s_out=271
 COVMISS pla h=0 idx=0
 COVMISS pla h=0 idx=1
 COVMISS pla h=0 idx=2
@@ -141,10 +141,11 @@ COVER pla h=2 seg_hit=0 seg_total=64
 COVER pla h=3 seg_hit=128 seg_total=128
 COVER iexp z_hit=0 z_total=24
 COVER online renorm_events=0 renorm_max_shift=0
-COVER clamp_events=85932 sat_events=62 sat_cnt_port=62 prot_events=0 nr_checks=2472
-SUMMARY vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+COVER clamp_events=85932 sat_events=62 sat_cnt_port=62 prot_events=0 nr_checks=2478
+COVER mask_events=0 allmask_frames=0
+SUMMARY vectors=2478 bad_vectors=0 elems=282960 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
 RESULT: PASS
-$finish called at time : 5118337500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 377
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:16 . Memory (MB): peak = 224.652 ; gain = 0.000
+$finish called at time : 5136057500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj/tb/tb_softmax_top.v" Line 396
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:16 . Memory (MB): peak = 224.672 ; gain = 0.000
 exit
-INFO: [Common 17-206] Exiting xsim at Thu Dec  3 16:29:19 2026...
+INFO: [Common 17-206] Exiting xsim at Fri Dec  4 19:19:38 2026...

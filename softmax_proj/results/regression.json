@@ -1,9 +1,9 @@
 {
  "ok": true,
  "quick": false,
- "time": "2026-12-03 16:40:25",
- "vectors": 156505,
- "elems": 17725639,
+ "time": "2026-12-04 19:30:10",
+ "vectors": 173009,
+ "elems": 19614464,
  "rom_ok": true,
  "unit": {
   "exp_unit": {
@@ -38,13 +38,16 @@
    24,
    24
   ],
-  "online_renorm_events": 38670,
+  "online_renorm_events": 54761,
   "online_renorm_max_shift": 31,
-  "clamp_events": 4896070,
-  "sat_events": 2131,
-  "sat_cnt_port": 2131,
+  "clamp_events": 5358870,
+  "sat_events": 2711,
+  "sat_cnt_port": 2711,
   "prot_events": 0,
-  "nr_checks": 156505
+  "nr_checks": 173009,
+  "mask_events": 181618,
+  "allmask_frames": 79,
+  "prot_events_mask": 79
  },
  "groups": [
   {
@@ -67,7 +70,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 61.80722093582153
+   "sim_seconds": 57.77316689491272
   },
   {
    "name": "n64",
@@ -89,16 +92,16 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 203.1153483390808
+   "sim_seconds": 205.06838726997375
   },
   {
    "name": "n128",
    "generics": [],
-   "vectors": 32102,
+   "vectors": 32117,
    "tb": {
-    "vectors": "32102",
+    "vectors": "32117",
     "bad_vectors": "0",
-    "elems": "4109056",
+    "elems": "4110976",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -111,16 +114,16 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 364.89164090156555
+   "sim_seconds": 361.4171373844147
   },
   {
    "name": "n256",
    "generics": [],
-   "vectors": 32102,
+   "vectors": 32117,
    "tb": {
-    "vectors": "32102",
+    "vectors": "32117",
     "bad_vectors": "0",
-    "elems": "8218112",
+    "elems": "8221952",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -133,16 +136,16 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 690.8223946094513
+   "sim_seconds": 641.6971709728241
   },
   {
    "name": "misc",
    "generics": [],
-   "vectors": 2265,
+   "vectors": 2277,
    "tb": {
-    "vectors": "2265",
+    "vectors": "2277",
     "bad_vectors": "0",
-    "elems": "179280",
+    "elems": "181905",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -155,7 +158,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 21.71213459968567
+   "sim_seconds": 18.566560983657837
   },
   {
    "name": "var_pla_h0",
@@ -163,11 +166,11 @@
     "FIX_MODE=0",
     "FIX_H=0"
    ],
-   "vectors": 2472,
+   "vectors": 2478,
    "tb": {
-    "vectors": "2472",
+    "vectors": "2478",
     "bad_vectors": "0",
-    "elems": "281808",
+    "elems": "282960",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -180,7 +183,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 21.988183975219727
+   "sim_seconds": 18.31375551223755
   },
   {
    "name": "var_pla_h1",
@@ -188,11 +191,11 @@
     "FIX_MODE=0",
     "FIX_H=1"
    ],
-   "vectors": 2472,
+   "vectors": 2478,
    "tb": {
-    "vectors": "2472",
+    "vectors": "2478",
     "bad_vectors": "0",
-    "elems": "281808",
+    "elems": "282960",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -205,7 +208,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 22.62358522415161
+   "sim_seconds": 18.706062078475952
   },
   {
    "name": "var_pla_h2",
@@ -213,11 +216,11 @@
     "FIX_MODE=0",
     "FIX_H=2"
    ],
-   "vectors": 2472,
+   "vectors": 2478,
    "tb": {
-    "vectors": "2472",
+    "vectors": "2478",
     "bad_vectors": "0",
-    "elems": "281808",
+    "elems": "282960",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -230,7 +233,7 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 21.48236346244812
+   "sim_seconds": 20.137492895126343
   },
   {
    "name": "var_pla_h3",
@@ -238,11 +241,11 @@
     "FIX_MODE=0",
     "FIX_H=3"
    ],
-   "vectors": 2472,
+   "vectors": 2478,
    "tb": {
-    "vectors": "2472",
+    "vectors": "2478",
     "bad_vectors": "0",
-    "elems": "281808",
+    "elems": "282960",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -255,18 +258,18 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 23.54110097885132
+   "sim_seconds": 19.466674089431763
   },
   {
    "name": "var_iexp",
    "generics": [
     "FIX_MODE=1"
    ],
-   "vectors": 2472,
+   "vectors": 2478,
    "tb": {
-    "vectors": "2472",
+    "vectors": "2478",
     "bad_vectors": "0",
-    "elems": "281808",
+    "elems": "282960",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -279,18 +282,18 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 23.813387393951416
+   "sim_seconds": 22.223857402801514
   },
   {
    "name": "online",
    "generics": [
     "EN_ONLINE=1"
    ],
-   "vectors": 13472,
+   "vectors": 13478,
    "tb": {
-    "vectors": "13472",
+    "vectors": "13478",
     "bad_vectors": "0",
-    "elems": "1498807",
+    "elems": "1499959",
     "bad_elems": "0",
     "acc_errs": "0",
     "r_errs": "0",
@@ -303,7 +306,57 @@
    "py_ok": true,
    "py_bad": 0,
    "py_missing": 0,
-   "sim_seconds": 94.84961605072021
+   "sim_seconds": 98.30173921585083
+  },
+  {
+   "name": "mask",
+   "generics": [
+    "EN_MASK=1",
+    "EN_ONLINE=1"
+   ],
+   "vectors": 3444,
+   "tb": {
+    "vectors": "3444",
+    "bad_vectors": "0",
+    "elems": "392488",
+    "bad_elems": "0",
+    "acc_errs": "0",
+    "r_errs": "0",
+    "nr_fails": "0",
+    "flag_errs": "0",
+    "tlast_errs": "0",
+    "proto_errs": "0"
+   },
+   "sim_ok": true,
+   "py_ok": true,
+   "py_bad": 0,
+   "py_missing": 0,
+   "sim_seconds": 32.313698530197144
+  },
+  {
+   "name": "seedlut",
+   "generics": [
+    "SEED_LUT=1",
+    "EN_ONLINE=1"
+   ],
+   "vectors": 12982,
+   "tb": {
+    "vectors": "12982",
+    "bad_vectors": "0",
+    "elems": "1481040",
+    "bad_elems": "0",
+    "acc_errs": "0",
+    "r_errs": "0",
+    "nr_fails": "0",
+    "flag_errs": "0",
+    "tlast_errs": "0",
+    "proto_errs": "0"
+   },
+   "sim_ok": true,
+   "py_ok": true,
+   "py_bad": 0,
+   "py_missing": 0,
+   "sim_seconds": 120.39349412918091
   }
  ],
  "cycles": [
@@ -347,7 +400,7 @@
    "cyc_max": 61,
    "per_min": 62,
    "per_max": 62,
-   "cnt": 4,
+   "cnt": 173,
    "s_load": 8,
    "s_max": 1,
    "s_exp": 16,
@@ -358,12 +411,28 @@
   {
    "mode": 0,
    "iters": 1,
+   "len": 64,
+   "cyc_min": 229,
+   "cyc_max": 229,
+   "per_min": 230,
+   "per_max": 230,
+   "cnt": 169,
+   "s_load": 64,
+   "s_max": 1,
+   "s_exp": 72,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 79
+  },
+  {
+   "mode": 0,
+   "iters": 1,
    "len": 128,
    "cyc_min": 421,
    "cyc_max": 421,
    "per_min": 422,
    "per_max": 422,
-   "cnt": 4,
+   "cnt": 174,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 136,
@@ -373,13 +442,29 @@
   },
   {
    "mode": 0,
+   "iters": 1,
+   "len": 256,
+   "cyc_min": 805,
+   "cyc_max": 805,
+   "per_min": 806,
+   "per_max": 806,
+   "cnt": 170,
+   "s_load": 256,
+   "s_max": 1,
+   "s_exp": 264,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 271
+  },
+  {
+   "mode": 0,
    "iters": 2,
    "len": 8,
    "cyc_min": 71,
    "cyc_max": 71,
    "per_min": 72,
    "per_max": 72,
-   "cnt": 6540,
+   "cnt": 7196,
    "s_load": 8,
    "s_max": 1,
    "s_exp": 16,
@@ -443,7 +528,7 @@
    "cyc_max": 239,
    "per_min": 240,
    "per_max": 240,
-   "cnt": 6546,
+   "cnt": 7202,
    "s_load": 64,
    "s_max": 1,
    "s_exp": 72,
@@ -475,7 +560,7 @@
    "cyc_max": 431,
    "per_min": 432,
    "per_max": 432,
-   "cnt": 6545,
+   "cnt": 7206,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 136,
@@ -507,7 +592,7 @@
    "cyc_max": 815,
    "per_min": 816,
    "per_max": 816,
-   "cnt": 6538,
+   "cnt": 7199,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 264,
@@ -763,7 +848,7 @@
    "cyc_max": 441,
    "per_min": 442,
    "per_max": 442,
-   "cnt": 6547,
+   "cnt": 6551,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 136,
@@ -843,7 +928,7 @@
    "cyc_max": 825,
    "per_min": 826,
    "per_max": 826,
-   "cnt": 6536,
+   "cnt": 6540,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 264,
@@ -859,7 +944,7 @@
    "cyc_max": 70,
    "per_min": 71,
    "per_max": 71,
-   "cnt": 12,
+   "cnt": 14,
    "s_load": 1,
    "s_max": 1,
    "s_exp": 9,
@@ -875,7 +960,7 @@
    "cyc_max": 73,
    "per_min": 74,
    "per_max": 74,
-   "cnt": 11,
+   "cnt": 13,
    "s_load": 2,
    "s_max": 1,
    "s_exp": 10,
@@ -891,7 +976,7 @@
    "cyc_max": 76,
    "per_min": 77,
    "per_max": 77,
-   "cnt": 11,
+   "cnt": 13,
    "s_load": 3,
    "s_max": 1,
    "s_exp": 11,
@@ -939,7 +1024,7 @@
    "cyc_max": 91,
    "per_min": 92,
    "per_max": 92,
-   "cnt": 8171,
+   "cnt": 8692,
    "s_load": 8,
    "s_max": 1,
    "s_exp": 16,
@@ -987,7 +1072,7 @@
    "cyc_max": 106,
    "per_min": 107,
    "per_max": 107,
-   "cnt": 11,
+   "cnt": 13,
    "s_load": 13,
    "s_max": 1,
    "s_exp": 21,
@@ -1067,7 +1152,7 @@
    "cyc_max": 259,
    "per_min": 260,
    "per_max": 260,
-   "cnt": 8164,
+   "cnt": 8685,
    "s_load": 64,
    "s_max": 1,
    "s_exp": 72,
@@ -1099,7 +1184,7 @@
    "cyc_max": 367,
    "per_min": 368,
    "per_max": 368,
-   "cnt": 13,
+   "cnt": 15,
    "s_load": 100,
    "s_max": 1,
    "s_exp": 108,
@@ -1115,7 +1200,7 @@
    "cyc_max": 451,
    "per_min": 452,
    "per_max": 452,
-   "cnt": 8170,
+   "cnt": 8700,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 136,
@@ -1174,12 +1259,28 @@
   {
    "mode": 0,
    "iters": 4,
+   "len": 236,
+   "cyc_min": 775,
+   "cyc_max": 775,
+   "per_min": 776,
+   "per_max": 776,
+   "cnt": 4,
+   "s_load": 236,
+   "s_max": 1,
+   "s_exp": 244,
+   "s_sum": 1,
+   "s_recip": 42,
+   "s_out": 251
+  },
+  {
+   "mode": 0,
+   "iters": 4,
    "len": 255,
    "cyc_min": 832,
    "cyc_max": 832,
    "per_min": 833,
    "per_max": 833,
-   "cnt": 13,
+   "cnt": 17,
    "s_load": 255,
    "s_max": 1,
    "s_exp": 263,
@@ -1195,7 +1296,7 @@
    "cyc_max": 835,
    "per_min": 836,
    "per_max": 836,
-   "cnt": 8176,
+   "cnt": 8706,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 264,
@@ -1371,7 +1472,7 @@
    "cyc_max": 77,
    "per_min": 78,
    "per_max": 78,
-   "cnt": 1635,
+   "cnt": 2291,
    "s_load": 8,
    "s_max": 1,
    "s_exp": 19,
@@ -1435,7 +1536,7 @@
    "cyc_max": 245,
    "per_min": 246,
    "per_max": 246,
-   "cnt": 1633,
+   "cnt": 2289,
    "s_load": 64,
    "s_max": 1,
    "s_exp": 75,
@@ -1467,7 +1568,7 @@
    "cyc_max": 437,
    "per_min": 438,
    "per_max": 438,
-   "cnt": 1634,
+   "cnt": 2292,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 139,
@@ -1499,7 +1600,7 @@
    "cyc_max": 821,
    "per_min": 822,
    "per_max": 822,
-   "cnt": 1635,
+   "cnt": 2293,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 267,
@@ -1611,7 +1712,7 @@
    "cyc_max": 447,
    "per_min": 448,
    "per_max": 448,
-   "cnt": 1632,
+   "cnt": 1633,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 139,
@@ -1643,7 +1744,7 @@
    "cyc_max": 831,
    "per_min": 832,
    "per_max": 832,
-   "cnt": 1639,
+   "cnt": 1640,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 267,
@@ -1739,7 +1840,7 @@
    "cyc_max": 97,
    "per_min": 98,
    "per_max": 98,
-   "cnt": 1634,
+   "cnt": 1810,
    "s_load": 8,
    "s_max": 1,
    "s_exp": 19,
@@ -1851,7 +1952,7 @@
    "cyc_max": 265,
    "per_min": 266,
    "per_max": 266,
-   "cnt": 1635,
+   "cnt": 1811,
    "s_load": 64,
    "s_max": 1,
    "s_exp": 75,
@@ -1899,7 +2000,7 @@
    "cyc_max": 457,
    "per_min": 458,
    "per_max": 458,
-   "cnt": 1637,
+   "cnt": 1816,
    "s_load": 128,
    "s_max": 1,
    "s_exp": 139,
@@ -1958,12 +2059,28 @@
   {
    "mode": 1,
    "iters": 4,
+   "len": 236,
+   "cyc_min": 781,
+   "cyc_max": 781,
+   "per_min": 782,
+   "per_max": 782,
+   "cnt": 1,
+   "s_load": 236,
+   "s_max": 1,
+   "s_exp": 247,
+   "s_sum": 1,
+   "s_recip": 42,
+   "s_out": 254
+  },
+  {
+   "mode": 1,
+   "iters": 4,
    "len": 255,
    "cyc_min": 838,
    "cyc_max": 838,
    "per_min": 839,
    "per_max": 839,
-   "cnt": 11,
+   "cnt": 12,
    "s_load": 255,
    "s_max": 1,
    "s_exp": 266,
@@ -1979,7 +2096,7 @@
    "cyc_max": 841,
    "per_min": 842,
    "per_max": 842,
-   "cnt": 1635,
+   "cnt": 1814,
    "s_load": 256,
    "s_max": 1,
    "s_exp": 267,
@@ -2085,13 +2202,77 @@
   },
   {
    "mode": 3,
+   "iters": 1,
+   "len": 8,
+   "cyc_min": 42,
+   "cyc_max": 42,
+   "per_min": 43,
+   "per_max": 43,
+   "cnt": 169,
+   "s_load": 8,
+   "s_max": 3,
+   "s_exp": 0,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 18
+  },
+  {
+   "mode": 3,
+   "iters": 1,
+   "len": 64,
+   "cyc_min": 154,
+   "cyc_max": 154,
+   "per_min": 155,
+   "per_max": 155,
+   "cnt": 169,
+   "s_load": 64,
+   "s_max": 3,
+   "s_exp": 0,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 74
+  },
+  {
+   "mode": 3,
+   "iters": 1,
+   "len": 128,
+   "cyc_min": 282,
+   "cyc_max": 282,
+   "per_min": 283,
+   "per_max": 283,
+   "cnt": 170,
+   "s_load": 128,
+   "s_max": 3,
+   "s_exp": 0,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 138
+  },
+  {
+   "mode": 3,
+   "iters": 1,
+   "len": 256,
+   "cyc_min": 538,
+   "cyc_max": 538,
+   "per_min": 539,
+   "per_max": 539,
+   "cnt": 170,
+   "s_load": 256,
+   "s_max": 3,
+   "s_exp": 0,
+   "s_sum": 1,
+   "s_recip": 12,
+   "s_out": 266
+  },
+  {
+   "mode": 3,
    "iters": 2,
    "len": 8,
    "cyc_min": 52,
    "cyc_max": 52,
    "per_min": 53,
    "per_max": 53,
-   "cnt": 413,
+   "cnt": 1069,
    "s_load": 8,
    "s_max": 3,
    "s_exp": 0,
@@ -2107,7 +2288,7 @@
    "cyc_max": 164,
    "per_min": 165,
    "per_max": 165,
-   "cnt": 413,
+   "cnt": 1069,
    "s_load": 64,
    "s_max": 3,
    "s_exp": 0,
@@ -2123,7 +2304,7 @@
    "cyc_max": 292,
    "per_min": 293,
    "per_max": 293,
-   "cnt": 413,
+   "cnt": 1071,
    "s_load": 128,
    "s_max": 3,
    "s_exp": 0,
@@ -2139,7 +2320,7 @@
    "cyc_max": 548,
    "per_min": 549,
    "per_max": 549,
-   "cnt": 413,
+   "cnt": 1071,
    "s_load": 256,
    "s_max": 3,
    "s_exp": 0,
@@ -2235,7 +2416,7 @@
    "cyc_max": 302,
    "per_min": 303,
    "per_max": 303,
-   "cnt": 413,
+   "cnt": 414,
    "s_load": 128,
    "s_max": 3,
    "s_exp": 0,
@@ -2251,7 +2432,7 @@
    "cyc_max": 558,
    "per_min": 559,
    "per_max": 559,
-   "cnt": 414,
+   "cnt": 415,
    "s_load": 256,
    "s_max": 3,
    "s_exp": 0,
@@ -2263,11 +2444,11 @@
    "mode": 3,
    "iters": 4,
    "len": 1,
-   "cyc_min": 58,
+   "cyc_min": 56,
    "cyc_max": 58,
-   "per_min": 59,
+   "per_min": 57,
    "per_max": 59,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 1,
    "s_max": 3,
    "s_exp": 0,
@@ -2279,11 +2460,11 @@
    "mode": 3,
    "iters": 4,
    "len": 2,
-   "cyc_min": 60,
+   "cyc_min": 58,
    "cyc_max": 60,
-   "per_min": 61,
+   "per_min": 59,
    "per_max": 61,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 2,
    "s_max": 3,
    "s_exp": 0,
@@ -2295,11 +2476,11 @@
    "mode": 3,
    "iters": 4,
    "len": 3,
-   "cyc_min": 62,
+   "cyc_min": 60,
    "cyc_max": 62,
-   "per_min": 63,
+   "per_min": 61,
    "per_max": 63,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 3,
    "s_max": 3,
    "s_exp": 0,
@@ -2311,11 +2492,11 @@
    "mode": 3,
    "iters": 4,
    "len": 8,
-   "cyc_min": 72,
+   "cyc_min": 70,
    "cyc_max": 72,
-   "per_min": 73,
+   "per_min": 71,
    "per_max": 73,
-   "cnt": 1715,
+   "cnt": 2060,
    "s_load": 8,
    "s_max": 3,
    "s_exp": 0,
@@ -2343,11 +2524,11 @@
    "mode": 3,
    "iters": 4,
    "len": 13,
-   "cyc_min": 82,
+   "cyc_min": 80,
    "cyc_max": 82,
-   "per_min": 83,
+   "per_min": 81,
    "per_max": 83,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 13,
    "s_max": 3,
    "s_exp": 0,
@@ -2375,11 +2556,11 @@
    "mode": 3,
    "iters": 4,
    "len": 64,
-   "cyc_min": 184,
+   "cyc_min": 182,
    "cyc_max": 184,
-   "per_min": 185,
+   "per_min": 183,
    "per_max": 185,
-   "cnt": 1711,
+   "cnt": 2056,
    "s_load": 64,
    "s_max": 3,
    "s_exp": 0,
@@ -2407,11 +2588,11 @@
    "mode": 3,
    "iters": 4,
    "len": 100,
-   "cyc_min": 256,
+   "cyc_min": 254,
    "cyc_max": 256,
-   "per_min": 257,
+   "per_min": 255,
    "per_max": 257,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 100,
    "s_max": 3,
    "s_exp": 0,
@@ -2423,11 +2604,11 @@
    "mode": 3,
    "iters": 4,
    "len": 128,
-   "cyc_min": 312,
+   "cyc_min": 310,
    "cyc_max": 312,
-   "per_min": 313,
+   "per_min": 311,
    "per_max": 313,
-   "cnt": 1712,
+   "cnt": 2060,
    "s_load": 128,
    "s_max": 3,
    "s_exp": 0,
@@ -2438,12 +2619,28 @@
   {
    "mode": 3,
    "iters": 4,
+   "len": 236,
+   "cyc_min": 526,
+   "cyc_max": 527,
+   "per_min": 527,
+   "per_max": 528,
+   "cnt": 2,
+   "s_load": 236,
+   "s_max": 1,
+   "s_exp": 0,
+   "s_sum": 1,
+   "s_recip": 42,
+   "s_out": 246
+  },
+  {
+   "mode": 3,
+   "iters": 4,
    "len": 255,
-   "cyc_min": 566,
+   "cyc_min": 564,
    "cyc_max": 566,
    "per_min": 567,
    "per_max": 567,
-   "cnt": 3,
+   "cnt": 5,
    "s_load": 255,
    "s_max": 3,
    "s_exp": 0,
@@ -2455,11 +2652,11 @@
    "mode": 3,
    "iters": 4,
    "len": 256,
-   "cyc_min": 568,
+   "cyc_min": 566,
    "cyc_max": 568,
-   "per_min": 569,
+   "per_min": 567,
    "per_max": 569,
-   "cnt": 1712,
+   "cnt": 2060,
    "s_load": 256,
    "s_max": 3,
    "s_exp": 0,
@@ -2501,6 +2698,14 @@
    76000,
    76000
   ],
+  "adv_mid37_n128": [
+   36,
+   36
+  ],
+  "adv_near_tie_n256": [
+   36,
+   36
+  ],
   "odd_len_all_equal": [
    36,
    36
@@ -2532,6 +2737,14 @@
   "odd_len_attn": [
    216,
    216
+  ],
+  "adv_mid57_n236": [
+   3,
+   3
+  ],
+  "adv_sum_knife_n255": [
+   3,
+   3
   ],
   "early_tlast": [
    20,
@@ -2588,7 +2801,174 @@
   "all_frac7": [
    20,
    20
+  ],
+  "mask_allvalid": [
+   16,
+   16
+  ],
+  "mask_rand": [
+   3200,
+   3200
+  ],
+  "mask_first": [
+   16,
+   16
+  ],
+  "mask_last": [
+   16,
+   16
+  ],
+  "mask_suffix": [
+   16,
+   16
+  ],
+  "mask_alt": [
+   16,
+   16
+  ],
+  "mask_single": [
+   16,
+   16
+  ],
+  "mask_allmasked": [
+   16,
+   16
+  ],
+  "mask_all_equal": [
+   16,
+   16
+  ],
+  "mask_one_dominant": [
+   16,
+   16
+  ],
+  "mask_all_min": [
+   16,
+   16
+  ],
+  "mask_alternating": [
+   16,
+   16
+  ],
+  "mask_ramp": [
+   16,
+   16
+  ],
+  "mask_sparse_peak": [
+   16,
+   16
+  ],
+  "mask_adv_mid37_n128": [
+   4,
+   4
+  ],
+  "mask_adv_near_tie_n256": [
+   4,
+   4
+  ],
+  "mask_len1": [
+   2,
+   2
+  ],
+  "mask_len1_all": [
+   2,
+   2
+  ],
+  "mask_len2": [
+   2,
+   2
+  ],
+  "mask_len2_all": [
+   2,
+   2
+  ],
+  "mask_len3": [
+   2,
+   2
+  ],
+  "mask_len3_all": [
+   2,
+   2
+  ],
+  "mask_len13": [
+   2,
+   2
+  ],
+  "mask_len13_all": [
+   2,
+   2
+  ],
+  "mask_len100": [
+   2,
+   2
+  ],
+  "mask_len100_all": [
+   2,
+   2
+  ],
+  "mask_len236": [
+   2,
+   2
+  ],
+  "mask_len236_all": [
+   2,
+   2
+  ],
+  "mask_len255": [
+   2,
+   2
+  ],
+  "mask_len255_all": [
+   2,
+   2
+  ],
+  "seed_all_equal": [
+   28,
+   28
+  ],
+  "seed_one_dominant": [
+   28,
+   28
+  ],
+  "seed_all_min": [
+   28,
+   28
+  ],
+  "seed_alternating": [
+   28,
+   28
+  ],
+  "seed_ramp": [
+   28,
+   28
+  ],
+  "seed_sparse_peak": [
+   28,
+   28
+  ],
+  "seed_uniform": [
+   6400,
+   6400
+  ],
+  "seed_attn": [
+   6400,
+   6400
+  ],
+  "seed_adv_mid37_n128": [
+   7,
+   7
+  ],
+  "seed_adv_near_tie_n256": [
+   7,
+   7
   ]
  },
- "wall_seconds": 909.4246301651001
+ "track2_worst": {
+  "sum_dev_max": 0.49609375,
+  "sum_dev_worst_key": "pla n=255 dist=adversarial iters=4",
+  "top1_strict_min": 1.0,
+  "top1_tie_min": 1.0,
+  "max_abs_lsb": 0.9999999999742499
+ },
+ "wall_seconds": 823.1075100898743
 }

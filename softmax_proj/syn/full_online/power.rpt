@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Thu Dec  3 16:50:33 2026
+| Date             : Fri Dec  4 19:40:04 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full_online/power.rpt
 | Design           : softmax_top
@@ -53,15 +53,15 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.017 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |     1896 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      852 |     53200 |            1.60 |
+| Slice Logic              |     0.002 |     1906 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      859 |     53200 |            1.61 |
 |   CARRY4                 |    <0.001 |       69 |     13300 |            0.52 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
-|   Register               |    <0.001 |      715 |    106400 |            0.67 |
+|   Register               |    <0.001 |      716 |    106400 |            0.67 |
 |   Others                 |     0.000 |       27 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        4 |     17400 |            0.02 |
 |   F7/F8 Muxes            |     0.000 |       18 |     53200 |            0.03 |
-| Signals                  |     0.002 |     1405 |       --- |             --- |
+| Signals                  |     0.002 |     1412 |       --- |             --- |
 | DSPs                     |     0.004 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
 | Total                    |     0.128 |          |           |                 |

@@ -21,7 +21,7 @@ BASE_SEED = 20261201
 N_LIST = [8, 64, 128, 256]
 # (mode, hcode, iters): PLA h in {1,0.5,0.25,0.125} x iters {2,3,4}  +  i-exp x iters {2,3,4}
 CFGS = [(0, h, it) for h in range(4) for it in (2, 3, 4)] + [(1, 1, it) for it in (2, 3, 4)]
-DEFAULT_CFG = (0, 1, 4)
+DEFAULT_CFG = (0, 3, 4)
 STALL_PATTERN = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3]   # 3/16 of the random trials are stalled
 
 
@@ -34,16 +34,24 @@ class StimWriter:
         self.next_id = first_id
         self.count = 0
 
-    def add(self, kind, vec, mode, hcode, iters, flags=0, cfgn=None):
+    def add(self, kind, vec, mode, hcode, iters, flags=0, cfgn=None, mask=None, seedlut=False):
         vec = np.asarray(vec, dtype=np.int64)
         n = len(vec)
         if cfgn is None:
             cfgn = n
-        t = ref.softmax_trace(vec, mode, hcode, iters)
+        if mask is not None:
+            import golden_mask
+            mask = np.asarray(mask, dtype=np.int64)
+            t = golden_mask.mask_trace(vec, mask, mode, hcode, iters, seedlut=seedlut)
+            flags |= 8                                   # bit3: a per-element mask line follows
+        else:
+            t = ref.softmax_trace(vec, mode, hcode, iters, seedlut=seedlut)
         self.f.write("%d %d %d %d %d %d %d %d %d %d\n" %
                      (self.next_id, cfgn, n, mode, hcode, iters, flags, t["acc"], t["r"], t["sat"]))
         self.f.write(" ".join("%02x" % (int(v) & 0xFF) for v in vec) + "\n")
         self.f.write(" ".join("%02x" % int(v) for v in t["out"]) + "\n")
+        if mask is not None:
+            self.f.write(" ".join("%02x" % (int(m) & 0xFF) for m in mask) + "\n")
         self.m.write("%d,%s,%d,%d,%d,%d,%d,%d\n" % (self.next_id, kind, n, cfgn, mode, hcode, iters, flags))
         self.next_id += 1
         self.count += 1
@@ -56,6 +64,9 @@ class StimWriter:
 def add_cfg_block(w, rng, n, cfg, n_uniform, n_attn, stalled_boundary=False):
     mode, hcode, iters = cfg
     for name, v in ref.boundary_vectors(n):
+        w.add(name, v, mode, hcode, iters, 0)
+    # P0-1 directed adversarial boundary vectors whose length matches this group
+    for name, v in ref.adversarial_for_n(n):
         w.add(name, v, mode, hcode, iters, 0)
     if stalled_boundary:
         for name, v in ref.boundary_vectors(n):
@@ -89,6 +100,10 @@ def gen_misc_group(path, n_mixed, first_id):
             for t in range(6):
                 w.add("len%d_uniform" % n, ref.random_vector(rng, n, "uniform"), *cfg, flags=(0, 3)[t & 1])
                 w.add("len%d_attn" % n, ref.random_vector(rng, n, "attn"), *cfg, flags=(0, 1, 2)[t % 3])
+    # P0-1: full directed adversarial set (incl. odd lengths 236/255), h=0.25 vs h=0.125 vs i-exp
+    for cfg in ((0, 2, 4), (0, 3, 4), (1, 1, 4)):
+        for name, v in ref.adversarial_vectors():
+            w.add(name, v, *cfg)
     # early tlast: cfg_N larger than the frame, frame terminated by tlast
     for n, cfgn in ((8, 256), (64, 128), (100, 256), (255, 256), (17, 64)):
         for t in range(4):
@@ -162,6 +177,70 @@ def gen_online_group(path, trials, first_id):
     return w.count
 
 
+def gen_mask_group(path, trials, first_id):
+    """P1-3 attention-mask datapath (DUT built with EN_MASK=1, EN_ONLINE=1).
+
+    掩码语义：tuser=1 有效、0 屏蔽；屏蔽元素不参与 max/sum、输出 0；全屏蔽行输出全 0。
+    期望值由 golden_mask.mask_trace 生成（有效子序列交给 golden_model / golden_ext）。
+    """
+    rng = np.random.default_rng([BASE_SEED, 4444])
+    w = StimWriter(path, first_id)
+    cfgs = [(0, 3, 4), (0, 2, 4), (1, 1, 4), (3, 1, 4)]
+    for n in N_LIST:
+        for cfg in cfgs:
+            v = ref.random_vector(rng, n, "attn")
+            w.add("mask_allvalid", v, *cfg, mask=np.ones(n, dtype=np.int64))
+            for t in range(trials):
+                v = ref.random_vector(rng, n, ("uniform", "attn")[t & 1])
+                p = (0.2, 0.5, 0.9)[t % 3]
+                m = (rng.random(n) < p).astype(np.int64)
+                w.add("mask_rand", v, *cfg, mask=m, flags=STALL_PATTERN[t % 16])
+            v = ref.random_vector(rng, n, "attn")
+            m = np.ones(n, dtype=np.int64); m[0] = 0
+            w.add("mask_first", v, *cfg, mask=m)
+            m = np.ones(n, dtype=np.int64); m[-1] = 0
+            w.add("mask_last", v, *cfg, mask=m)
+            w.add("mask_suffix", v, *cfg, mask=(np.arange(n) < n // 2).astype(np.int64))
+            w.add("mask_alt", v, *cfg, mask=(np.arange(n) % 2).astype(np.int64))
+            m = np.zeros(n, dtype=np.int64); m[n // 2] = 1
+            w.add("mask_single", v, *cfg, mask=m)
+            w.add("mask_allmasked", v, *cfg, mask=np.zeros(n, dtype=np.int64))
+            for name, bv in ref.boundary_vectors(n):
+                w.add("mask_" + name, bv, *cfg, mask=(rng.random(n) < 0.7).astype(np.int64))
+            for name, bv in ref.adversarial_for_n(n):
+                w.add("mask_" + name, bv, *cfg, mask=(rng.random(n) < 0.7).astype(np.int64))
+    for n in (1, 2, 3, 13, 100, 236, 255):
+        for cfg in ((0, 3, 4), (3, 1, 4)):
+            v = ref.random_vector(rng, n, "uniform")
+            w.add("mask_len%d" % n, v, *cfg, mask=(rng.random(n) < 0.6).astype(np.int64))
+            w.add("mask_len%d_all" % n, v, *cfg, mask=np.zeros(n, dtype=np.int64))
+    w.close()
+    return w.count
+
+
+def gen_seed_group(path, trials, first_id):
+    """P1-4 SEED_LUT reciprocal (DUT built with SEED_LUT=1, EN_ONLINE=1).
+
+    尾数种子表把 NR 从 4 轮降到 1~2 轮；期望值由 golden_seed（独立参照）生成，
+    与主设计 golden_model.recip_int 不同种子，故单独成组，不与默认 bit-exact 组混用。
+    """
+    rng = np.random.default_rng([BASE_SEED, 5555])
+    w = StimWriter(path, first_id)
+    cfgs = [(0, 3, 1), (0, 3, 2), (0, 3, 4), (1, 1, 2), (3, 1, 1), (3, 1, 2), (3, 1, 4)]
+    for n in N_LIST:
+        for cfg in cfgs:
+            tr = trials if cfg[2] == 2 else trials // 4
+            for name, v in ref.boundary_vectors(n):
+                w.add("seed_" + name, v, *cfg, seedlut=True)
+            for name, v in ref.adversarial_for_n(n):
+                w.add("seed_" + name, v, *cfg, seedlut=True)
+            for t in range(tr):
+                w.add("seed_uniform", ref.random_vector(rng, n, "uniform"), *cfg, seedlut=True, flags=STALL_PATTERN[t % 16])
+                w.add("seed_attn", ref.random_vector(rng, n, "attn"), *cfg, seedlut=True, flags=STALL_PATTERN[(t + 8) % 16])
+    w.close()
+    return w.count
+
+
 def gen_exp_unit(path):
     """Exhaustive operand sweep for the two exp units."""
     cnt = 0
@@ -228,7 +307,11 @@ def parse_stim(path):
             x = [int(t, 16) for t in f.readline().split()]
             y = [int(t, 16) for t in f.readline().split()]
             x = np.array([v - 256 if v > 127 else v for v in x], dtype=np.int64)
+            flags = int(h[6])
+            mask = None
+            if flags & 8:
+                mask = np.array([int(t, 16) for t in f.readline().split()], dtype=np.int64)
             recs.append(dict(id=int(h[0]), cfgn=int(h[1]), len=int(h[2]), mode=int(h[3]), hcode=int(h[4]),
-                             iters=int(h[5]), flags=int(h[6]), acc=int(h[7]), r=int(h[8]), sat=int(h[9]),
-                             x=x, exp=np.array(y, dtype=np.int64)))
+                             iters=int(h[5]), flags=flags, acc=int(h[7]), r=int(h[8]), sat=int(h[9]),
+                             x=x, exp=np.array(y, dtype=np.int64), mask=mask))
     return recs
