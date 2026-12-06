@@ -1,0 +1,19 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_recip_seed --nolog -R -testplusarg "STIM=recip_seed.stim"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\unit
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_recip_seed/xsim_script.tcl
+# xsim {snap_recip_seed} -testplusarg STIM=recip_seed.stim -autoloadwcfg -runall
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+run -all
+INFO recip(USE_SEED_LUT=1) latency (start->done): iters=1 12..12 cyc, iters=2 22..22 cyc
+SUMMARY recip_checked=18734 recip_errs=0 mul_checked=20003 mul_errs=0
+RESULT: PASS
+$finish called at time : 1801137500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_recip.v" Line 109
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 21:35:33 2026...

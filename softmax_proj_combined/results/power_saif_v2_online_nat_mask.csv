@@ -1,0 +1,2 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+v2_nat_mask128,v2_online_nat_mask,online_nat,3,2,128,attn,120,True,PASS,0.119,0.017,0.103,High,1316 of 1335

@@ -1,0 +1,3 @@
+﻿# puts $fh "set_input_delay  -clock clk $io_delay \[remove_from_collection \[all_inputs\] \[get_ports clk\]\]"
+CRITICAL WARNING: [Designutils 20-1307] Command 'remove_from_collection' is not supported in the xdc constraint file. [D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full/constraints.xdc:3]
+CRITICAL WARNING: [Designutils 20-1307] Command 'remove_from_collection' is not supported in the xdc constraint file. [D:/Agent_Projects/xyf_final_proj/softmax_proj/syn/full/constraints.xdc:3]

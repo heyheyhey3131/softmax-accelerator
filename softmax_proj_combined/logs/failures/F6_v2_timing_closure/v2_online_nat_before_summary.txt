@@ -1,0 +1,25 @@
+period_ns=5.0
+part=xc7a100tcsg324-1
+generics=FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1
+max_dsp=-1
+io_delay_ns=1.000
+wns_ns=-0.787
+whs_ns=0.089
+wns_startpoint=u_in_buf/rdata_reg[3]_replica/C
+wns_endpoint=g_online_nat.u_on_nat/out_m16_1_reg[0]/CE
+wns_logic_levels=8
+wns_datapath_delay=5.507
+tns_failing_endpoints=44
+out_failing_endpoints=0
+int_failing_endpoints=44
+in2reg_failing_endpoints=21
+int_wns_ns=-0.787
+int_startpoint=u_in_buf/rdata_reg[3]_replica/C
+int_endpoint=g_online_nat.u_on_nat/out_m16_1_reg[0]/CE
+int_logic_levels=8
+int_datapath_delay=5.507
+in2reg_wns_ns=-0.137
+reg2out_wns_ns=0.763
+input_delay_ports=31
+input_delay_missing=0
+io_delay_applied=tcl_after_synth

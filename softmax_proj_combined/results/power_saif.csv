@@ -1,0 +1,8 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+pla_n128,full,pla,1,4,128,attn,120,True,PASS,0.125,0.022,0.103,High,1836 of 1859
+pla_n8,full,pla,1,4,8,attn,600,True,PASS,0.121,0.018,0.103,High,1836 of 1859
+pla_n256,full,pla,1,4,256,attn,60,True,PASS,0.125,0.022,0.103,High,1836 of 1859
+iexp_n128,full,iexp,1,4,128,attn,120,True,PASS,0.126,0.023,0.103,High,1836 of 1859
+pla_n128_uniform,full,pla,1,4,128,uniform,120,True,PASS,0.123,0.020,0.103,High,1836 of 1859
+pla_n128_h025,full,pla,2,4,128,attn,120,True,PASS,0.125,0.022,0.103,High,1836 of 1859
+pla_n128_h0125,full,pla,3,4,128,attn,120,True,PASS,0.125,0.023,0.103,High,1836 of 1859

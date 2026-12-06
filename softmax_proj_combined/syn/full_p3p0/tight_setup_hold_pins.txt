@@ -1,0 +1,55 @@
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+
+|       Launch Clock       |      Capture Clock       |                                                 Pin                                                      |
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+
+|                      clk |                      clk |                                                                                      u_recip/rm_reg[19]/D|
+|                      clk |                      clk |                                                                                      u_recip/rm_reg[10]/D|
+|                      clk |                      clk |                                                                                      u_recip/rm_reg[11]/D|
+|                      clk |                      clk |                                                                                      u_recip/rm_reg[13]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[21]/D|
+|                      clk |                      clk |                                                                         u_recip/g_lod_legacy.k_r_reg[0]/D|
+|                      clk |                      clk |                                                                        u_recip/FSM_sequential_st_reg[1]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[24]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[15]/D|
+|                      clk |                      clk |                                                                                                done_reg/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[16]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[23]/D|
+|                      clk |                      clk |                                                                      g_exp.u_exp/g_pla.u_pla/b_b_reg[9]/D|
+|                      clk |                      clk |                                                                                   u_in_buf/rdata_reg[3]/D|
+|                      clk |                      clk |                                                                    g_exp.u_exp/g_iexp.u_iexp/u_3_reg[5]/D|
+|                      clk |                      clk |                                                                    g_exp.u_exp/g_iexp.u_iexp/u_3_reg[7]/D|
+|                      clk |                      clk |                                                                                          wr_is_last_reg/D|
+|                      clk |                      clk |                                                                                             acc_reg[24]/D|
+|                      clk |                      clk |                                                                                             acc_reg[23]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[20]/D|
+|                      clk |                      clk |                                                                                   u_recip/mul_b_reg[14]/D|
+|                      clk |                      clk |                                                                      g_exp.u_exp/g_pla.u_pla/w_b_reg[2]/D|
+|                      clk |                      clk |                                                                  g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[9]/D|
+|                      clk |                      clk |                                                                         u_recip/g_lod_legacy.k_r_reg[2]/D|
+|                      clk |                      clk |                                                                    g_exp.u_exp/g_iexp.u_iexp/z_2_reg[0]/D|
+|                      clk |                      clk |                                                                         u_recip/g_lod_legacy.k_r_reg[1]/D|
+|                      clk |                      clk |                                                                  g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[8]/D|
+|                      clk |                      clk |                                                                     g_exp.u_exp/g_pla.u_pla/e_q_reg[16]/D|
+|                      clk |                      clk |                                                                        u_recip/FSM_sequential_st_reg[2]/D|
+|                      clk |                      clk |                                                                  g_exp.u_exp/g_iexp.u_iexp/rem_2_reg[1]/D|
+|                      clk |                      clk |                                                                                             acc_reg[20]/D|
+|                      clk |                      clk |                                                                                   u_in_buf/rdata_reg[4]/D|
+|                      clk |                      clk |                                                                                             acc_reg[19]/D|
+|                      clk |                      clk |                                                                                   u_recip/it_cnt_reg[0]/D|
+|                      clk |                      clk |                                                                     g_exp.u_exp/g_pla.u_pla/b_b_reg[11]/D|
+|                      clk |                      clk |                                                                                   u_recip/it_cnt_reg[1]/D|
+|                      clk |                      clk |                                                                                   u_recip/it_cnt_reg[2]/D|
+|                      clk |                      clk |                                                                  g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[5]/D|
+|                      clk |                      clk |                                                                                           credit_reg[5]/D|
+|                      clk |                      clk |                                                                                           err_tlast_reg/D|
+|                      clk |                      clk |                                                                         u_recip/g_lod_legacy.k_r_reg[3]/D|
+|                      clk |                      clk |                                                                   g_exp.u_exp/g_iexp.u_iexp/hl_4_reg[3]/D|
+|                      clk |                      clk |                                                                                   u_in_buf/rdata_reg[5]/D|
+|                      clk |                      clk |                                                                    g_exp.u_exp/g_iexp.u_iexp/z_2_reg[1]/D|
+|                      clk |                      clk |                                                                     g_exp.u_exp/g_pla.u_pla/b_b_reg[13]/D|
+|                      clk |                      clk |                                                                                   u_in_buf/rdata_reg[6]/D|
+|                      clk |                      clk |                                                                   g_exp.u_exp/g_iexp.u_iexp/ls_8_reg[0]/D|
+|                      clk |                      clk |                                                                   g_exp.u_exp/g_iexp.u_iexp/ls_8_reg[2]/D|
+|                      clk |                      clk |                                                                     g_exp.u_exp/g_pla.u_pla/b_b_reg[12]/D|
+|                      clk |                      clk |                                                                     g_exp.u_exp/g_pla.u_pla/w_b_reg[11]/D|
+|                      clk |                      clk |                                                                   g_exp.u_exp/g_iexp.u_iexp/ls_8_reg[3]/D|
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+

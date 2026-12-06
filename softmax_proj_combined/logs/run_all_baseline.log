@@ -1,0 +1,23 @@
+[baseline] CPU: 12th Gen Intel(R) Core(TM) i5-1240P | numpy 2.3.5 | aligned h=0.125
+[baseline] fp32        N=  8 batch=131072 :    31.97 Melem/s (median 28.54, slowest 26.74)
+[baseline] fixed_fp32  N=  8 batch=131072 :    11.80 Melem/s (median 10.98, slowest 10.46)
+[baseline] golden_int  N=  8 batch=131072 :     7.36 Melem/s (median 6.83, slowest 6.33)
+[baseline] v2_dlut_int N=  8 batch=131072 :    14.68 Melem/s (median 14.40, slowest 13.14)
+[baseline] fp32        N= 49 batch= 21399 :    67.74 Melem/s (median 59.91, slowest 51.18)
+[baseline] fixed_fp32  N= 49 batch= 21399 :    14.97 Melem/s (median 14.57, slowest 13.31)
+[baseline] golden_int  N= 49 batch= 21399 :     8.78 Melem/s (median 7.91, slowest 7.62)
+[baseline] v2_dlut_int N= 49 batch= 21399 :    21.87 Melem/s (median 20.61, slowest 17.28)
+[baseline] fp32        N= 64 batch= 16384 :    76.44 Melem/s (median 65.41, slowest 51.54)
+[baseline] fixed_fp32  N= 64 batch= 16384 :    16.10 Melem/s (median 14.74, slowest 12.84)
+[baseline] golden_int  N= 64 batch= 16384 :     8.83 Melem/s (median 8.20, slowest 7.74)
+[baseline] v2_dlut_int N= 64 batch= 16384 :    24.34 Melem/s (median 22.38, slowest 20.83)
+[baseline] fp32        N=128 batch=  8192 :    69.92 Melem/s (median 61.72, slowest 57.67)
+[baseline] fixed_fp32  N=128 batch=  8192 :    15.93 Melem/s (median 14.39, slowest 13.78)
+[baseline] golden_int  N=128 batch=  8192 :     8.86 Melem/s (median 7.97, slowest 6.92)
+[baseline] v2_dlut_int N=128 batch=  8192 :    23.83 Melem/s (median 21.71, slowest 20.64)
+[baseline] fp32        N=256 batch=  4096 :    94.78 Melem/s (median 66.77, slowest 60.39)
+[baseline] fixed_fp32  N=256 batch=  4096 :    16.42 Melem/s (median 14.81, slowest 14.23)
+[baseline] golden_int  N=256 batch=  4096 :     9.09 Melem/s (median 8.45, slowest 7.85)
+[baseline] v2_dlut_int N=256 batch=  4096 :    24.81 Melem/s (median 21.86, slowest 20.20)
+[baseline] sgemm 512x512 single thread: 0.0168 ns/MAC
+[baseline] -> results/cpu_baseline.md

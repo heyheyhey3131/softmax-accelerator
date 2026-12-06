@@ -1,0 +1,3 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+v2_full_dlut128,v2_full,dlut,3,2,128,attn,120,True,PASS,0.128,0.025,0.103,High,2478 of 2501
+v2_full_nat128,v2_full,online_nat,3,2,128,attn,120,True,PASS,0.136,0.032,0.103,High,2478 of 2501

@@ -1,0 +1,6 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+v2_nat_n8,v2_online_nat,online_nat,3,2,8,attn,600,True,PASS,0.116,0.014,0.103,High,1285 of 1308
+v2_nat_n49,v2_online_nat,online_nat,3,2,49,attn,240,True,PASS,0.121,0.018,0.103,High,1285 of 1308
+v2_nat_n128,v2_online_nat,online_nat,3,2,128,attn,120,True,PASS,0.123,0.020,0.103,High,1285 of 1308
+v2_nat_n128_it1,v2_online_nat,online_nat,3,1,128,attn,120,True,PASS,0.123,0.020,0.103,High,1285 of 1308
+v2_nat_n256,v2_online_nat,online_nat,3,2,256,attn,60,True,PASS,0.123,0.020,0.103,High,1285 of 1308

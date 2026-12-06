@@ -1,0 +1,129 @@
+{
+  "status": "success",
+  "results_count": 8,
+  "papers": [
+    {
+      "id": "1805.02867v2",
+      "title": "Online normalizer calculation for softmax",
+      "pdf_url": "https://arxiv.org/pdf/1805.02867v2",
+      "summary": "The Softmax function is ubiquitous in machine learning, multiple previous works suggested faster alternatives for it. In this paper we propose a way to compute classical Softmax with fewer memory accesses and hypothesize that this reduction in memory accesses should improve Softmax performance on actual hardware. The benchmarks confirm this hypothesis: Softmax accelerates by up to 1.3x and Softmax+TopK combined and fused by up to 5x.",
+      "published": "2018-05-08T07:34:17Z",
+      "comment": "1) Added link to the benchmark code, 2) Benchmarked Safe Softmax + Top-K fused and attributed part of 5x explicitly to fusion in sections 5.2 and 6, 3) Stylistic changes, 4) Minor clarifications",
+      "primary_category": "cs.PF",
+      "authors": [
+        "Maxim Milakov",
+        "Natalia Gimelshein"
+      ]
+    },
+    {
+      "id": "2504.11227v1",
+      "title": "VEXP: A Low-Cost RISC-V ISA Extension for Accelerated Softmax Computation in Transformers",
+      "pdf_url": "https://arxiv.org/pdf/2504.11227v1",
+      "summary": "While Transformers are dominated by Floating-Point (FP) Matrix-Multiplications, their aggressive acceleration through dedicated hardware or many-core programmable systems has shifted the performance bottleneck to non-linear functions like Softmax. Accelerating Softmax is challenging due to its non-pointwise, non-linear nature, with exponentiation as the most demanding step. To address this, we design a custom arithmetic block for Bfloat16 exponentiation leveraging a novel approximation algorithm based on Schraudolph's method, and we integrate it into the Floating-Point Unit (FPU) of the RISC-V cores of a compute cluster, through custom Instruction Set Architecture (ISA) extensions, with a negligible area overhead of 1\\%. By optimizing the software kernels to leverage the extension, we execute Softmax with 162.7$\\times$ less latency and 74.3$\\times$ less energy compared to the baseline cluster, achieving an 8.2$\\times$ performance improvement and 4.1$\\times$ higher energy efficiency for the FlashAttention-2 kernel in GPT-2 configuration. Moreover, the proposed approach enables a multi-cluster system to efficiently execute end-to-end inference of pre-trained Transformer models, such as GPT-2, GPT-3 and ViT, achieving up to 5.8$\\times$ and 3.6$\\times$ reduction in latency and energy consumption, respectively, without requiring re-training and with negligible accuracy loss.",
+      "published": "2025-04-15T14:28:48Z",
+      "primary_category": "cs.AR",
+      "authors": [
+        "Run Wang",
+        "Gamze Islamoglu",
+        "Andrea Belano",
+        "Viviane Potocnik",
+        "Francesco Conti",
+        "Angelo Garofalo",
+        "Luca Benini"
+      ]
+    },
+    {
+      "id": "2501.13379v2",
+      "title": "A Quantitative Evaluation of Approximate Softmax Functions for Deep Neural Networks",
+      "pdf_url": "https://arxiv.org/pdf/2501.13379v2",
+      "summary": "The softmax function is a widely used activation function in the output layers of neural networks, responsible for converting raw scores into class probabilities while introducing essential non-linearity. Implementing Softmax efficiently poses challenges on low-end FPGAs due to limited hardware resources and the computational complexity of exponential and division operations. This work evaluates approximate computing techniques for softmax acceleration using Taylor series and interpolation methods using Look-Up Tables (LUTs). These approximations aim to reduce execution time and resource consumption while maintaining acceptable levels of numerical precision. Our findings show that quadratic interpolation with LUTs yields the lowest numerical error. In contrast, Taylor-based approximations offer significantly better performance in terms of execution time and resource efficiency due to their computational simplicity. When applied to real-world deep learning models such as LeNet-5 and MobileNet v2, the first- and second-order Taylor approximations provided substantial trade-offs between accuracy and resource savings, achieving up to 0.2% accuracy degradation and 14% resource reduction compared to exact implementations. These results highlight the effectiveness of approximate Softmax designs on resource-constrained FPGAs and lay the groundwork for their integration into larger models, including large language models (LLMs).",
+      "published": "2025-01-23T04:43:10Z",
+      "comment": "A new author has been added due to his contributions in the FPGA part (Section IV)",
+      "primary_category": "cs.AR",
+      "doi": "10.1109/LASCAS67804.2026.11457137",
+      "authors": [
+        "Anthony Leiva-Valverde",
+        "Fabricio Elizondo-Fern\u00e1ndez",
+        "Luis G. Le\u00f3n-Vega",
+        "Cristina Meinhardt",
+        "Jorge Castro-God\u00ednez"
+      ]
+    },
+    {
+      "id": "2101.01321v3",
+      "title": "I-BERT: Integer-only BERT Quantization",
+      "pdf_url": "https://arxiv.org/pdf/2101.01321v3",
+      "summary": "Transformer based models, like BERT and RoBERTa, have achieved state-of-the-art results in many Natural Language Processing tasks. However, their memory footprint, inference latency, and power consumption are prohibitive efficient inference at the edge, and even at the data center. While quantization can be a viable solution for this, previous work on quantizing Transformer based models use floating-point arithmetic during inference, which cannot efficiently utilize integer-only logical units such as the recent Turing Tensor Cores, or traditional integer-only ARM processors. In this work, we propose I-BERT, a novel quantization scheme for Transformer based models that quantizes the entire inference with integer-only arithmetic. Based on lightweight integer-only approximation methods for nonlinear operations, e.g., GELU, Softmax, and Layer Normalization, I-BERT performs an end-to-end integer-only BERT inference without any floating point calculation. We evaluate our approach on GLUE downstream tasks using RoBERTa-Base/Large. We show that for both cases, I-BERT achieves similar (and slightly higher) accuracy as compared to the full-precision baseline. Furthermore, our preliminary implementation of I-BERT shows a speedup of 2.4-4.0x for INT8 inference on a T4 GPU system as compared to FP32 inference. The framework has been developed in PyTorch and has been open-sourced.",
+      "published": "2021-01-05T02:42:58Z",
+      "primary_category": "cs.CL",
+      "journal_ref": "ICML 2021 (Oral)",
+      "authors": [
+        "Sehoon Kim",
+        "Amir Gholami",
+        "Zhewei Yao",
+        "Michael W. Mahoney",
+        "Kurt Keutzer"
+      ]
+    },
+    {
+      "id": "2307.03493v2",
+      "title": "ITA: An Energy-Efficient Attention and Softmax Accelerator for Quantized Transformers",
+      "pdf_url": "https://arxiv.org/pdf/2307.03493v2",
+      "summary": "Transformer networks have emerged as the state-of-the-art approach for natural language processing tasks and are gaining popularity in other domains such as computer vision and audio processing. However, the efficient hardware acceleration of transformer models poses new challenges due to their high arithmetic intensities, large memory requirements, and complex dataflow dependencies. In this work, we propose ITA, a novel accelerator architecture for transformers and related models that targets efficient inference on embedded systems by exploiting 8-bit quantization and an innovative softmax implementation that operates exclusively on integer values. By computing on-the-fly in streaming mode, our softmax implementation minimizes data movement and energy consumption. ITA achieves competitive energy efficiency with respect to state-of-the-art transformer accelerators with 16.9 TOPS/W, while outperforming them in area efficiency with 5.93 TOPS/mm$^2$ in 22 nm fully-depleted silicon-on-insulator technology at 0.8 V.",
+      "published": "2023-07-07T10:05:38Z",
+      "comment": "Accepted for publication at the 2023 ACM/IEEE International Symposium on Low Power Electronics and Design (ISLPED)",
+      "primary_category": "cs.AR",
+      "doi": "10.1109/ISLPED58423.2023.10244348",
+      "authors": [
+        "Gamze \u0130slamo\u011flu",
+        "Moritz Scherer",
+        "Gianna Paulin",
+        "Tim Fischer",
+        "Victor J. B. Jung",
+        "Angelo Garofalo",
+        "Luca Benini"
+      ]
+    },
+    {
+      "id": "2606.17781v1",
+      "title": "MIVE: A Minimalist Integer Vector Engine for Softmax LayerNorm and RMSNorm Acceleration",
+      "pdf_url": "https://arxiv.org/pdf/2606.17781v1",
+      "summary": "The rapid growth of Large Language Models (LLMs) has intensified the need for specialized hardware accelerators that can satisfy stringent inference latency and power constraints. Although matrix multiplications dominate the overall computational workload, non-linear vector normalization operations, such as LayerNorm, RMSNorm and Softmax can become critical hardware bottlenecks. Existing accelerators typically implement these functions using dedicated hardware blocks, leading to duplicated resources and inefficient silicon utilization. To address this limitation, we propose a Minimalist Integer Vector Engine (MIVE), a programmable architecture capable of executing all three operations within a unified datapath. By exploiting common computational patterns across LayerNorm, RMSNorm and Softmax the proposed vector engine maximizes hardware sharing while reducing implementation overhead. Physical ASIC implementation results show that MIVE provides comprehensive multi-function support while achieving higher area and hardware efficiency than most state-of-the-art standalone accelerators.",
+      "published": "2026-06-16T10:58:02Z",
+      "primary_category": "cs.AR",
+      "authors": [
+        "Kosmas Alexandridis",
+        "Giorgos Dimitrakopoulos"
+      ]
+    },
+    {
+      "id": "2103.09301v1",
+      "title": "Softermax: Hardware/Software Co-Design of an Efficient Softmax for Transformers",
+      "pdf_url": "https://arxiv.org/pdf/2103.09301v1",
+      "summary": "Transformers have transformed the field of natural language processing. This performance is largely attributed to the use of stacked self-attention layers, each of which consists of matrix multiplies as well as softmax operations. As a result, unlike other neural networks, the softmax operation accounts for a significant fraction of the total run-time of Transformers. To address this, we propose Softermax, a hardware-friendly softmax design. Softermax consists of base replacement, low-precision softmax computations, and an online normalization calculation. We show Softermax results in 2.35x the energy efficiency at 0.90x the size of a comparable baseline, with negligible impact on network accuracy.",
+      "published": "2021-03-16T20:04:09Z",
+      "comment": "To appear in Proceedings of the 58th Design Automation Conference (DAC '21)",
+      "primary_category": "cs.AR",
+      "authors": [
+        "Jacob R. Stevens",
+        "Rangharajan Venkatesan",
+        "Steve Dai",
+        "Brucek Khailany",
+        "Anand Raghunathan"
+      ]
+    },
+    {
+      "id": "2111.10770v1",
+      "title": "Efficient Softmax Approximation for Deep Neural Networks with Attention Mechanism",
+      "pdf_url": "https://arxiv.org/pdf/2111.10770v1",
+      "summary": "There has been a rapid advance of custom hardware (HW) for accelerating the inference speed of deep neural networks (DNNs). Previously, the softmax layer was not a main concern of DNN accelerating HW, because its portion is relatively small in multi-layer perceptron or convolutional neural networks. However, as the attention mechanisms are widely used in various modern DNNs, a cost-efficient implementation of softmax layer is becoming very important. In this paper, we propose two methods to approximate softmax computation, which are based on the usage of LookUp Tables (LUTs). The required size of LUT is quite small (about 700 Bytes) because ranges of numerators and denominators of softmax are stable if normalization is applied to the input. We have validated the proposed technique over different AI tasks (object detection, machine translation, sentiment analysis, and semantic equivalence) and DNN models (DETR, Transformer, BERT) by a variety of benchmarks (COCO17, WMT14, WMT17, GLUE). We showed that 8-bit approximation allows to obtain acceptable accuracy loss below $1.0\\%$.",
+      "published": "2021-11-21T08:56:29Z",
+      "comment": "17 pages, 5 figures",
+      "primary_category": "cs.LG",
+      "authors": [
+        "Ihor Vasyltsov",
+        "Wooseok Chang"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+case,desc,n,w,lut,ff,f7,f8
+whatif_max_tree,max_tree：256×8b 寄存器缓冲 + 8 级比较树,256,8,2304,4088,0,0
+whatif_sum_tree,sum_tree：256×17b 寄存器缓冲 + 8 级加法树,256,17,4846,9189,0,0

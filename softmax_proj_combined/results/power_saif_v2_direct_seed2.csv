@@ -1,0 +1,6 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+v2_dlut_n8,v2_direct_seed2,dlut,3,2,8,attn,600,True,PASS,0.111,0.009,0.103,High,1020 of 1043
+v2_dlut_n8_it1,v2_direct_seed2,dlut,3,1,8,attn,600,True,PASS,0.112,0.009,0.103,High,1020 of 1043
+v2_dlut_n49,v2_direct_seed2,dlut,3,2,49,attn,240,True,PASS,0.112,0.009,0.103,High,1020 of 1043
+v2_dlut_n128,v2_direct_seed2,dlut,3,2,128,attn,120,True,PASS,0.112,0.009,0.103,High,1020 of 1043
+v2_dlut_n256,v2_direct_seed2,dlut,3,2,256,attn,60,True,PASS,0.112,0.009,0.103,High,1020 of 1043

@@ -1,0 +1,8 @@
+1805.02867v2 | Online normalizer calculation for softmax | Maxim Milakov et al. | 2018-05-08 | - | abstract-check: online|single pass|one pass:N; normalizer:N
+2504.11227v1 | VEXP: A Low-Cost RISC-V ISA Extension for Accelerated Softmax Computation in Transformers | Run Wang et al. | 2025-04-15 | - | abstract-check: RISC-V:Y; Softmax:Y
+2501.13379v2 | A Quantitative Evaluation of Approximate Softmax Functions for Deep Neural Networks | Anthony Leiva-Valverde et al. | 2025-01-23 | - | abstract-check: Taylor:Y; LUT|interpol:Y
+2101.01321v3 | I-BERT: Integer-only BERT Quantization | Sehoon Kim et al. | 2021-01-05 | ICML 2021 (Oral) | abstract-check: 2\.4\s*-\s*4\.0:Y; integer-only:Y; GELU|Softmax:Y
+2307.03493v2 | ITA: An Energy-Efficient Attention and Softmax Accelerator for Quantized Transformers | Gamze İslamoğlu et al. | 2023-07-07 | - | abstract-check: 16\.9:Y; 5\.93:Y; 22\s*nm:Y
+2606.17781v1 | MIVE: A Minimalist Integer Vector Engine for Softmax LayerNorm and RMSNorm Acceleration | Kosmas Alexandridis et al. | 2026-06-16 | - | abstract-check: Softmax:Y; RMSNorm|LayerNorm:Y; integer:Y
+2103.09301v1 | Softermax: Hardware/Software Co-Design of an Efficient Softmax for Transformers | Jacob R. Stevens et al. | 2021-03-16 | - | abstract-check: 2\.35:Y; 0\.90:Y; base-2|base 2|online:Y
+2111.10770v1 | Efficient Softmax Approximation for Deep Neural Networks with Attention Mechanism | Ihor Vasyltsov et al. | 2021-11-21 | - | abstract-check: LUT|look-up|lookup:Y; divi:N

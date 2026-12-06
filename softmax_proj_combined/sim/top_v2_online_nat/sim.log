@@ -1,0 +1,51 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_top --nolog -R -testplusarg "STIM=stim.txt" -testplusarg "OUT=rtl_out.txt"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\top_v2_online_nat
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_top/xsim_script.tcl
+# xsim {snap_top} -testplusarg STIM=stim.txt -testplusarg OUT=rtl_out.txt -autoloadwcfg -runall
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+run -all
+CYC mode=3 iters=1 len=1 cyc_min=30 cyc_max=30 per_min=31 per_max=31 cnt=3 s_load=1 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=12
+CYC mode=3 iters=1 len=2 cyc_min=32 cyc_max=32 per_min=33 per_max=33 cnt=3 s_load=2 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=13
+CYC mode=3 iters=1 len=3 cyc_min=34 cyc_max=34 per_min=35 per_max=35 cnt=3 s_load=3 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=14
+CYC mode=3 iters=1 len=8 cyc_min=44 cyc_max=44 per_min=45 per_max=45 cnt=351 s_load=8 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=19
+CYC mode=3 iters=1 len=13 cyc_min=54 cyc_max=54 per_min=55 per_max=55 cnt=3 s_load=13 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=24
+CYC mode=3 iters=1 len=49 cyc_min=126 cyc_max=126 per_min=127 per_max=127 cnt=352 s_load=49 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=60
+CYC mode=3 iters=1 len=64 cyc_min=156 cyc_max=156 per_min=157 per_max=157 cnt=351 s_load=64 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=75
+CYC mode=3 iters=1 len=100 cyc_min=228 cyc_max=228 per_min=229 per_max=229 cnt=3 s_load=100 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=111
+CYC mode=3 iters=1 len=128 cyc_min=284 cyc_max=284 per_min=285 per_max=285 cnt=352 s_load=128 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=139
+CYC mode=3 iters=1 len=236 cyc_min=500 cyc_max=500 per_min=501 per_max=501 cnt=4 s_load=236 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=247
+CYC mode=3 iters=1 len=255 cyc_min=538 cyc_max=538 per_min=539 per_max=539 cnt=4 s_load=255 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=266
+CYC mode=3 iters=1 len=256 cyc_min=540 cyc_max=540 per_min=541 per_max=541 cnt=356 s_load=256 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=267
+CYC mode=3 iters=2 len=8 cyc_min=54 cyc_max=54 per_min=55 per_max=55 cnt=709 s_load=8 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=19
+CYC mode=3 iters=2 len=49 cyc_min=136 cyc_max=136 per_min=137 per_max=137 cnt=710 s_load=49 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=60
+CYC mode=3 iters=2 len=64 cyc_min=166 cyc_max=166 per_min=167 per_max=167 cnt=709 s_load=64 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=75
+CYC mode=3 iters=2 len=128 cyc_min=294 cyc_max=294 per_min=295 per_max=295 cnt=710 s_load=128 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=139
+CYC mode=3 iters=2 len=236 cyc_min=510 cyc_max=510 per_min=511 per_max=511 cnt=1 s_load=236 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=247
+CYC mode=3 iters=2 len=255 cyc_min=548 cyc_max=548 per_min=549 per_max=549 cnt=1 s_load=255 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=266
+CYC mode=3 iters=2 len=256 cyc_min=550 cyc_max=550 per_min=551 per_max=551 cnt=714 s_load=256 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=267
+CYC mode=3 iters=3 len=8 cyc_min=64 cyc_max=64 per_min=65 per_max=65 cnt=114 s_load=8 s_max=4 s_exp=0 s_sum=1 s_recip=32 s_out=19
+CYC mode=3 iters=3 len=49 cyc_min=146 cyc_max=146 per_min=147 per_max=147 cnt=114 s_load=49 s_max=4 s_exp=0 s_sum=1 s_recip=32 s_out=60
+CYC mode=3 iters=3 len=64 cyc_min=176 cyc_max=176 per_min=177 per_max=177 cnt=114 s_load=64 s_max=4 s_exp=0 s_sum=1 s_recip=32 s_out=75
+CYC mode=3 iters=3 len=128 cyc_min=304 cyc_max=304 per_min=305 per_max=305 cnt=114 s_load=128 s_max=4 s_exp=0 s_sum=1 s_recip=32 s_out=139
+CYC mode=3 iters=3 len=256 cyc_min=560 cyc_max=560 per_min=561 per_max=561 cnt=114 s_load=256 s_max=4 s_exp=0 s_sum=1 s_recip=32 s_out=267
+COVER pla h=0 seg_hit=0 seg_total=16
+COVER pla h=1 seg_hit=0 seg_total=32
+COVER pla h=2 seg_hit=0 seg_total=64
+COVER pla h=3 seg_hit=0 seg_total=128
+COVER iexp z_hit=0 z_total=24
+COVER dlut d_hit=0 d_total=95
+COVER online renorm_events=26738 renorm_max_shift=46
+COVER clamp_events=0 sat_events=188 sat_cnt_port=188 prot_events=0 prot_events_mask=0 mask_events=0 allmask_frames=0 nr_checks=7279
+SUMMARY vectors=7279 bad_vectors=0 elems=737714 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+RESULT: PASS
+$finish called at time : 9040977500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" Line 419
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:38 . Memory (MB): peak = 224.703 ; gain = 0.000
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 21:41:26 2026...

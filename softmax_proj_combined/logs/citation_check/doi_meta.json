@@ -1,0 +1,1963 @@
+{
+  "meta": {
+    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+    "count": 7,
+    "db_response_time_ms": 54,
+    "page": 1,
+    "per_page": 20,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where DOI is (10.1007/s11432-024-4137-4 or 10.1109/TCSII.2023.3265710 or 10.1109/TVLSI.2022.3224011 or 10.1109/apccas67402.2025.11377242 or 10.1109/tvlsi.2025.3566433 or 10.3390/electronics14122337 or 10.3390/mi17010084)",
+      "x_new_oql": "get works where DOI is (10.1007/s11432-024-4137-4 or 10.1109/TCSII.2023.3265710 or 10.1109/TVLSI.2022.3224011 or 10.1109/apccas67402.2025.11377242 or 10.1109/tvlsi.2025.3566433 or 10.3390/electronics14122337 or 10.3390/mi17010084)",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "join": "or",
+            "filters": [
+              {
+                "column_id": "doi",
+                "value": "10.1007/s11432-024-4137-4"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/TCSII.2023.3265710"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/TVLSI.2022.3224011"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/apccas67402.2025.11377242"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/tvlsi.2025.3566433"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.3390/electronics14122337"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.3390/mi17010084"
+              }
+            ]
+          }
+        ]
+      },
+      "url": "/works?filter=doi:10.1007%2Fs11432-024-4137-4|10.1109%2FTCSII.2023.3265710|10.1109%2FTVLSI.2022.3224011|10.1109%2Fapccas67402.2025.11377242|10.1109%2Ftvlsi.2025.3566433|10.3390%2Felectronics14122337|10.3390%2Fmi17010084&per_page=20&page=1",
+      "order": "most cited (age-adjusted) first",
+      "order_default": true
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W4312554056",
+      "doi": "https://doi.org/10.1109/tvlsi.2022.3224011",
+      "display_name": "Approximate Softmax Functions for Energy-Efficient Deep Neural Networks",
+      "publication_year": 2022,
+      "primary_location": {
+        "id": "doi:10.1109/tvlsi.2022.3224011",
+        "doi": "https://doi.org/10.1109/tvlsi.2022.3224011",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/tvlsi.2022.3224011",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S37538908",
+          "display_name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+          "issn_l": "1063-8210",
+          "issn": [
+            "1063-8210",
+            "1557-9999"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "listed_in": [
+            "ccf-b",
+            "cwts-core",
+            "dongbi-c",
+            "jufo-2",
+            "norway-1",
+            "poland-100",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5100452020",
+            "display_name": "Ke Chen",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-0981-3166",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-0981-3166"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I9842412",
+              "display_name": "Nanjing University of Aeronautics and Astronautics",
+              "ror": "https://ror.org/01scyh794",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Ke Chen",
+          "raw_affiliation_strings": [
+            "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-0981-3166",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5056503588",
+            "display_name": "Yue Gao",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9705-3365",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9705-3365"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I9842412",
+              "display_name": "Nanjing University of Aeronautics and Astronautics",
+              "ror": "https://ror.org/01scyh794",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Yue Gao",
+          "raw_affiliation_strings": [
+            "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5063931122",
+            "display_name": "Haroon Waris",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-4670-3919",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-4670-3919"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I9842412",
+              "display_name": "Nanjing University of Aeronautics and Astronautics",
+              "ror": "https://ror.org/01scyh794",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Haroon Waris",
+          "raw_affiliation_strings": [
+            "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-4670-3919",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5023734605",
+            "display_name": "Weiqiang Liu",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-8398-8648",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-8398-8648",
+              "https://orcid.org/0000-0003-2097-9714"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I9842412",
+              "display_name": "Nanjing University of Aeronautics and Astronautics",
+              "ror": "https://ror.org/01scyh794",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Weiqiang Liu",
+          "raw_affiliation_strings": [
+            "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-8398-8648",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "College of Electronic Information and Engineering, Nanjing University of Aeronautics and Astronautics, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I9842412"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5001979328",
+            "display_name": "Fabrizio Lombardi",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-3152-3245",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-3152-3245"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I12912129",
+              "display_name": "Northeastern University",
+              "ror": "https://ror.org/04t5xt781",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I12912129"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Fabrizio Lombardi",
+          "raw_affiliation_strings": [
+            "Department of Electrical and Computer Engineering, Northeastern University, Boston, MA, USA"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-3152-3245",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electrical and Computer Engineering, Northeastern University, Boston, MA, USA",
+              "institution_ids": [
+                "https://openalex.org/I12912129"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W4411156438",
+      "doi": "https://doi.org/10.3390/electronics14122337",
+      "display_name": "Hardware Accelerator for Approximation-Based Softmax and Layer Normalization in Transformers",
+      "publication_year": 2025,
+      "primary_location": {
+        "id": "doi:10.3390/electronics14122337",
+        "doi": "https://doi.org/10.3390/electronics14122337",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.3390/electronics14122337",
+        "pdf_url": "https://www.mdpi.com/2079-9292/14/12/2337/pdf?version=1749285120",
+        "source": {
+          "id": "https://openalex.org/S4210202905",
+          "display_name": "Electronics",
+          "issn_l": "2079-9292",
+          "issn": [
+            "2079-9292"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": true,
+          "listed_in": [
+            "anvur-scientific",
+            "cwts-core",
+            "norway-1",
+            "poland-100",
+            "russia-white-list-2",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310310987",
+          "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310310987"
+          ],
+          "host_organization_lineage_names": [
+            "Multidisciplinary Digital Publishing Institute"
+          ],
+          "type": "journal"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Electronics",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5073457761",
+            "display_name": "Raehyeong Kim",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0000-6706-4840",
+            "observed_orcids": [
+              "https://orcid.org/0009-0000-6706-4840"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I118373667",
+              "display_name": "Seoul National University of Science and Technology",
+              "ror": "https://ror.org/00chfja07",
+              "country_code": "KR",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ],
+          "countries": [
+            "KR"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/conceptualization",
+              "display_name": "Conceptualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/formal-analysis",
+              "display_name": "Formal analysis"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/methodology",
+              "display_name": "Methodology"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/software",
+              "display_name": "Software"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/validation",
+              "display_name": "Validation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/visualization",
+              "display_name": "Visualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-original-draft",
+              "display_name": "Writing \u2013 original draft"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-review-editing",
+              "display_name": "Writing \u2013 review & editing"
+            }
+          ],
+          "raw_author_name": "Raehyeong Kim",
+          "raw_affiliation_strings": [
+            "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea"
+          ],
+          "raw_orcid": "https://orcid.org/0009-0000-6706-4840",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea",
+              "institution_ids": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": null,
+            "display_name": "Dayoung Lee",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0000-4774-6473",
+            "observed_orcids": [
+              "https://orcid.org/0009-0000-4774-6473"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I118373667",
+              "display_name": "Seoul National University of Science and Technology",
+              "ror": "https://ror.org/00chfja07",
+              "country_code": "KR",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ],
+          "countries": [
+            "KR"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/investigation",
+              "display_name": "Investigation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/methodology",
+              "display_name": "Methodology"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/resources",
+              "display_name": "Resources"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/validation",
+              "display_name": "Validation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/visualization",
+              "display_name": "Visualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-review-editing",
+              "display_name": "Writing \u2013 review & editing"
+            }
+          ],
+          "raw_author_name": "Dayoung Lee",
+          "raw_affiliation_strings": [
+            "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea"
+          ],
+          "raw_orcid": "https://orcid.org/0009-0000-4774-6473",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea",
+              "institution_ids": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5039518060",
+            "display_name": "Jinyeol Kim",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0000-4706-0121",
+            "observed_orcids": [
+              "https://orcid.org/0009-0000-4706-0121"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I118373667",
+              "display_name": "Seoul National University of Science and Technology",
+              "ror": "https://ror.org/00chfja07",
+              "country_code": "KR",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ],
+          "countries": [
+            "KR"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/data-curation",
+              "display_name": "Data curation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/software",
+              "display_name": "Software"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-review-editing",
+              "display_name": "Writing \u2013 review & editing"
+            }
+          ],
+          "raw_author_name": "Jinyeol Kim",
+          "raw_affiliation_strings": [
+            "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea"
+          ],
+          "raw_orcid": "https://orcid.org/0009-0000-4706-0121",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea",
+              "institution_ids": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5025464698",
+            "display_name": "Joungmin Park",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-5570-2400",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-5570-2400"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I118373667",
+              "display_name": "Seoul National University of Science and Technology",
+              "ror": "https://ror.org/00chfja07",
+              "country_code": "KR",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ],
+          "countries": [
+            "KR"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/formal-analysis",
+              "display_name": "Formal analysis"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/investigation",
+              "display_name": "Investigation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-review-editing",
+              "display_name": "Writing \u2013 review & editing"
+            }
+          ],
+          "raw_author_name": "Joungmin Park",
+          "raw_affiliation_strings": [
+            "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-5570-2400",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea",
+              "institution_ids": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5100754416",
+            "display_name": "Seung Eun Lee",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-3817-4383",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-3817-4383"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I118373667",
+              "display_name": "Seoul National University of Science and Technology",
+              "ror": "https://ror.org/00chfja07",
+              "country_code": "KR",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ],
+          "countries": [
+            "KR"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Seung Lee",
+          "raw_affiliation_strings": [
+            "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-3817-4383",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Electronic Engineering, Seoul National University of Science and Technology, Seoul 01811, Republic of Korea",
+              "institution_ids": [
+                "https://openalex.org/I118373667"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W7118944198",
+      "doi": "https://doi.org/10.3390/mi17010084",
+      "display_name": "Hardware-Oriented Approximations of Softmax and RMSNorm for Efficient Transformer Inference",
+      "publication_year": 2026,
+      "primary_location": {
+        "id": "doi:10.3390/mi17010084",
+        "doi": "https://doi.org/10.3390/mi17010084",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.3390/mi17010084",
+        "pdf_url": "https://www.mdpi.com/2072-666X/17/1/84/pdf?version=1767780965",
+        "source": {
+          "id": "https://openalex.org/S96702057",
+          "display_name": "Micromachines",
+          "issn_l": "2072-666X",
+          "issn": [
+            "2072-666X"
+          ],
+          "is_oa": true,
+          "is_in_doaj": true,
+          "is_core": true,
+          "listed_in": [
+            "cwts-core",
+            "doaj",
+            "norway-1",
+            "poland-70",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310310987",
+          "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310310987"
+          ],
+          "host_organization_lineage_names": [
+            "Multidisciplinary Digital Publishing Institute"
+          ],
+          "type": "journal"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Micromachines",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5111335736",
+            "display_name": "Yiwen Kang",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0006-0807-5877",
+            "observed_orcids": [
+              "https://orcid.org/0009-0006-0807-5877"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I21193070",
+              "display_name": "Beijing Jiaotong University",
+              "ror": "https://ror.org/01yj56c84",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I21193070"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/conceptualization",
+              "display_name": "Conceptualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/data-curation",
+              "display_name": "Data curation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/formal-analysis",
+              "display_name": "Formal analysis"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/investigation",
+              "display_name": "Investigation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/methodology",
+              "display_name": "Methodology"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/software",
+              "display_name": "Software"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/validation",
+              "display_name": "Validation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/visualization",
+              "display_name": "Visualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-original-draft",
+              "display_name": "Writing \u2013 original draft"
+            }
+          ],
+          "raw_author_name": "Yiwen Kang",
+          "raw_affiliation_strings": [
+            "Beijing Key Laboratory of Advanced Information Science and Network Technology, Beijing 100044, China",
+            "Institute of Information Science, Beijing Jiaotong University, Beijing 100044, China"
+          ],
+          "raw_orcid": "https://orcid.org/0009-0006-0807-5877",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Beijing Key Laboratory of Advanced Information Science and Network Technology, Beijing 100044, China",
+              "institution_ids": []
+            },
+            {
+              "raw_affiliation_string": "Institute of Information Science, Beijing Jiaotong University, Beijing 100044, China",
+              "institution_ids": [
+                "https://openalex.org/I21193070"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5101589049",
+            "display_name": "Dong Wang",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-0068-8824",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-0068-8824"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I21193070",
+              "display_name": "Beijing Jiaotong University",
+              "ror": "https://ror.org/01yj56c84",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I21193070"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [
+            {
+              "id": "https://openalex.org/contributor-roles/conceptualization",
+              "display_name": "Conceptualization"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/data-curation",
+              "display_name": "Data curation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/formal-analysis",
+              "display_name": "Formal analysis"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/investigation",
+              "display_name": "Investigation"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/methodology",
+              "display_name": "Methodology"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/project-administration",
+              "display_name": "Project administration"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/resources",
+              "display_name": "Resources"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/supervision",
+              "display_name": "Supervision"
+            },
+            {
+              "id": "https://openalex.org/contributor-roles/writing-review-editing",
+              "display_name": "Writing \u2013 review & editing"
+            }
+          ],
+          "raw_author_name": "Dong Wang",
+          "raw_affiliation_strings": [
+            "Beijing Key Laboratory of Advanced Information Science and Network Technology, Beijing 100044, China",
+            "Institute of Information Science, Beijing Jiaotong University, Beijing 100044, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-0068-8824",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Beijing Key Laboratory of Advanced Information Science and Network Technology, Beijing 100044, China",
+              "institution_ids": []
+            },
+            {
+              "raw_affiliation_string": "Institute of Information Science, Beijing Jiaotong University, Beijing 100044, China",
+              "institution_ids": [
+                "https://openalex.org/I21193070"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W4364302069",
+      "doi": "https://doi.org/10.1109/tcsii.2023.3265710",
+      "display_name": "TEA-S: A Tiny and Efficient Architecture for PLAC-Based Softmax in Transformers",
+      "publication_year": 2023,
+      "primary_location": {
+        "id": "doi:10.1109/tcsii.2023.3265710",
+        "doi": "https://doi.org/10.1109/tcsii.2023.3265710",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/tcsii.2023.3265710",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S93916849",
+          "display_name": "IEEE Transactions on Circuits & Systems II Express Briefs",
+          "issn_l": "1549-7747",
+          "issn": [
+            "1549-7747",
+            "1558-3791"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "listed_in": [
+            "cwts-core",
+            "dongbi-a",
+            "jufo-2",
+            "norway-2",
+            "poland-140",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Transactions on Circuits and Systems II: Express Briefs",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5020727498",
+            "display_name": "Zhengyu Mei",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-0964-3507",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-0964-3507"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I881766915",
+              "display_name": "Nanjing University",
+              "ror": "https://ror.org/01rxvg760",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Zhengyu Mei",
+          "raw_affiliation_strings": [
+            "School of Electronic Science and Engineering, Nanjing University, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-0964-3507",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Science and Engineering, Nanjing University, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5088815448",
+            "display_name": "Hongxi Dong",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-0326-5111",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-0326-5111"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I881766915",
+              "display_name": "Nanjing University",
+              "ror": "https://ror.org/01rxvg760",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Hongxi Dong",
+          "raw_affiliation_strings": [
+            "School of Electronic Science and Engineering, Nanjing University, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0003-0326-5111",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Science and Engineering, Nanjing University, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5031435494",
+            "display_name": "Yuxuan Wang",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9981-0588",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9981-0588"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I881766915",
+              "display_name": "Nanjing University",
+              "ror": "https://ror.org/01rxvg760",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Yuxuan Wang",
+          "raw_affiliation_strings": [
+            "School of Electronic Science and Engineering, Nanjing University, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-9981-0588",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Science and Engineering, Nanjing University, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5027952470",
+            "display_name": "Hongbing Pan",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-7181-8278",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-7181-8278"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I881766915",
+              "display_name": "Nanjing University",
+              "ror": "https://ror.org/01rxvg760",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Hongbing Pan",
+          "raw_affiliation_strings": [
+            "School of Electronic Science and Engineering, Nanjing University, Nanjing, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-7181-8278",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Science and Engineering, Nanjing University, Nanjing, China",
+              "institution_ids": [
+                "https://openalex.org/I881766915"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W4404640117",
+      "doi": "https://doi.org/10.1007/s11432-024-4137-4",
+      "display_name": "Hardware-oriented algorithms for softmax and layer normalization of large language models",
+      "publication_year": 2024,
+      "primary_location": {
+        "id": "doi:10.1007/s11432-024-4137-4",
+        "doi": "https://doi.org/10.1007/s11432-024-4137-4",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1007/s11432-024-4137-4",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4210218743",
+          "display_name": "Science China Information Sciences",
+          "issn_l": "1869-1919",
+          "issn": [
+            "1869-1919",
+            "1674-733X"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "listed_in": [
+            "ccf-a",
+            "cwts-core",
+            "dongbi-b",
+            "jufo-1",
+            "norway-1",
+            "poland-70",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310319965",
+          "host_organization_name": "Springer Nature",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319965"
+          ],
+          "host_organization_lineage_names": [
+            "Springer Nature"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Science China Information Sciences",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5139801984",
+            "display_name": "Wenjie Li",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-1872-4595",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-1872-4595"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Wenjie Li",
+          "raw_affiliation_strings": [
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5066692868",
+            "display_name": "Dongxu Lyu",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-6826-2670",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-6826-2670"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Dongxu Lyu",
+          "raw_affiliation_strings": [
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5115695471",
+            "display_name": "Gang Wang",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9318-6251",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9318-6251"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Gang Wang",
+          "raw_affiliation_strings": [
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5062225925",
+            "display_name": "Aokun Hu",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-5412-1340",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-5412-1340"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Aokun Hu",
+          "raw_affiliation_strings": [
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5100833305",
+            "display_name": "Ningyi Xu",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Ningyi Xu",
+          "raw_affiliation_strings": [
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5102951068",
+            "display_name": "G. He",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0009-7307-7694",
+            "observed_orcids": [
+              "https://orcid.org/0009-0009-7307-7694",
+              "https://orcid.org/0009-0001-7291-8908"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I183067930",
+              "display_name": "Shanghai Jiao Tong University",
+              "ror": "https://ror.org/0220qvk04",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Guanghui He",
+          "raw_affiliation_strings": [
+            "Department of Micro/Nano Electronics, Shanghai Jiao Tong University, Shanghai, 200241, China",
+            "MoE Key Laboratory of Artificial Intelligence, Shanghai Jiao Tong University, Shanghai, 200241, China",
+            "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Micro/Nano Electronics, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            },
+            {
+              "raw_affiliation_string": "MoE Key Laboratory of Artificial Intelligence, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            },
+            {
+              "raw_affiliation_string": "School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, 200241, China",
+              "institution_ids": [
+                "https://openalex.org/I183067930"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W4410393556",
+      "doi": "https://doi.org/10.1109/tvlsi.2025.3566433",
+      "display_name": "ReHIT: Reconfigurable High-Radix Iterative-Taylor Architecture for Ultraprecise Logarithm/Exponential Functions in FPGA-Based Softmax Accelerators",
+      "publication_year": 2025,
+      "primary_location": {
+        "id": "doi:10.1109/tvlsi.2025.3566433",
+        "doi": "https://doi.org/10.1109/tvlsi.2025.3566433",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/tvlsi.2025.3566433",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S37538908",
+          "display_name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+          "issn_l": "1063-8210",
+          "issn": [
+            "1063-8210",
+            "1557-9999"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "listed_in": [
+            "ccf-b",
+            "cwts-core",
+            "dongbi-c",
+            "jufo-2",
+            "norway-1",
+            "poland-100",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+        "raw_type": "journal-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5114734494",
+            "display_name": "Yangyi Zhang",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0009-8348-6424",
+            "observed_orcids": [
+              "https://orcid.org/0009-0009-8348-6424",
+              "https://orcid.org/0009-0005-5556-5644"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I3045169105",
+              "display_name": "Southern University of Science and Technology",
+              "ror": "https://ror.org/049tv2d57",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Yangyi Zhang",
+          "raw_affiliation_strings": [
+            "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China"
+          ],
+          "raw_orcid": "https://orcid.org/0009-0009-8348-6424",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China",
+              "institution_ids": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5016972208",
+            "display_name": "Xianglong Wang",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-1086-5158",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-1086-5158"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I3045169105",
+              "display_name": "Southern University of Science and Technology",
+              "ror": "https://ror.org/049tv2d57",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Xianglong Wang",
+          "raw_affiliation_strings": [
+            "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China",
+              "institution_ids": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": null,
+            "display_name": "Lei Chen",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I3045169105",
+              "display_name": "Southern University of Science and Technology",
+              "ror": "https://ror.org/049tv2d57",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lei Chen",
+          "raw_affiliation_strings": [
+            "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China",
+              "institution_ids": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5069123107",
+            "display_name": "Fengwei An",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-7554-7938",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-7554-7938"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I3045169105",
+              "display_name": "Southern University of Science and Technology",
+              "ror": "https://ror.org/049tv2d57",
+              "country_code": "CN",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ],
+          "countries": [
+            "CN"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Fengwei An",
+          "raw_affiliation_strings": [
+            "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-7554-7938",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Microelectronics, Southern University of Science and Technology, Shenzhen, China",
+              "institution_ids": [
+                "https://openalex.org/I3045169105"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://openalex.org/W7130602290",
+      "doi": "https://doi.org/10.1109/apccas67402.2025.11377242",
+      "display_name": "FPGA Implementation and Analysis on Parallel and Pipeline Approximate Softmax for Transformer",
+      "publication_year": 2025,
+      "primary_location": {
+        "id": "doi:10.1109/apccas67402.2025.11377242",
+        "doi": "https://doi.org/10.1109/apccas67402.2025.11377242",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/apccas67402.2025.11377242",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S7407087888",
+          "display_name": "IEEE Asia Pacific Conference on Circuits and Systems (APCCAS)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "conference"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2025 IEEE Asia Pacific Conference on Circuits and Systems (APCCAS)",
+        "raw_type": "proceedings-article"
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5060676697",
+            "display_name": "Abdullah Celep",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Abdullah Celep",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5019689855",
+            "display_name": "Trio Adiono",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-4808-9254",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-4808-9254"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Trio Adiono",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5038926636",
+            "display_name": "Infall Syafalni",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9922-5688",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9922-5688"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Infall Syafalni",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5059864105",
+            "display_name": "Nana Sutisna",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-8435-9242",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-8435-9242"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Nana Sutisna",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5011406031",
+            "display_name": "Nur Ahmadi",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9902-9051",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9902-9051"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Nur Ahmadi",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5014109456",
+            "display_name": "Rahmat Mulyawan",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-3009-0022",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-3009-0022"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I134635517",
+              "display_name": "Bandung Institute of Technology",
+              "ror": "https://ror.org/00apj8t60",
+              "country_code": "ID",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ],
+          "countries": [
+            "ID"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Rahmat Mulyawan",
+          "raw_affiliation_strings": [
+            "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "School of Electrical Engineering and Informatics, Bandung Institute of Technology,Indonesia",
+              "institution_ids": [
+                "https://openalex.org/I134635517"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "group_by": []
+}

@@ -1,0 +1,2321 @@
+{
+  "meta": {
+    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+    "count": 6,
+    "db_response_time_ms": 18,
+    "page": 1,
+    "per_page": 20,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where DOI is (10.1007/s11432-024-4137-4 or 10.1109/TCSII.2023.3265710 or 10.1109/apccas67402.2025.11377242 or 10.1109/tvlsi.2025.3566433 or 10.3390/electronics14122337 or 10.3390/mi17010084)",
+      "x_new_oql": "get works where DOI is (10.1007/s11432-024-4137-4 or 10.1109/TCSII.2023.3265710 or 10.1109/apccas67402.2025.11377242 or 10.1109/tvlsi.2025.3566433 or 10.3390/electronics14122337 or 10.3390/mi17010084)",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "join": "or",
+            "filters": [
+              {
+                "column_id": "doi",
+                "value": "10.1007/s11432-024-4137-4"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/TCSII.2023.3265710"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/apccas67402.2025.11377242"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.1109/tvlsi.2025.3566433"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.3390/electronics14122337"
+              },
+              {
+                "column_id": "doi",
+                "value": "10.3390/mi17010084"
+              }
+            ]
+          }
+        ]
+      },
+      "url": "/works?filter=doi:10.1007%2Fs11432-024-4137-4|10.1109%2FTCSII.2023.3265710|10.1109%2Fapccas67402.2025.11377242|10.1109%2Ftvlsi.2025.3566433|10.3390%2Felectronics14122337|10.3390%2Fmi17010084&per_page=20&page=1",
+      "order": "most cited (age-adjusted) first",
+      "order_default": true
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "doi": "https://doi.org/10.3390/electronics14122337",
+      "abstract_inverted_index": {
+        "Transformer-based": [
+          0
+        ],
+        "models": [
+          1
+        ],
+        "have": [
+          2,
+          26
+        ],
+        "achieved": [
+          3
+        ],
+        "remarkable": [
+          4
+        ],
+        "success": [
+          5
+        ],
+        "across": [
+          6
+        ],
+        "various": [
+          7
+        ],
+        "AI": [
+          8
+        ],
+        "tasks,": [
+          9
+        ],
+        "but": [
+          10
+        ],
+        "their": [
+          11
+        ],
+        "growing": [
+          12
+        ],
+        "complexity": [
+          13
+        ],
+        "has": [
+          14
+        ],
+        "led": [
+          15
+        ],
+        "to": [
+          16,
+          124,
+          152
+        ],
+        "significant": [
+          17
+        ],
+        "computational": [
+          18
+        ],
+        "and": [
+          19,
+          39,
+          52,
+          80,
+          111,
+          115,
+          128
+        ],
+        "memory": [
+          20
+        ],
+        "demands.": [
+          21
+        ],
+        "While": [
+          22
+        ],
+        "most": [
+          23
+        ],
+        "optimization": [
+          24
+        ],
+        "efforts": [
+          25
+        ],
+        "focused": [
+          27
+        ],
+        "on": [
+          28,
+          106,
+          139
+        ],
+        "linear": [
+          29,
+          73
+        ],
+        "operations": [
+          30
+        ],
+        "such": [
+          31
+        ],
+        "as": [
+          32
+        ],
+        "matrix": [
+          33
+        ],
+        "multiplications,": [
+          34
+        ],
+        "non-linear": [
+          35,
+          69
+        ],
+        "functions": [
+          36,
+          70
+        ],
+        "like": [
+          37
+        ],
+        "Softmax": [
+          38,
+          79,
+          127
+        ],
+        "layer": [
+          40
+        ],
+        "normalization": [
+          41
+        ],
+        "(LayerNorm)": [
+          42
+        ],
+        "are": [
+          43
+        ],
+        "increasingly": [
+          44
+        ],
+        "dominating": [
+          45
+        ],
+        "inference": [
+          46
+        ],
+        "latency,": [
+          47
+        ],
+        "especially": [
+          48
+        ],
+        "for": [
+          49,
+          75,
+          83,
+          126,
+          130,
+          157
+        ],
+        "long": [
+          50
+        ],
+        "sequences": [
+          51
+        ],
+        "high-dimensional": [
+          53
+        ],
+        "inputs.": [
+          54
+        ],
+        "To": [
+          55
+        ],
+        "address": [
+          56
+        ],
+        "this": [
+          57
+        ],
+        "emerging": [
+          58
+        ],
+        "bottleneck,": [
+          59
+        ],
+        "we": [
+          60
+        ],
+        "present": [
+          61
+        ],
+        "a": [
+          62,
+          107
+        ],
+        "hardware": [
+          63,
+          99
+        ],
+        "accelerator": [
+          64,
+          103
+        ],
+        "that": [
+          65
+        ],
+        "jointly": [
+          66
+        ],
+        "approximates": [
+          67
+        ],
+        "these": [
+          68
+        ],
+        "using": [
+          71
+        ],
+        "piecewise": [
+          72
+        ],
+        "approximation": [
+          74,
+          144
+        ],
+        "the": [
+          76,
+          84,
+          155
+        ],
+        "exponential": [
+          77
+        ],
+        "in": [
+          78,
+          87
+        ],
+        "Newton\u2013Raphson": [
+          81
+        ],
+        "iteration": [
+          82
+        ],
+        "square": [
+          85
+        ],
+        "root": [
+          86
+        ],
+        "LayerNorm.": [
+          88
+        ],
+        "The": [
+          89,
+          101
+        ],
+        "proposed": [
+          90,
+          102
+        ],
+        "unified": [
+          91
+        ],
+        "architecture": [
+          92
+        ],
+        "dynamically": [
+          93
+        ],
+        "switches": [
+          94
+        ],
+        "operation": [
+          95
+        ],
+        "modes": [
+          96
+        ],
+        "while": [
+          97,
+          132
+        ],
+        "reusing": [
+          98
+        ],
+        "resources.": [
+          100
+        ],
+        "was": [
+          104
+        ],
+        "implemented": [
+          105
+        ],
+        "Xilinx": [
+          108
+        ],
+        "VU37P": [
+          109
+        ],
+        "FPGA": [
+          110
+        ],
+        "evaluated": [
+          112
+        ],
+        "with": [
+          113,
+          142
+        ],
+        "BERT": [
+          114
+        ],
+        "GPT-2": [
+          116
+        ],
+        "models.": [
+          117
+        ],
+        "Experimental": [
+          118
+        ],
+        "results": [
+          119
+        ],
+        "demonstrate": [
+          120
+        ],
+        "speedups": [
+          121
+        ],
+        "of": [
+          122
+        ],
+        "up": [
+          123
+        ],
+        "7.6\u00d7": [
+          125
+        ],
+        "2.0\u00d7": [
+          129
+        ],
+        "LayerNorm,": [
+          131
+        ],
+        "maintaining": [
+          133
+        ],
+        "less": [
+          134
+        ],
+        "than": [
+          135
+        ],
+        "1%": [
+          136
+        ],
+        "accuracy": [
+          137
+        ],
+        "degradation": [
+          138
+        ],
+        "classification": [
+          140
+        ],
+        "tasks": [
+          141,
+          148
+        ],
+        "conservative": [
+          143
+        ],
+        "settings.": [
+          145
+        ],
+        "However,": [
+          146
+        ],
+        "generation": [
+          147
+        ],
+        "showed": [
+          149
+        ],
+        "greater": [
+          150
+        ],
+        "sensitivity": [
+          151
+        ],
+        "approximation,": [
+          153
+        ],
+        "underscoring": [
+          154
+        ],
+        "need": [
+          156
+        ],
+        "task-specific": [
+          158
+        ],
+        "tuning.": [
+          159
+        ]
+      }
+    },
+    {
+      "doi": "https://doi.org/10.3390/mi17010084",
+      "abstract_inverted_index": {
+        "With": [
+          0
+        ],
+        "the": [
+          1,
+          57,
+          75,
+          84,
+          88,
+          152
+        ],
+        "rapid": [
+          2
+        ],
+        "advancement": [
+          3
+        ],
+        "of": [
+          4,
+          90
+        ],
+        "Transformer-based": [
+          5
+        ],
+        "large": [
+          6
+        ],
+        "language": [
+          7
+        ],
+        "models": [
+          8,
+          11
+        ],
+        "(LLMs),": [
+          9
+        ],
+        "these": [
+          10,
+          171
+        ],
+        "have": [
+          12
+        ],
+        "found": [
+          13
+        ],
+        "widespread": [
+          14
+        ],
+        "applications": [
+          15
+        ],
+        "in": [
+          16,
+          28
+        ],
+        "industrial": [
+          17
+        ],
+        "domains": [
+          18
+        ],
+        "such": [
+          19
+        ],
+        "as": [
+          20,
+          130
+        ],
+        "code": [
+          21
+        ],
+        "generation": [
+          22
+        ],
+        "and": [
+          23,
+          53,
+          59,
+          66,
+          97,
+          111,
+          114,
+          158,
+          165,
+          183
+        ],
+        "non-functional": [
+          24
+        ],
+        "requirement": [
+          25
+        ],
+        "(NFR)": [
+          26
+        ],
+        "classification": [
+          27
+        ],
+        "software": [
+          29
+        ],
+        "engineering.": [
+          30
+        ],
+        "However,": [
+          31
+        ],
+        "recent": [
+          32
+        ],
+        "research": [
+          33
+        ],
+        "has": [
+          34
+        ],
+        "primarily": [
+          35
+        ],
+        "focused": [
+          36
+        ],
+        "on": [
+          37,
+          83,
+          170
+        ],
+        "optimizing": [
+          38
+        ],
+        "linear": [
+          39
+        ],
+        "matrix": [
+          40
+        ],
+        "operations,": [
+          41
+        ],
+        "while": [
+          42,
+          70,
+          192
+        ],
+        "nonlinear": [
+          43
+        ],
+        "operators": [
+          44,
+          61
+        ],
+        "remain": [
+          45
+        ],
+        "relatively": [
+          46
+        ],
+        "underexplored.": [
+          47
+        ],
+        "This": [
+          48
+        ],
+        "paper": [
+          49
+        ],
+        "proposes": [
+          50
+        ],
+        "hardware-efficient": [
+          51
+        ],
+        "approximation": [
+          52,
+          96
+        ],
+        "acceleration": [
+          54
+        ],
+        "methods": [
+          55
+        ],
+        "for": [
+          56
+        ],
+        "Softmax": [
+          58,
+          76
+        ],
+        "RMSNorm": [
+          60
+        ],
+        "to": [
+          62,
+          108,
+          122,
+          150
+        ],
+        "reduce": [
+          63
+        ],
+        "resource": [
+          64,
+          190
+        ],
+        "cost": [
+          65
+        ],
+        "accelerate": [
+          67
+        ],
+        "Transformer": [
+          68
+        ],
+        "inference": [
+          69
+        ],
+        "maintaining": [
+          71
+        ],
+        "model": [
+          72,
+          194
+        ],
+        "accuracy.": [
+          73,
+          125,
+          195
+        ],
+        "For": [
+          74,
+          144
+        ],
+        "operator,": [
+          77
+        ],
+        "an": [
+          78,
+          115,
+          173
+        ],
+        "additional": [
+          79
+        ],
+        "range": [
+          80
+        ],
+        "reduction": [
+          81
+        ],
+        "based": [
+          82
+        ],
+        "SafeSoftmax": [
+          85
+        ],
+        "technique": [
+          86
+        ],
+        "enables": [
+          87
+        ],
+        "adoption": [
+          89
+        ],
+        "a": [
+          91,
+          131,
+          136,
+          166
+        ],
+        "bipartite": [
+          92
+        ],
+        "lookup": [
+          93,
+          139,
+          164
+        ],
+        "table": [
+          94,
+          163
+        ],
+        "(LUT)": [
+          95
+        ],
+        "acceleration.": [
+          98
+        ],
+        "The": [
+          99,
+          126
+        ],
+        "bit-width": [
+          100
+        ],
+        "configuration": [
+          101
+        ],
+        "is": [
+          102,
+          119,
+          128,
+          147,
+          177
+        ],
+        "optimized": [
+          103
+        ],
+        "through": [
+          104
+        ],
+        "Pareto": [
+          105
+        ],
+        "frontier": [
+          106
+        ],
+        "analysis": [
+          107
+        ],
+        "balance": [
+          109
+        ],
+        "precision": [
+          110
+        ],
+        "hardware": [
+          112,
+          189
+        ],
+        "cost,": [
+          113
+        ],
+        "error": [
+          116
+        ],
+        "compensation": [
+          117
+        ],
+        "mechanism": [
+          118
+        ],
+        "further": [
+          120,
+          148
+        ],
+        "applied": [
+          121
+        ],
+        "preserve": [
+          123
+        ],
+        "numerical": [
+          124
+        ],
+        "division": [
+          127
+        ],
+        "reformulated": [
+          129
+        ],
+        "logarithmic": [
+          132
+        ],
+        "subtraction": [
+          133
+        ],
+        "implemented": [
+          134
+        ],
+        "with": [
+          135,
+          186
+        ],
+        "small": [
+          137
+        ],
+        "LOD-driven": [
+          138
+        ],
+        "table,": [
+          140
+        ],
+        "eliminating": [
+          141
+        ],
+        "expensive": [
+          142
+        ],
+        "dividers.": [
+          143
+        ],
+        "RMSNorm,": [
+          145
+        ],
+        "LOD": [
+          146
+        ],
+        "leveraged": [
+          149
+        ],
+        "decompose": [
+          151
+        ],
+        "reciprocal": [
+          153
+        ],
+        "square": [
+          154
+        ],
+        "root": [
+          155
+        ],
+        "into": [
+          156
+        ],
+        "mantissa": [
+          157
+        ],
+        "exponent": [
+          159
+        ],
+        "parts,": [
+          160
+        ],
+        "enabling": [
+          161
+        ],
+        "parallel": [
+          162
+        ],
+        "single": [
+          167
+        ],
+        "multiplication.": [
+          168
+        ],
+        "Based": [
+          169
+        ],
+        "optimizations,": [
+          172
+        ],
+        "FPGA-based": [
+          174
+        ],
+        "pipelined": [
+          175
+        ],
+        "accelerator": [
+          176
+        ],
+        "implemented,": [
+          178
+        ],
+        "achieving": [
+          179
+        ],
+        "low": [
+          180
+        ],
+        "operator-level": [
+          181
+        ],
+        "latency": [
+          182
+        ],
+        "power": [
+          184
+        ],
+        "consumption": [
+          185
+        ],
+        "significantly": [
+          187
+        ],
+        "reduced": [
+          188
+        ],
+        "usage": [
+          191
+        ],
+        "preserving": [
+          193
+        ]
+      }
+    },
+    {
+      "doi": "https://doi.org/10.1109/tcsii.2023.3265710",
+      "abstract_inverted_index": {
+        "With": [
+          0,
+          67
+        ],
+        "the": [
+          1,
+          20,
+          28,
+          52,
+          56,
+          68,
+          79,
+          83,
+          94,
+          108,
+          114,
+          127,
+          144
+        ],
+        "popularity": [
+          2
+        ],
+        "of": [
+          3,
+          71,
+          82,
+          97,
+          116,
+          133
+        ],
+        "Transformer": [
+          4
+        ],
+        "neural": [
+          5
+        ],
+        "networks,": [
+          6
+        ],
+        "it": [
+          7
+        ],
+        "is": [
+          8,
+          34
+        ],
+        "inevitable": [
+          9
+        ],
+        "for": [
+          10
+        ],
+        "hardware": [
+          11,
+          32
+        ],
+        "accelerators": [
+          12
+        ],
+        "to": [
+          13,
+          50,
+          130,
+          143
+        ],
+        "perform": [
+          14
+        ],
+        "nonlinear": [
+          15
+        ],
+        "computation": [
+          16
+        ],
+        "mainly": [
+          17
+        ],
+        "based": [
+          18,
+          60
+        ],
+        "on": [
+          19,
+          61
+        ],
+        "softmax": [
+          21,
+          53
+        ],
+        "operation.": [
+          22
+        ],
+        "However,": [
+          23
+        ],
+        "a": [
+          24,
+          36,
+          43
+        ],
+        "better": [
+          25,
+          77
+        ],
+        "compromise": [
+          26
+        ],
+        "between": [
+          27
+        ],
+        "algorithm": [
+          29
+        ],
+        "performance": [
+          30
+        ],
+        "and": [
+          31,
+          45,
+          73,
+          86
+        ],
+        "overhead": [
+          33
+        ],
+        "always": [
+          35
+        ],
+        "constant": [
+          37
+        ],
+        "challenge.": [
+          38
+        ],
+        "Hence,": [
+          39
+        ],
+        "this": [
+          40
+        ],
+        "brief": [
+          41
+        ],
+        "advances": [
+          42
+        ],
+        "tiny": [
+          44,
+          84,
+          109
+        ],
+        "efficient": [
+          46
+        ],
+        "architecture": [
+          47
+        ],
+        "named": [
+          48
+        ],
+        "TEA-S": [
+          49,
+          75,
+          124
+        ],
+        "implement": [
+          51
+        ],
+        "function": [
+          54
+        ],
+        "with": [
+          55,
+          107
+        ],
+        "universal": [
+          57,
+          128
+        ],
+        "approximation": [
+          58
+        ],
+        "scheme": [
+          59
+        ],
+        "Piecewise": [
+          62
+        ],
+        "Linear": [
+          63
+        ],
+        "Approximation": [
+          64
+        ],
+        "Computation": [
+          65
+        ],
+        "(PLAC).": [
+          66
+        ],
+        "first": [
+          69
+        ],
+        "co-optimization": [
+          70
+        ],
+        "calculation": [
+          72
+        ],
+        "memory,": [
+          74
+        ],
+        "can": [
+          76,
+          125
+        ],
+        "achieve": [
+          78
+        ],
+        "design": [
+          80
+        ],
+        "goals": [
+          81
+        ],
+        "area": [
+          85,
+          110
+        ],
+        "high": [
+          87
+        ],
+        "efficiency.": [
+          88
+        ],
+        "The": [
+          89
+        ],
+        "implementation": [
+          90
+        ],
+        "results": [
+          91
+        ],
+        "show": [
+          92
+        ],
+        "that": [
+          93
+        ],
+        "peak": [
+          95
+        ],
+        "efficiency": [
+          96
+        ],
+        "processing": [
+          98
+        ],
+        "8-bit": [
+          99
+        ],
+        "quantized": [
+          100,
+          145
+        ],
+        "data": [
+          101
+        ],
+        "will": [
+          102
+        ],
+        "be": [
+          103
+        ],
+        "487.51": [
+          104
+        ],
+        "Gps/(mm$^{{2}}{\\cdot": [
+          105
+        ],
+        "}$mW)": [
+          106
+        ],
+        "of$3052.43~{\\mu": [
+          111
+        ],
+        "}{\\mathrm": [
+          112
+        ],
+        "{m}}^{2}$at": [
+          113
+        ],
+        "frequency": [
+          115
+        ],
+        "0.5": [
+          117
+        ],
+        "GHz": [
+          118
+        ],
+        "under": [
+          119
+        ],
+        "90-nm": [
+          120
+        ],
+        "CMOS": [
+          121
+        ],
+        "technology.": [
+          122
+        ],
+        "Moreover,": [
+          123
+        ],
+        "offer": [
+          126
+        ],
+        "solution": [
+          129
+        ],
+        "any": [
+          131
+        ],
+        "lengths": [
+          132
+        ],
+        "input": [
+          134
+        ],
+        "sequences,": [
+          135
+        ],
+        "providing": [
+          136
+        ],
+        "negligible": [
+          137
+        ],
+        "accuracy": [
+          138
+        ],
+        "loss": [
+          139
+        ],
+        "in": [
+          140
+        ],
+        "Transformers": [
+          141
+        ],
+        "compared": [
+          142
+        ],
+        "baselines.": [
+          146
+        ]
+      }
+    },
+    {
+      "doi": "https://doi.org/10.1007/s11432-024-4137-4",
+      "abstract_inverted_index": null
+    },
+    {
+      "doi": "https://doi.org/10.1109/tvlsi.2025.3566433",
+      "abstract_inverted_index": {
+        "The": [
+          0,
+          102,
+          190
+        ],
+        "softmax": [
+          1,
+          188
+        ],
+        "function,": [
+          2
+        ],
+        "as": [
+          3
+        ],
+        "a": [
+          4,
+          31
+        ],
+        "pivotal": [
+          5
+        ],
+        "component": [
+          6
+        ],
+        "in": [
+          7,
+          50,
+          58,
+          167
+        ],
+        "neural": [
+          8,
+          204
+        ],
+        "network": [
+          9
+        ],
+        "accelerators,": [
+          10
+        ],
+        "imposes": [
+          11
+        ],
+        "stringent": [
+          12
+        ],
+        "demands": [
+          13
+        ],
+        "on": [
+          14,
+          145
+        ],
+        "the": [
+          15,
+          59,
+          194
+        ],
+        "precision-efficiency": [
+          16
+        ],
+        "tradeoff": [
+          17
+        ],
+        "for": [
+          18,
+          187,
+          202
+        ],
+        "logarithmic": [
+          19
+        ],
+        "and": [
+          20,
+          106,
+          157
+        ],
+        "exponential": [
+          21
+        ],
+        "computations.": [
+          22
+        ],
+        "This": [
+          23,
+          82
+        ],
+        "article": [
+          24
+        ],
+        "presents": [
+          25
+        ],
+        "reconfigurable": [
+          26,
+          191
+        ],
+        "high-radix": [
+          27,
+          38,
+          64
+        ],
+        "iterative-Taylor": [
+          28
+        ],
+        "(ReHIT)": [
+          29
+        ],
+        "architecture,": [
+          30
+        ],
+        "novel": [
+          32
+        ],
+        "hardware": [
+          33
+        ],
+        "framework": [
+          34
+        ],
+        "that": [
+          35
+        ],
+        "synergistically": [
+          36
+        ],
+        "integrates": [
+          37
+        ],
+        "iterative": [
+          39
+        ],
+        "normalization": [
+          40
+        ],
+        "with": [
+          41,
+          79,
+          132,
+          164
+        ],
+        "optimized": [
+          42
+        ],
+        "Taylor": [
+          43,
+          77
+        ],
+        "expansion": [
+          44
+        ],
+        "to": [
+          45,
+          91,
+          116,
+          152
+        ],
+        "achieve": [
+          46,
+          150
+        ],
+        "subunit-in-the-last-place": [
+          47
+        ],
+        "(ULP)": [
+          48
+        ],
+        "precision": [
+          49,
+          112,
+          118
+        ],
+        "floating-point": [
+          51
+        ],
+        "transcendental": [
+          52
+        ],
+        "functions.": [
+          53
+        ],
+        "Our": [
+          54
+        ],
+        "key": [
+          55
+        ],
+        "innovation": [
+          56
+        ],
+        "lies": [
+          57
+        ],
+        "hierarchical": [
+          60
+        ],
+        "pretreatment": [
+          61
+        ],
+        "mechanism": [
+          62
+        ],
+        "where": [
+          63
+        ],
+        "iterations": [
+          65
+        ],
+        "(radix-256/512)": [
+          66
+        ],
+        "systematically": [
+          67
+        ],
+        "decompose": [
+          68
+        ],
+        "input": [
+          69
+        ],
+        "operands": [
+          70
+        ],
+        "into": [
+          71
+        ],
+        "normalized": [
+          72
+        ],
+        "subdomains,": [
+          73
+        ],
+        "enabling": [
+          74
+        ],
+        "subsequent": [
+          75
+        ],
+        "quadratic": [
+          76
+        ],
+        "approximations": [
+          78
+        ],
+        "guaranteed": [
+          80
+        ],
+        "convergence.": [
+          81
+        ],
+        "codesign": [
+          83
+        ],
+        "methodology": [
+          84
+        ],
+        "reduces": [
+          85
+        ],
+        "polynomial": [
+          86
+        ],
+        "orders": [
+          87
+        ],
+        "by": [
+          88
+        ],
+        "33%": [
+          89
+        ],
+        "compared": [
+          90
+        ],
+        "conventional": [
+          92
+        ],
+        "approaches": [
+          93
+        ],
+        "while": [
+          94
+        ],
+        "eliminating": [
+          95
+        ],
+        "resource-intensive": [
+          96
+        ],
+        "division": [
+          97
+        ],
+        "operations": [
+          98,
+          178
+        ],
+        "through": [
+          99,
+          121
+        ],
+        "shift-and-add": [
+          100
+        ],
+        "transformations.": [
+          101
+        ],
+        "implemented": [
+          103
+        ],
+        "ReHIT-logarithm": [
+          104
+        ],
+        "(ReHIT-L)": [
+          105
+        ],
+        "ReHIT-exponential": [
+          107
+        ],
+        "(ReHIT-E)": [
+          108
+        ],
+        "modules": [
+          109
+        ],
+        "demonstrate": [
+          110
+        ],
+        "configurable": [
+          111
+        ],
+        "scaling": [
+          113
+        ],
+        "from": [
+          114
+        ],
+        "half": [
+          115
+        ],
+        "double": [
+          117
+        ],
+        "(FP16/32/64),": [
+          119
+        ],
+        "validated": [
+          120
+        ],
+        "exhaustive": [
+          122
+        ],
+        "error": [
+          123
+        ],
+        "analysis": [
+          124
+        ],
+        "over": [
+          125,
+          161
+        ],
+        "1": [
+          126
+        ],
+        "000": [
+          127,
+          128
+        ],
+        "random": [
+          129
+        ],
+        "test": [
+          130
+        ],
+        "vectors": [
+          131
+        ],
+        "worst": [
+          133
+        ],
+        "case": [
+          134
+        ],
+        "errors": [
+          135
+        ],
+        "bounded": [
+          136
+        ],
+        "at": [
+          137
+        ],
+        "0.78": [
+          138
+        ],
+        "ULP.": [
+          139
+        ],
+        "Field-programmable": [
+          140
+        ],
+        "gate": [
+          141
+        ],
+        "array": [
+          142
+        ],
+        "(FPGA)": [
+          143
+        ],
+        "implementations": [
+          144
+        ],
+        "Arria": [
+          146
+        ],
+        "10/Virtex-7": [
+          147
+        ],
+        "platforms": [
+          148
+        ],
+        "can": [
+          149
+        ],
+        "up": [
+          151,
+          175
+        ],
+        "13.8%": [
+          153
+        ],
+        "logic": [
+          154
+        ],
+        "resources": [
+          155
+        ],
+        "reduction": [
+          156
+        ],
+        "32.3%": [
+          158
+        ],
+        "latency": [
+          159
+        ],
+        "improvement": [
+          160
+        ],
+        "state-of-the-art": [
+          162
+        ],
+        "designs,": [
+          163
+        ],
+        "post-synthesis": [
+          165
+        ],
+        "results": [
+          166
+        ],
+        "Taiwan": [
+          168
+        ],
+        "Semiconductor": [
+          169
+        ],
+        "Manufacturing": [
+          170
+        ],
+        "Company": [
+          171
+        ],
+        "(TSMC)": [
+          172
+        ],
+        "28-nm": [
+          173
+        ],
+        "showing": [
+          174
+        ],
+        "to$1.34\\times": [
+          176
+        ],
+        "$giga": [
+          177
+        ],
+        "per": [
+          179
+        ],
+        "second": [
+          180
+        ],
+        "(GOPS)/W": [
+          181
+        ],
+        "energy": [
+          182
+        ],
+        "efficiency": [
+          183,
+          186
+        ],
+        "and$3.97\\times": [
+          184
+        ],
+        "$GOPS/mm2area": [
+          185
+        ],
+        "acceleration.": [
+          189
+        ],
+        "pipeline": [
+          192
+        ],
+        "of": [
+          193
+        ],
+        "architecture": [
+          195
+        ],
+        "permits": [
+          196
+        ],
+        "dynamic": [
+          197
+        ],
+        "precision/throughput": [
+          198
+        ],
+        "adaptation,": [
+          199
+        ],
+        "particularly": [
+          200
+        ],
+        "beneficial": [
+          201
+        ],
+        "quantized": [
+          203
+        ],
+        "networks": [
+          205
+        ],
+        "requiring": [
+          206
+        ],
+        "FP16\u2013FP32": [
+          207
+        ],
+        "hybrid": [
+          208
+        ],
+        "precision.": [
+          209
+        ]
+      }
+    },
+    {
+      "doi": "https://doi.org/10.1109/apccas67402.2025.11377242",
+      "abstract_inverted_index": {
+        "The": [
+          0,
+          47,
+          84,
+          100,
+          159
+        ],
+        "Softmax": [
+          1,
+          27,
+          37,
+          86,
+          102,
+          165
+        ],
+        "function": [
+          2
+        ],
+        "plays": [
+          3
+        ],
+        "a": [
+          4,
+          35,
+          59,
+          89,
+          168
+        ],
+        "crucial": [
+          5
+        ],
+        "role": [
+          6
+        ],
+        "in": [
+          7,
+          11,
+          28
+        ],
+        "transformer": [
+          8
+        ],
+        "architectures,": [
+          9
+        ],
+        "particularly": [
+          10
+        ],
+        "the": [
+          12,
+          53,
+          73,
+          82,
+          93,
+          109,
+          113,
+          139,
+          144,
+          150,
+          163
+        ],
+        "context": [
+          13
+        ],
+        "of": [
+          14,
+          96,
+          118,
+          133,
+          146
+        ],
+        "multi-head": [
+          15
+        ],
+        "attention.": [
+          16
+        ],
+        "Due": [
+          17
+        ],
+        "to": [
+          18,
+          71,
+          91,
+          120
+        ],
+        "its": [
+          19
+        ],
+        "reliance": [
+          20
+        ],
+        "on": [
+          21,
+          44,
+          108
+        ],
+        "exponential": [
+          22,
+          64,
+          75
+        ],
+        "functions": [
+          23
+        ],
+        "and": [
+          24,
+          57,
+          106,
+          125,
+          153
+        ],
+        "normalization,": [
+          25
+        ],
+        "implementing": [
+          26
+        ],
+        "hardware": [
+          29
+        ],
+        "is": [
+          30,
+          50,
+          69
+        ],
+        "challenging.": [
+          31
+        ],
+        "This": [
+          32
+        ],
+        "paper": [
+          33
+        ],
+        "presents": [
+          34
+        ],
+        "scalable": [
+          36,
+          101,
+          164
+        ],
+        "approximation": [
+          38,
+          103,
+          151,
+          166
+        ],
+        "optimized": [
+          39
+        ],
+        "for": [
+          40,
+          63,
+          123,
+          128,
+          171
+        ],
+        "fully": [
+          41
+        ],
+        "local": [
+          42
+        ],
+        "computations": [
+          43
+        ],
+        "FPGA": [
+          45
+        ],
+        "platforms.": [
+          46
+        ],
+        "proposed": [
+          48,
+          85
+        ],
+        "design": [
+          49
+        ],
+        "derived": [
+          51
+        ],
+        "from": [
+          52
+        ],
+        "Sparse": [
+          54
+        ],
+        "Transformer": [
+          55
+        ],
+        "Accelerator": [
+          56
+        ],
+        "employs": [
+          58
+        ],
+        "first-order": [
+          60
+        ],
+        "Taylor": [
+          61
+        ],
+        "expansion": [
+          62
+        ],
+        "approximation.": [
+          65
+        ],
+        "An": [
+          66
+        ],
+        "adder": [
+          67
+        ],
+        "tree": [
+          68
+        ],
+        "used": [
+          70
+        ],
+        "sum": [
+          72
+        ],
+        "approximate": [
+          74
+        ],
+        "values,": [
+          76
+        ],
+        "while": [
+          77
+        ],
+        "cascaded": [
+          78
+        ],
+        "divider": [
+          79
+        ],
+        "blocks": [
+          80
+        ],
+        "perform": [
+          81
+        ],
+        "normalization.": [
+          83
+        ],
+        "also": [
+          87
+        ],
+        "uses": [
+          88
+        ],
+        "pipeline": [
+          90
+        ],
+        "enable": [
+          92
+        ],
+        "simultaneous": [
+          94
+        ],
+        "processing": [
+          95
+        ],
+        "multiple": [
+          97
+        ],
+        "data": [
+          98
+        ],
+        "inputs.": [
+          99
+        ],
+        "was": [
+          104
+        ],
+        "tested": [
+          105
+        ],
+        "evaluated": [
+          107
+        ],
+        "ZUCU104": [
+          110
+        ],
+        "FPGA,": [
+          111
+        ],
+        "where": [
+          112
+        ],
+        "implementation": [
+          114
+        ],
+        "achieved": [
+          115
+        ],
+        "resource": [
+          116
+        ],
+        "savings": [
+          117
+        ],
+        "up": [
+          119,
+          134
+        ],
+        "75": [
+          121
+        ],
+        "%": [
+          122,
+          127
+        ],
+        "DSPs": [
+          124
+        ],
+        "43": [
+          126
+        ],
+        "LUTs,": [
+          129
+        ],
+        "with": [
+          130
+        ],
+        "output": [
+          131
+        ],
+        "deviations": [
+          132
+        ],
+        "to$\\text{1.": [
+          135
+        ],
+        "2}": [
+          136
+        ],
+        "\\%$.": [
+          137
+        ],
+        "Furthermore,": [
+          138
+        ],
+        "experiments": [
+          140
+        ],
+        "demonstrated": [
+          141
+        ],
+        "that": [
+          142,
+          154,
+          162
+        ],
+        "increasing": [
+          143
+        ],
+        "number": [
+          145
+        ],
+        "input": [
+          147
+        ],
+        "elements": [
+          148
+        ],
+        "reduced": [
+          149
+        ],
+        "error,": [
+          152
+        ],
+        "parallelization": [
+          155
+        ],
+        "strategies": [
+          156
+        ],
+        "enhanced": [
+          157
+        ],
+        "performance.": [
+          158
+        ],
+        "results": [
+          160
+        ],
+        "indicate": [
+          161
+        ],
+        "offers": [
+          167
+        ],
+        "viable": [
+          169
+        ],
+        "solution": [
+          170
+        ],
+        "low-latency": [
+          172
+        ],
+        "deep": [
+          173
+        ],
+        "learning": [
+          174
+        ],
+        "accelerators.": [
+          175
+        ]
+      }
+    }
+  ],
+  "group_by": []
+}

@@ -1,0 +1,2 @@
+workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
+v2_dlut_mask128,v2_direct_mask,dlut,3,2,128,attn,120,True,PASS,0.111,0.008,0.103,High,1024 of 1043

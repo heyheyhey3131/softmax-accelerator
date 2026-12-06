@@ -1,0 +1,17 @@
+存档：online 补丁前 full_p4p0（4.0 ns 约束）综合/实现结果
+============================================================
+来源：2026-12-01 下午 run_synth.py --all 的真实运行（Devin Claude Fable 5.2 Max 阶段），
+当时 results/synth_summary.md 的记录（后被补丁后的全量复跑覆盖，特此存档）：
+
+  full_p4p0 | 约束 4.0 ns | WNS=+0.022 ns | WHS=+0.024 ns | 违例端点 0 |
+  Fmax 251.4 MHz | 707 LUT（60 LUTRAM）/ 664 FF / 3 DSP / 0 BRAM |
+  总功耗 0.133 W（动态 0.030 W）| 时序 MET
+
+同期 full（5 ns）：WNS=+0.563 ns，702 LUT / 613 FF / 3 DSP。
+
+补丁后（2026-12-01 17:38 全量复跑，见 syn/full_p4p0/ 现行报告）：
+  full_p4p0 WNS=-0.035 ns，1 个端点违例（u_exp/g_pla.u_pla/b_d_reg[8] → DSP C→P → e_q 舍入），
+  full（5 ns）WNS=+0.809 ns，695 LUT / 613 FF / 3 DSP，仍 MET。
+
+原因：fix_online.py 重写了 softmax_exp_unit.v（EN_ONLINE=0 时功能逐位不变，回归证实），
+综合网表与布局略有变化，4.0 ns 下的这条裕量路径（35 ps）不再收敛。200 MHz 目标不受影响。

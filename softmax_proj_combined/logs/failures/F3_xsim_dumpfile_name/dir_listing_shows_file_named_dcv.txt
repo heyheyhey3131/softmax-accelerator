@@ -1,0 +1,22 @@
+
+Name                     Length
+----                     ------
+.Xil                           
+xsim.dir                       
+build_xelab.log          1637  
+build_xvlog.log          3416  
+dcv                      41181 
+rtl_out.txt              54    
+sim.log                  6989  
+stim.meta.csv            78    
+stim.txt                 158   
+webtalk.jou              824   
+webtalk.log              893   
+webtalk_41184.backup.jou 824   
+webtalk_41184.backup.log 893   
+xelab.pb                 2514  
+xsim.jou                 621   
+xvlog.pb                 4232  
+
+
+
