@@ -21,6 +21,13 @@
 //   1 : complete Attention Mask datapath (s_axis_tuser=1 valid / 0 masked, 9-bit in_buf,
 //       masked elements excluded from max/acc/online and forced to 0; all-masked row -> prot=1, out=0)
 //
+// Strict top-1 (EN_TOP1):
+//   0 : outputs are plain round-half-up, bit-exact with golden_model.py / golden_v2.py
+//       (a near-tie row can collapse to one code, so the first-index argmax may move)
+//   1 : softmax_top1 tie-break after requant, bit-exact with golden_top1.py: the first-index
+//       argmax of the output is always the first maximum of the input.  The OUT pass issues
+//       that element once more as a pilot (+1 cycle) and the tie-break adds one stage (+1 cycle).
+//
 // FSM: IDLE -> LOAD -> MAX -> EXP (skipped in online) -> SUM -> RECIP -> OUT -> IDLE
 // ============================================================================
 module softmax_top #(
@@ -30,6 +37,7 @@ module softmax_top #(
     parameter EN_DIRECT_LUT = 0,              // 1: include cfg_mode=2 Direct 95-entry LUT in runtime mode
     parameter USE_SEED_LUT  = 0,              // 0: legacy LOD seed; 1: v2 64x16-bit seed_m1 LUT
     parameter EN_MASK       = 0,              // 0: off; 1: Attention Mask datapath (s_axis_tuser)
+    parameter EN_TOP1       = 0,              // 0: off; 1: strict top-1 tie-break (softmax_top1)
     parameter FIFO_AW       = 5,              // output FIFO depth 2^FIFO_AW
     parameter IN_BUF_STYLE  = "distributed"
 ) (
@@ -123,10 +131,14 @@ module softmax_top #(
     reg  [FIFO_AW:0]  credit;                 // issued in OUT and not yet sent
     reg               v1, l1;
 
+    wire       t1_pilot;                      // EN_TOP1: the next OUT issue is the pilot
+    wire [7:0] t1_m_idx;                      // EN_TOP1: index of the first maximum
+
     wire credit_ok  = ~credit[FIFO_AW];       // credit < 2^FIFO_AW
     wire issue      = iss_run & (st_exp | (st_out & credit_ok));
     wire issue_last = rd_is_last;
-    wire iss_out    = issue & st_out;
+    wire iss_out    = issue & st_out & ~t1_pilot;
+    wire pilot_iss  = issue & t1_pilot;
 
     wire [IB_DW-1:0] buf_q;
     wire [8:0]       ib_wdata = {in_mask, s_axis_tdata};
@@ -228,10 +240,52 @@ module softmax_top #(
         .vld_o(rq_vld), .last_o(rq_last), .q(rq_q), .sat(rq_sat)
     );
 
+    // ---------------------------------------------- strict top-1 (EN_TOP1)
+    // m_idx follows the update condition of softmax_max, so it is the index of the first
+    // maximum.  The first element issued in OUT is that element again (pilot): it runs
+    // through the same exp / multiplier / requant path, is not written to the FIFO and
+    // takes no credit, and tells softmax_top1 the code of the maximum before element 0.
+    wire       t1_start = (state == S_RECIP) & recip_done;
+    wire       t1_en    = (EN_MASK != 0) ? any_valid : 1'b1;
+    wire       t1_pilot_rq;                   // the token at the requant output is the pilot
+    wire       fx_vld, fx_last;
+    wire [7:0] fx_q;
+    generate
+        if (EN_TOP1 != 0) begin : g_top1
+            reg [7:0] m_idx;
+            reg       pilot_pend;
+            always @(posedge clk) begin
+                if (in_valid & (first_el | ($signed(s_axis_tdata) > x_max))) m_idx <= wr_cnt;
+            end
+            always @(posedge clk) begin
+                if (!rst_n)        pilot_pend <= 1'b0;
+                else if (t1_start) pilot_pend <= 1'b1;
+                else if (issue)    pilot_pend <= 1'b0;
+            end
+            assign t1_pilot = pilot_pend;
+            assign t1_m_idx = m_idx;
+
+            softmax_top1 u_top1 (
+                .clk(clk), .rst_n(rst_n),
+                .start(t1_start), .en(t1_en), .m_idx(m_idx),
+                .vld_i(mv[LM-1]), .p_frac(mul_p[31:26]),
+                .rq_vld(rq_vld), .rq_last(rq_last), .rq_q(rq_q),
+                .pilot(t1_pilot_rq), .vld_o(fx_vld), .last_o(fx_last), .q_o(fx_q)
+            );
+        end else begin : g_notop1
+            assign t1_pilot    = 1'b0;
+            assign t1_m_idx    = 8'd0;
+            assign t1_pilot_rq = 1'b0;
+            assign fx_vld      = rq_vld;
+            assign fx_last     = rq_last;
+            assign fx_q        = rq_q;
+        end
+    endgenerate
+
     // ------------------------------------------------------------- out fifo
     softmax_out_fifo #(.DW(9), .AW(FIFO_AW)) u_fifo (
         .clk(clk), .rst_n(rst_n),
-        .wr_en(rq_vld), .wr_data({rq_last, rq_q}),
+        .wr_en(fx_vld), .wr_data({fx_last, fx_q}),
         .m_valid(m_axis_tvalid), .m_ready(m_axis_tready),
         .m_data({m_axis_tlast, m_axis_tdata})
     );
@@ -263,7 +317,7 @@ module softmax_top #(
             if (iss_out & ~out_fire)      credit <= credit + 1'b1;
             else if (~iss_out & out_fire) credit <= credit - 1'b1;
 
-            if (rq_sat) begin
+            if (rq_sat & ~t1_pilot_rq) begin
                 err_sat <= 1'b1;
                 if (sat_cnt != 16'hFFFF) sat_cnt <= sat_cnt + 16'd1;
             end
@@ -336,9 +390,12 @@ module softmax_top #(
         end
         if (in_valid) any_valid <= 1'b1;
 
-        if ((state == S_MAX) | ((state == S_RECIP) & recip_done)) begin
+        if ((state == S_MAX) | pilot_iss) begin
             rd_cnt     <= 8'd0;
             rd_is_last <= (n_last == 8'd0);
+        end else if ((state == S_RECIP) & recip_done) begin
+            rd_cnt     <= (EN_TOP1 != 0) ? t1_m_idx : 8'd0;
+            rd_is_last <= (EN_TOP1 != 0) ? 1'b0 : (n_last == 8'd0);
         end else if (issue) begin
             rd_cnt     <= rd_cnt + 8'd1;
             rd_is_last <= ((rd_cnt + 8'd1) == n_last);

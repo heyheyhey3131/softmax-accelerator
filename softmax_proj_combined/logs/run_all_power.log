@@ -1,51 +1,60 @@
-[power 22:18:21] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 46s
-[power 22:19:05] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 22:19:33] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 27s
-[power 22:20:17] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 22:20:54] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 37s
-[power 22:21:41] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (48s)
-[power 22:22:23] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 41s
-[power 22:23:08] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1836 of 1859] (45s)
-[power 22:23:41] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 34s
-[power 22:24:27] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1836 of 1859] (46s)
-[power 22:25:03] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 36s
-[power 22:25:53] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1836 of 1859] (50s)
-[power 22:26:28] pla_n128_h0125     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 35s
-[power 22:27:12] pla_n128_h0125     power total=0.125 W dynamic=0.023 W static=0.103 W confidence=High [1836 of 1859] (44s)
-[power 22:27:12] -> results/power_saif.md (OK)
-[power 22:27:55] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 30s
-[power 22:28:41] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2214 of 2237] (45s)
-[power 22:28:41] -> results/power_saif_full_online.md (OK)
-[power 22:29:05] v2_dlut_n8         gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 16s
-[power 22:29:47] v2_dlut_n8         power total=0.111 W dynamic=0.009 W static=0.103 W confidence=High [1020 of 1043] (43s)
-[power 22:29:58] v2_dlut_n8_it1     gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 10s
-[power 22:30:40] v2_dlut_n8_it1     power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1020 of 1043] (42s)
-[power 22:30:52] v2_dlut_n49        gate-level sim PASS (vectors=240 bad_vectors=0 elems=11760 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 13s
-[power 22:31:36] v2_dlut_n49        power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1020 of 1043] (44s)
-[power 22:31:51] v2_dlut_n128       gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 14s
-[power 22:32:36] v2_dlut_n128       power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1020 of 1043] (45s)
-[power 22:32:51] v2_dlut_n256       gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 15s
-[power 22:33:35] v2_dlut_n256       power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1020 of 1043] (44s)
-[power 22:33:35] -> results/power_saif_v2_direct_seed2.md (OK)
-[power 22:34:04] v2_dlut_mask128    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 20s
-[power 22:34:54] v2_dlut_mask128    power total=0.111 W dynamic=0.008 W static=0.103 W confidence=High [1024 of 1043] (50s)
-[power 22:34:54] -> results/power_saif_v2_direct_mask.md (OK)
-[power 22:35:23] v2_nat_n8          gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 18s
-[power 22:36:05] v2_nat_n8          power total=0.116 W dynamic=0.014 W static=0.103 W confidence=High [1285 of 1308] (42s)
-[power 22:36:23] v2_nat_n49         gate-level sim PASS (vectors=240 bad_vectors=0 elems=11760 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 17s
-[power 22:37:04] v2_nat_n49         power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1285 of 1308] (41s)
-[power 22:37:23] v2_nat_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 19s
-[power 22:38:05] v2_nat_n128        power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1285 of 1308] (42s)
-[power 22:38:24] v2_nat_n128_it1    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 19s
-[power 22:39:04] v2_nat_n128_it1    power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1285 of 1308] (41s)
-[power 22:39:23] v2_nat_n256        gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 18s
-[power 22:40:06] v2_nat_n256        power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1285 of 1308] (43s)
-[power 22:40:06] -> results/power_saif_v2_online_nat.md (OK)
-[power 22:40:36] v2_nat_mask128     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 21s
-[power 22:41:20] v2_nat_mask128     power total=0.119 W dynamic=0.017 W static=0.103 W confidence=High [1316 of 1335] (44s)
-[power 22:41:20] -> results/power_saif_v2_online_nat_mask.md (OK)
-[power 22:42:12] v2_full_dlut128    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 40s
-[power 22:43:00] v2_full_dlut128    power total=0.128 W dynamic=0.025 W static=0.103 W confidence=High [2478 of 2501] (47s)
-[power 22:43:32] v2_full_nat128     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0) 33s
-[power 22:44:19] v2_full_nat128     power total=0.136 W dynamic=0.032 W static=0.103 W confidence=High [2478 of 2501] (46s)
-[power 22:44:19] -> results/power_saif_v2_full.md (OK)
+[power 11:17:42] pla_n128           gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 44s
+[power 11:18:26] pla_n128           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1839 of 1862] period=452 (45s)
+[power 11:18:52] pla_n8             gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 26s
+[power 11:19:37] pla_n8             power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1839 of 1862] period=92 (44s)
+[power 11:20:09] pla_n256           gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 32s
+[power 11:20:54] pla_n256           power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1839 of 1862] period=836 (45s)
+[power 11:21:33] iexp_n128          gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 40s
+[power 11:22:18] iexp_n128          power total=0.126 W dynamic=0.023 W static=0.103 W confidence=High [1839 of 1862] period=458 (45s)
+[power 11:22:49] pla_n128_uniform   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 30s
+[power 11:23:34] pla_n128_uniform   power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1839 of 1862] period=452 (45s)
+[power 11:24:09] pla_n128_h025      gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 35s
+[power 11:24:54] pla_n128_h025      power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1839 of 1862] period=452 (45s)
+[power 11:25:30] pla_n128_h0125     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 36s
+[power 11:26:14] pla_n128_h0125     power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1839 of 1862] period=452 (44s)
+[power 11:26:14] -> results/power_saif.md (OK)
+[power 11:26:53] online_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 31s
+[power 11:27:38] online_n128        power total=0.127 W dynamic=0.024 W static=0.103 W confidence=High [2213 of 2236] period=313 (45s)
+[power 11:27:38] -> results/power_saif_full_online.md (OK)
+[power 11:28:12] pla_h0p125_n128    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 27s
+[power 11:28:56] pla_h0p125_n128    power total=0.116 W dynamic=0.013 W static=0.103 W confidence=High [1070 of 1093] period=452 (44s)
+[power 11:28:56] -> results/power_saif_pla_h0p125.md (OK)
+[power 11:29:14] v2_dlut_n8         gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 14s
+[power 11:29:58] v2_dlut_n8         power total=0.111 W dynamic=0.009 W static=0.103 W confidence=High [1023 of 1046] period=62 (43s)
+[power 11:30:07] v2_dlut_n8_it1     gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 9s
+[power 11:30:51] v2_dlut_n8_it1     power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1023 of 1046] period=52 (44s)
+[power 11:31:03] v2_dlut_n49        gate-level sim PASS (vectors=240 bad_vectors=0 elems=11760 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 12s
+[power 11:31:48] v2_dlut_n49        power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1023 of 1046] period=185 (45s)
+[power 11:32:02] v2_dlut_n128       gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 14s
+[power 11:32:42] v2_dlut_n128       power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1023 of 1046] period=422 (40s)
+[power 11:32:57] v2_dlut_n256       gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 14s
+[power 11:33:41] v2_dlut_n256       power total=0.112 W dynamic=0.009 W static=0.103 W confidence=High [1023 of 1046] period=806 (44s)
+[power 11:33:41] -> results/power_saif_v2_direct_seed2.md (OK)
+[power 11:34:00] v2_dlut_mask128    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 15s
+[power 11:34:45] v2_dlut_mask128    power total=0.111 W dynamic=0.008 W static=0.103 W confidence=High [1031 of 1050] period=422 (44s)
+[power 11:34:45] -> results/power_saif_v2_direct_mask.md (OK)
+[power 11:35:09] v2_nat_n8          gate-level sim PASS (vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 19s
+[power 11:35:53] v2_nat_n8          power total=0.116 W dynamic=0.013 W static=0.103 W confidence=High [1294 of 1317] period=55 (44s)
+[power 11:36:10] v2_nat_n49         gate-level sim PASS (vectors=240 bad_vectors=0 elems=11760 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 17s
+[power 11:36:54] v2_nat_n49         power total=0.121 W dynamic=0.018 W static=0.103 W confidence=High [1294 of 1317] period=137 (44s)
+[power 11:37:13] v2_nat_n128        gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 19s
+[power 11:37:57] v2_nat_n128        power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1294 of 1317] period=295 (44s)
+[power 11:38:16] v2_nat_n128_it1    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 18s
+[power 11:39:00] v2_nat_n128_it1    power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1294 of 1317] period=285 (44s)
+[power 11:39:17] v2_nat_n256        gate-level sim PASS (vectors=60 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 17s
+[power 11:40:01] v2_nat_n256        power total=0.123 W dynamic=0.020 W static=0.103 W confidence=High [1294 of 1317] period=551 (44s)
+[power 11:40:01] -> results/power_saif_v2_online_nat.md (OK)
+[power 11:40:27] v2_nat_mask128     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 20s
+[power 11:41:11] v2_nat_mask128     power total=0.119 W dynamic=0.017 W static=0.103 W confidence=High [1330 of 1349] period=292 (44s)
+[power 11:41:11] -> results/power_saif_v2_online_nat_mask.md (OK)
+[power 11:41:56] v2_full_dlut128    gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 37s
+[power 11:42:41] v2_full_dlut128    power total=0.128 W dynamic=0.025 W static=0.103 W confidence=High [2478 of 2501] period=422 (45s)
+[power 11:43:10] v2_full_nat128     gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 29s
+[power 11:43:56] v2_full_nat128     power total=0.135 W dynamic=0.032 W static=0.103 W confidence=High [2478 of 2501] period=295 (45s)
+[power 11:43:56] -> results/power_saif_v2_full.md (OK)
+[power 11:44:21] v2_dlut_top1_n128  gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 21s
+[power 11:45:05] v2_dlut_top1_n128  power total=0.114 W dynamic=0.011 W static=0.103 W confidence=High [1161 of 1184] period=424 (44s)
+[power 11:45:05] -> results/power_saif_v2_direct_top1.md (OK)
+[power 11:45:41] v2_nat_top1_n128   gate-level sim PASS (vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0) 28s
+[power 11:46:26] v2_nat_top1_n128   power total=0.125 W dynamic=0.022 W static=0.103 W confidence=High [1451 of 1474] period=297 (45s)
+[power 11:46:26] -> results/power_saif_v2_online_nat_top1.md (OK)

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 22:17:20 2026
+| Date         : Mon Dec  7 11:12:30 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_online_nat_p4p0/util_route_hier.rpt
 | Design       : softmax_top
@@ -21,15 +21,15 @@ Table of Contents
 +-----------------------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 |           Instance          |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +-----------------------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-| softmax_top                 |              (top) |        582 |        524 |      56 |    2 | 431 |      0 |      1 |            2 |
-|   (softmax_top)             |              (top) |         52 |         50 |       0 |    2 |  80 |      0 |      0 |            0 |
-|   g_online_nat.u_on_nat     | softmax_online_nat |        260 |        260 |       0 |    0 | 157 |      0 |      1 |            0 |
-|     (g_online_nat.u_on_nat) | softmax_online_nat |        242 |        242 |       0 |    0 | 157 |      0 |      1 |            0 |
+| softmax_top                 |              (top) |        600 |        542 |      56 |    2 | 432 |      0 |      1 |            2 |
+|   (softmax_top)             |              (top) |         53 |         51 |       0 |    2 |  80 |      0 |      0 |            0 |
+|   g_online_nat.u_on_nat     | softmax_online_nat |        266 |        266 |       0 |    0 | 158 |      0 |      1 |            0 |
+|     (g_online_nat.u_on_nat) | softmax_online_nat |        248 |        248 |       0 |    0 | 158 |      0 |      1 |            0 |
 |     u_nat_rom               |    softmax_nat_rom |         18 |         18 |       0 |    0 |   0 |      0 |      0 |            0 |
-|   u_fifo                    |   softmax_out_fifo |         31 |         23 |       8 |    0 |  22 |      0 |      0 |            0 |
+|   u_fifo                    |   softmax_out_fifo |         32 |         24 |       8 |    0 |  22 |      0 |      0 |            0 |
 |   u_in_buf                  |     softmax_in_buf |         67 |         19 |      48 |    0 |   8 |      0 |      0 |            0 |
 |   u_mul                     |      softmax_mul25 |         26 |         26 |       0 |    0 |  52 |      0 |      0 |            2 |
-|   u_recip                   |      softmax_recip |        153 |        153 |       0 |    0 | 101 |      0 |      0 |            0 |
+|   u_recip                   |      softmax_recip |        160 |        160 |       0 |    0 | 101 |      0 |      0 |            0 |
 |   u_requant                 |    softmax_requant |          3 |          3 |       0 |    0 |  11 |      0 |      0 |            0 |
 +-----------------------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Sun Dec  6 22:07:08 2026
+| Date             : Mon Dec  7 11:02:14 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_direct_seed2/power.rpt
 | Design           : softmax_top
@@ -33,7 +33,7 @@ Table of Contents
 | Total On-Chip Power (W)  | 0.116        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.014        |
+| Dynamic (W)              | 0.013        |
 | Device Static (W)        | 0.103        |
 | Effective TJA (C/W)      | 11.5         |
 | Max Ambient (C)          | 83.7         |
@@ -52,16 +52,16 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.006 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |      857 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      367 |     53200 |            0.69 |
+| Clocks                   |     0.005 |        3 |       --- |             --- |
+| Slice Logic              |     0.002 |      860 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      368 |     53200 |            0.69 |
 |   CARRY4                 |    <0.001 |       26 |     13300 |            0.20 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   Register               |    <0.001 |      304 |    106400 |            0.29 |
 |   Others                 |     0.000 |       15 |       --- |             --- |
 |   F7/F8 Muxes            |     0.000 |        5 |     53200 |           <0.01 |
 |   LUT as Shift Register  |     0.000 |        2 |     17400 |            0.01 |
-| Signals                  |     0.002 |      682 |       --- |             --- |
+| Signals                  |     0.002 |      686 |       --- |             --- |
 | DSPs                     |     0.004 |        2 |       220 |            0.91 |
 | Static Power             |     0.103 |          |           |                 |
 | Total                    |     0.116 |          |           |                 |
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.021 |       0.014 |      0.007 |
+| Vccint    |       1.000 |     0.021 |       0.013 |      0.007 |
 | Vccaux    |       1.800 |     0.010 |       0.000 |      0.010 |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -150,10 +150,10 @@ Table of Contents
 +-------------+-----------+
 | Name        | Power (W) |
 +-------------+-----------+
-| softmax_top |     0.014 |
+| softmax_top |     0.013 |
 |   u_in_buf  |     0.001 |
 |   u_mul     |     0.005 |
-|   u_recip   |     0.004 |
+|   u_recip   |     0.003 |
 +-------------+-----------+
 
 

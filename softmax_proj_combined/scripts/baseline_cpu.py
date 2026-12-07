@@ -6,7 +6,10 @@ baseline_cpu.py —— CPU 基线实测（与验收工作点 h=0.125 与 v2 直�
   A) fp32       : numpy FP32 safe softmax（exp / sum / div），批量向量化
   B) fixed_fp32 : 定点算法 FP32 复现（PLA h=0.125 + LOD 种子/NR×4 + requant，与主验收点对齐）
   C) golden_int : golden_model 整数算法（PLA h=0.125, iters=4, int64 向量化）
-  D) v2_dlut_int: v2 算法整数实现（95 项直查 LUT + 64×16b 种子表 2 步 NR, int64 向量化）
+  D) v2_dlut_int: v2 算法整数实现（95 项直查 LUT + 64×16b 种子表 2 步 NR, int64 向量化），与 v2_direct_seed2 同算法
+  E) v2_nat_int / v2_nat_int_it1: v2 自然底单遍 online 整数实现（e^(q/8)=2^k·M 256 项分解表 + 逐元素移位重归一
+     + 64×16b 种子表 2 步 / 1 步 NR），与 v2_online_nat 同算法；行间向量化、行内按到达顺序逐元素累加
+  B/C/D/E 均在抽样行上与对应 golden 逐位核对。
 
 口径：单进程单线程，批量 = 约 2^20 元素/次，重复 9 次，同时报告最快/中位/最慢值。
 输出：results/cpu_baseline.csv / .json / .md
@@ -106,6 +109,39 @@ def softmax_v2_dlut_int(q):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+# ------------------------------------------------------------------ E) v2 integer natural-base online (same algorithm)
+_NAT_K = np.array(g2.NAT_K_LUT, dtype=np.int64)
+_NAT_M = np.array(g2.NAT_M20_LUT, dtype=np.int64)
+
+
+def softmax_v2_nat_int(q, iters=2):
+    """Single-pass online softmax of rtl/softmax_online_nat.v: e^(q/8) = 2^k * M, running exponent maximum with
+    shift renormalisation in arrival order, seed-LUT NR, second pass for the outputs.  Rows are vectorised,
+    the elements of a row are accumulated sequentially (the truncation depends on the order)."""
+    idx = q.astype(np.int64) & 0xFF
+    k = _NAT_K[idx]
+    m20 = _NAT_M[idx]
+    k_max = k[:, 0].copy()
+    s20 = m20[:, 0].copy()
+    for j in range(1, q.shape[1]):
+        kj = k[:, j]
+        mj = m20[:, j]
+        up = kj - k_max
+        s_up = np.where(up >= 29, 0, s20 >> np.clip(up, 0, 63)) + mj
+        s_dn = s20 + np.where(up <= -21, 0, mj >> np.clip(-up, 0, 63))
+        s20 = np.where(up > 0, s_up, s_dn)
+        k_max = np.maximum(k_max, kj)
+    r = g2.recip_seed_vec(s20 >> g2.NAT_G, iters)[:, None]
+    kd = k_max[:, None] - k
+    e_q = np.where(kd >= 17, 0, (m20 >> g2.NAT_G) >> np.minimum(kd, 63))
+    out = (e_q * r + (1 << 31)) >> 32
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def softmax_v2_nat_int_it1(q):
+    return softmax_v2_nat_int(q, 1)
+
+
 def measure_gemm(n=512, repeat=15):
     code = ("import numpy as np, time\n"
             "n=%d\n"
@@ -148,9 +184,13 @@ def main():
         xf = q.astype(np.float32) * np.float32(0.125)
         gi = softmax_golden_int(q)
         v2i = softmax_v2_dlut_int(q)
+        nat2 = softmax_v2_nat_int(q)
+        nat1 = softmax_v2_nat_int_it1(q)
         for i in range(0, bsz, max(1, bsz // 30)):
             assert np.array_equal(gi[i], gm.softmax_fixed(q[i].astype(np.int64), "pla", H, 4))
             assert np.array_equal(v2i[i], g2.direct_lut_trace(q[i].astype(np.int64), 2, True)["out"])
+            assert np.array_equal(nat2[i], g2.online_nat_trace(q[i].astype(np.int64), 2, True)["out"])
+            assert np.array_equal(nat1[i], g2.online_nat_trace(q[i].astype(np.int64), 1, True)["out"])
         pf = softmax_fp32(xf)
         fx = softmax_fixed_fp32(q)
         err_fx = float(np.abs(fx.astype(np.float64) / 256 - pf).max())
@@ -158,7 +198,9 @@ def main():
         for name, fn, arg in (("fp32", softmax_fp32, xf),
                               ("fixed_fp32", softmax_fixed_fp32, q),
                               ("golden_int", softmax_golden_int, q),
-                              ("v2_dlut_int", softmax_v2_dlut_int, q)):
+                              ("v2_dlut_int", softmax_v2_dlut_int, q),
+                              ("v2_nat_int", softmax_v2_nat_int, q),
+                              ("v2_nat_int_it1", softmax_v2_nat_int_it1, q)):
             t, t_med, t_max = bench(fn, arg)
             elems = bsz * n
             rows.append(dict(impl=name, n=n, batch=bsz, seconds=t, seconds_median=t_med,
@@ -181,14 +223,18 @@ def main():
         json.dump(dict(info=info, rows=rows, gemm=gemm), f, indent=1, ensure_ascii=False)
     name_cn = {
         "fp32": "A) FP32 numpy",
-        "fixed_fp32": "B) 定点算法复现(FP32, h=0.125)",
-        "golden_int": "C) golden 整数(int64, h=0.125)",
-        "v2_dlut_int": "D) v2 直查 LUT+2 步 NR(int64)",
+        "fixed_fp32": "B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR)",
+        "golden_int": "C) golden 整数(int64, PLA h=0.125, 4NR)",
+        "v2_dlut_int": "D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法",
+        "v2_nat_int": "E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法",
+        "v2_nat_int_it1": "F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法",
     }
     md = ["# CPU 基线实测（自动生成：scripts/baseline_cpu.py）\n",
           "- CPU：%s（%d 逻辑核）；Python %s，numpy %s；%s" %
           (info["cpu"], info["logical_cpus"], info["python"], info["numpy"], info["os"]),
-          "- 口径：单进程单线程；每次约 2^20 元素批量；重复 %d 次。B/C 均已与验收工作点 `h=0.125, iters=4` 对齐；"
+          "- 口径：单进程单线程；每次约 2^20 元素批量；重复 %d 次。B/C 为两遍 PLA 路线（`h=0.125, iters=4`）的软件；"
+          "D 与硬件 `v2_direct_seed2` 同算法，E/F 与硬件 `v2_online_nat` 同算法（行间向量化、行内按到达顺序逐元素"
+          "累加并移位重归一）；B–F 均在抽样行上与对应 golden 逐位核对。"
           "表中同时给出最快、中位与最慢吞吐，避免单点抖动误导对比。\n" % REPEAT,
           md_table(["实现", "N", "batch", "最快 Melem/s", "中位 Melem/s", "最慢 Melem/s", "ns/elem(最快)", "kvec/s"],
                    [[name_cn[r["impl"]], r["n"], r["batch"], "%.2f" % r["melem_max"],

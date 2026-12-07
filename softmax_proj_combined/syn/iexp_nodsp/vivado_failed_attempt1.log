@@ -1,0 +1,648 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Mon Dec  7 10:52:46 2026
+# Process ID: 65028
+# Current directory: D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp
+# Command line: vivado.exe -mode batch -nojournal -log D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\syn\iexp_nodsp\vivado.log -source D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\scripts\synth.tcl -tclargs D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\syn\iexp_nodsp 5.0 xc7z020clg400-1 0 1.000 FIX_MODE=1
+# Log file: D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/vivado.log
+# Journal file: 
+#-----------------------------------------------------------
+source {D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\scripts\synth.tcl}
+# set outdir   [file normalize [lindex $argv 0]]
+# set period   [lindex $argv 1]
+# set part     [lindex $argv 2]
+# set max_dsp  [lindex $argv 3]
+# set io_delay [lindex $argv 4]
+# set generics [lrange $argv 5 end]
+# set script_dir [file dirname [file normalize [info script]]]
+# set rtl_dir    [file normalize [file join $script_dir .. rtl]]
+# file mkdir $outdir
+# set_param general.maxThreads 4
+# puts "SYNTH_CFG outdir=$outdir period=$period part=$part max_dsp=$max_dsp io_delay=$io_delay generics=$generics"
+SYNTH_CFG outdir=D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp period=5.0 part=xc7z020clg400-1 max_dsp=0 io_delay=1.000 generics=FIX_MODE=1
+# foreach f [lsort [glob -directory $rtl_dir *.v]] { read_verilog $f }
+# set xdc [file join $outdir constraints.xdc]
+# set fh [open $xdc w]
+# puts $fh "create_clock -name clk -period $period \[get_ports clk\]"
+# puts $fh "set_property HD.CLK_SRC BUFGCTRL_X0Y0 \[get_ports clk\]"
+# puts $fh "set_output_delay -clock clk $io_delay \[all_outputs\]"
+# puts $fh "set_input_delay -clock clk -max $io_delay \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# puts $fh "set_input_delay -clock clk -min 0 \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# puts $fh "set_false_path -hold -from \[get_ports {rst_n start s_axis_tvalid s_axis_tlast s_axis_tuser m_axis_tready cfg_N\[*\] cfg_mode\[*\] cfg_h\[*\] cfg_iters\[*\] s_axis_tdata\[*\]}\]"
+# close $fh
+# read_xdc -mode out_of_context $xdc
+# set cmd [list synth_design -top softmax_top -part $part -mode out_of_context -flatten_hierarchy rebuilt]
+# foreach g $generics { lappend cmd -generic $g }
+# if {$max_dsp >= 0} { lappend cmd -max_dsp $max_dsp }
+# puts "SYNTH_CMD $cmd"
+SYNTH_CMD synth_design -top softmax_top -part xc7z020clg400-1 -mode out_of_context -flatten_hierarchy rebuilt -generic FIX_MODE=1 -max_dsp 0
+# eval $cmd
+Command: synth_design -top softmax_top -part xc7z020clg400-1 -mode out_of_context -flatten_hierarchy rebuilt -generic FIX_MODE=1 -max_dsp 0
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Vivado_Tcl 4-287] User specified maximum number of block DSP allowed in design is 0
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: Launching helper process for spawning children vivado processes
+INFO: Helper process launched with PID 73208 
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 937.773 ; gain = 235.344
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'softmax_top' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:33]
+	Parameter FIX_MODE bound to: 1 - type: integer 
+	Parameter FIX_H bound to: -1 - type: integer 
+	Parameter EN_ONLINE bound to: 0 - type: integer 
+	Parameter EN_DIRECT_LUT bound to: 0 - type: integer 
+	Parameter USE_SEED_LUT bound to: 0 - type: integer 
+	Parameter EN_MASK bound to: 0 - type: integer 
+	Parameter EN_TOP1 bound to: 0 - type: integer 
+	Parameter FIFO_AW bound to: 5 - type: integer 
+	Parameter IN_BUF_STYLE bound to: distributed - type: string 
+	Parameter LM bound to: 4 - type: integer 
+	Parameter EN_PLA bound to: 1'b0 
+	Parameter EN_IEXP bound to: 1'b1 
+	Parameter EN_DLUT bound to: 1'b0 
+	Parameter EN_ON_B2 bound to: 1'b0 
+	Parameter EN_ON_NAT bound to: 1'b0 
+	Parameter EN_ANY_ON bound to: 1'b0 
+	Parameter EN_EXP_UNIT bound to: 1'b1 
+	Parameter IB_DW bound to: 8 - type: integer 
+	Parameter FIX_MODE_V bound to: 1 - type: integer 
+	Parameter FIX_H_V bound to: 2'b01 
+	Parameter S_IDLE bound to: 3'b000 
+	Parameter S_LOAD bound to: 3'b001 
+	Parameter S_MAX bound to: 3'b010 
+	Parameter S_EXP bound to: 3'b011 
+	Parameter S_SUM bound to: 3'b100 
+	Parameter S_RECIP bound to: 3'b101 
+	Parameter S_OUT bound to: 3'b110 
+INFO: [Synth 8-6157] synthesizing module 'softmax_exp_unit' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_unit.v:12]
+	Parameter EN_PLA bound to: 1'b0 
+	Parameter EN_IEXP bound to: 1'b1 
+	Parameter EN_DLUT bound to: 1'b0 
+	Parameter EN_ONLINE bound to: 0 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'softmax_sub_clamp' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_sub_clamp.v:17]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_sub_clamp' (1#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_sub_clamp.v:17]
+INFO: [Synth 8-6157] synthesizing module 'softmax_exp_iexp' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_iexp.v:24]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_exp_iexp' (2#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_iexp.v:24]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_exp_unit' (3#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_unit.v:12]
+INFO: [Synth 8-6157] synthesizing module 'softmax_max' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_max.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_max' (4#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_max.v:11]
+INFO: [Synth 8-6157] synthesizing module 'softmax_in_buf' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_in_buf.v:8]
+	Parameter AW bound to: 8 - type: integer 
+	Parameter DW bound to: 8 - type: integer 
+INFO: [Synth 8-5811] Detected attribute (* ram_style  = "distributed" *) on module softmax_in_buf 
+	Parameter RAM_STYLE bound to: distributed - type: string 
+INFO: [Synth 8-6155] done synthesizing module 'softmax_in_buf' (5#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_in_buf.v:8]
+INFO: [Synth 8-6157] synthesizing module 'softmax_recip' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip.v:19]
+	Parameter LM bound to: 4 - type: integer 
+	Parameter USE_SEED_LUT bound to: 0 - type: integer 
+	Parameter R_IDLE bound to: 3'b000 
+	Parameter R_LOD bound to: 3'b001 
+	Parameter R_M1 bound to: 3'b010 
+	Parameter R_M2 bound to: 3'b011 
+	Parameter R_DONE bound to: 3'b100 
+INFO: [Synth 8-5534] Detected attribute (* keep = "true" *) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip.v:30]
+INFO: [Synth 8-5534] Detected attribute (* direct_reset = "no" *) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip.v:40]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_recip' (6#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip.v:19]
+INFO: [Synth 8-6157] synthesizing module 'softmax_mul25' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:20]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_mul25' (7#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:20]
+INFO: [Synth 8-6157] synthesizing module 'softmax_requant' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_requant.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_requant' (8#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_requant.v:11]
+INFO: [Synth 8-6157] synthesizing module 'softmax_out_fifo' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v:10]
+	Parameter DW bound to: 9 - type: integer 
+	Parameter AW bound to: 5 - type: integer 
+INFO: [Synth 8-5534] Detected attribute (* ram_style = "distributed" *) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v:23]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_out_fifo' (9#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v:10]
+WARNING: [Synth 8-6014] Unused sequential element mode_full_q_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:377]
+WARNING: [Synth 8-6014] Unused sequential element any_valid_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:383]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_top' (10#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:33]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[31]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[30]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[29]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[28]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[27]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[26]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[25]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[24]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[23]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[22]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[21]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[20]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[19]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[18]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[17]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[16]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[15]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[14]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[13]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[12]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[11]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[10]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[9]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[8]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[7]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[6]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[5]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[4]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[3]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[2]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[1]
+WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[0]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[49]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[48]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[15]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[14]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[13]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[12]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[11]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[10]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[9]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[8]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[7]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[6]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[5]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[4]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[3]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[2]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[1]
+WARNING: [Synth 8-3331] design softmax_recip has unconnected port mul_p[0]
+WARNING: [Synth 8-3331] design softmax_exp_unit has unconnected port h[1]
+WARNING: [Synth 8-3331] design softmax_exp_unit has unconnected port h[0]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_mode[1]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_mode[0]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_h[2]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port s_axis_tuser
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:09 ; elapsed = 00:00:11 . Memory (MB): peak = 1011.781 ; gain = 309.352
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1011.781 ; gain = 309.352
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1011.781 ; gain = 309.352
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.027 . Memory (MB): peak = 1011.781 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc]
+WARNING: [Designutils 20-1567] Use of 'set_false_path' with '-hold' is not supported by synthesis. The constraint will not be passed to synthesis. [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc:6]
+Finished Parsing XDC File [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/softmax_top_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/softmax_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1115.129 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1115.129 ; gain = 0.000
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'st_reg' in module 'softmax_recip'
+INFO: [Synth 8-5818] HDL ADVISOR - The operator resource <adder> is shared. To prevent sharing consider applying a KEEP on the output of the operator [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:317]
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'softmax_top'
+INFO: [Synth 8-5544] ROM "state" won't be mapped to Block RAM because address size (3) smaller than threshold (5)
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  R_IDLE |                              000 |                              000
+                   R_LOD |                              001 |                              001
+                    R_M1 |                              010 |                              010
+                    R_M2 |                              011 |                              011
+                  R_DONE |                              100 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'st_reg' using encoding 'sequential' in module 'softmax_recip'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  S_IDLE |                          0000001 |                              000
+                  S_LOAD |                          1000000 |                              001
+                   S_MAX |                          0100000 |                              010
+                   S_EXP |                          0010000 |                              011
+                   S_SUM |                          0001000 |                              100
+                 S_RECIP |                          0000100 |                              101
+                   S_OUT |                          0000010 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'softmax_top'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:24 ; elapsed = 00:00:27 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   3 Input     25 Bit       Adders := 1     
+	   2 Input     25 Bit       Adders := 2     
+	   2 Input     24 Bit       Adders := 1     
+	   2 Input     22 Bit       Adders := 1     
+	   3 Input     18 Bit       Adders := 1     
+	   2 Input     14 Bit       Adders := 2     
+	   2 Input     12 Bit       Adders := 3     
+	   2 Input     10 Bit       Adders := 1     
+	   3 Input      9 Bit       Adders := 1     
+	   2 Input      9 Bit       Adders := 1     
+	   3 Input      8 Bit       Adders := 1     
+	   2 Input      8 Bit       Adders := 5     
+	   2 Input      6 Bit       Adders := 3     
+	   2 Input      4 Bit       Adders := 1     
+	   2 Input      3 Bit       Adders := 4     
+	   2 Input      2 Bit       Adders := 1     
++---Registers : 
+	               32 Bit    Registers := 1     
+	               25 Bit    Registers := 5     
+	               24 Bit    Registers := 1     
+	               22 Bit    Registers := 1     
+	               18 Bit    Registers := 1     
+	               17 Bit    Registers := 4     
+	               13 Bit    Registers := 2     
+	               11 Bit    Registers := 1     
+	               10 Bit    Registers := 1     
+	                9 Bit    Registers := 4     
+	                8 Bit    Registers := 9     
+	                6 Bit    Registers := 3     
+	                5 Bit    Registers := 5     
+	                4 Bit    Registers := 4     
+	                3 Bit    Registers := 3     
+	                2 Bit    Registers := 3     
+	                1 Bit    Registers := 45    
++---Multipliers : 
+	                  5x5  Multipliers := 1     
+	                  4x5  Multipliers := 1     
+	                  4x4  Multipliers := 1     
++---Muxes : 
+	   2 Input     25 Bit        Muxes := 2     
+	   5 Input     25 Bit        Muxes := 1     
+	   2 Input     24 Bit        Muxes := 1     
+	   5 Input     24 Bit        Muxes := 1     
+	   3 Input     17 Bit        Muxes := 1     
+	   2 Input     17 Bit        Muxes := 3     
+	   2 Input     16 Bit        Muxes := 1     
+	   2 Input     11 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 4     
+	   2 Input      8 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 3     
+	   5 Input      3 Bit        Muxes := 2     
+	   2 Input      2 Bit        Muxes := 4     
+	   2 Input      1 Bit        Muxes := 16    
+	   5 Input      1 Bit        Muxes := 6     
+	   4 Input      1 Bit        Muxes := 1     
+	   7 Input      1 Bit        Muxes := 10    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Hierarchical Component Statistics 
+---------------------------------------------------------------------------------
+Hierarchical RTL Component report 
+Module softmax_top 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input      8 Bit       Adders := 5     
+	   2 Input      6 Bit       Adders := 1     
++---Registers : 
+	                8 Bit    Registers := 4     
+	                6 Bit    Registers := 1     
+	                4 Bit    Registers := 2     
+	                3 Bit    Registers := 1     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 10    
++---Muxes : 
+	   2 Input     25 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 1     
+	   2 Input      2 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 10    
+	   7 Input      1 Bit        Muxes := 10    
+Module softmax_sub_clamp 
+Detailed RTL Component Info : 
++---Adders : 
+	   3 Input      9 Bit       Adders := 1     
+	   3 Input      8 Bit       Adders := 1     
++---Registers : 
+	               13 Bit    Registers := 2     
+	                1 Bit    Registers := 3     
+Module softmax_exp_iexp 
+Detailed RTL Component Info : 
++---Adders : 
+	   3 Input     25 Bit       Adders := 1     
+	   2 Input     25 Bit       Adders := 1     
+	   2 Input     22 Bit       Adders := 1     
+	   3 Input     18 Bit       Adders := 1     
+	   2 Input     14 Bit       Adders := 2     
+	   2 Input     12 Bit       Adders := 3     
+	   2 Input     10 Bit       Adders := 1     
+	   2 Input      9 Bit       Adders := 1     
++---Registers : 
+	               25 Bit    Registers := 1     
+	               22 Bit    Registers := 1     
+	               18 Bit    Registers := 1     
+	               17 Bit    Registers := 3     
+	               11 Bit    Registers := 1     
+	               10 Bit    Registers := 1     
+	                9 Bit    Registers := 3     
+	                8 Bit    Registers := 1     
+	                5 Bit    Registers := 5     
+	                4 Bit    Registers := 1     
+	                2 Bit    Registers := 2     
+	                1 Bit    Registers := 27    
++---Multipliers : 
+	                  5x5  Multipliers := 1     
+	                  4x5  Multipliers := 1     
+	                  4x4  Multipliers := 1     
++---Muxes : 
+	   3 Input     17 Bit        Muxes := 1     
+	   2 Input     17 Bit        Muxes := 2     
+	   2 Input     16 Bit        Muxes := 1     
+	   2 Input     11 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 4     
+	   2 Input      2 Bit        Muxes := 3     
+	   2 Input      1 Bit        Muxes := 2     
+Module softmax_exp_unit 
+Detailed RTL Component Info : 
++---Muxes : 
+	   2 Input     17 Bit        Muxes := 1     
+Module softmax_max 
+Detailed RTL Component Info : 
++---Registers : 
+	                8 Bit    Registers := 1     
+Module softmax_in_buf 
+Detailed RTL Component Info : 
++---Registers : 
+	                8 Bit    Registers := 1     
+Module softmax_recip 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     25 Bit       Adders := 1     
+	   2 Input     24 Bit       Adders := 1     
+	   2 Input      4 Bit       Adders := 1     
+	   2 Input      3 Bit       Adders := 4     
+	   2 Input      2 Bit       Adders := 1     
++---Registers : 
+	               25 Bit    Registers := 2     
+	               24 Bit    Registers := 1     
+	                4 Bit    Registers := 1     
+	                3 Bit    Registers := 2     
+	                1 Bit    Registers := 1     
++---Muxes : 
+	   2 Input     25 Bit        Muxes := 1     
+	   5 Input     25 Bit        Muxes := 1     
+	   2 Input     24 Bit        Muxes := 1     
+	   5 Input     24 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 3     
+	   5 Input      3 Bit        Muxes := 2     
+	   5 Input      1 Bit        Muxes := 6     
+	   4 Input      1 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 3     
+Module softmax_mul25 
+Detailed RTL Component Info : 
++---Registers : 
+	               32 Bit    Registers := 1     
+	               25 Bit    Registers := 2     
+	               17 Bit    Registers := 1     
+	                8 Bit    Registers := 1     
+Module softmax_requant 
+Detailed RTL Component Info : 
++---Registers : 
+	                8 Bit    Registers := 1     
+	                1 Bit    Registers := 3     
+Module softmax_out_fifo 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input      6 Bit       Adders := 2     
++---Registers : 
+	                9 Bit    Registers := 1     
+	                6 Bit    Registers := 2     
+	                1 Bit    Registers := 1     
++---Muxes : 
+	   2 Input      1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Hierarchical Component Statistics
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+Warning: Parallel synthesis criteria is not met 
+INFO: [Synth 8-4471] merging register 'u_mul/b1_reg[24:0]' into 'u_mul/b1_reg[24:0]' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:40]
+INFO: [Synth 8-4471] merging register 'u_mul/a1_reg[23:0]' into 'u_mul/a1_reg[23:0]' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:39]
+DSP Report: Generating DSP u_mul/p_lo_reg, operation Mode is: (C'+(A2*B2)')'.
+DSP Report: register u_mul/b1_reg is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: register u_mul/a1_reg is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: register u_mul/c2_reg is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: register u_mul/p_lo_reg is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: register u_mul/m_lo_reg is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: operator u_mul/p_lo0 is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: operator u_mul/m_lo0 is absorbed into DSP u_mul/p_lo_reg.
+DSP Report: Generating DSP u_mul/p_hi_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register u_mul/b1_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: register u_mul/bh2_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: register u_mul/a1_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: register u_mul/a2_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: register u_mul/p_hi_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: register u_mul/m_hi_reg is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: operator u_mul/p_hi0 is absorbed into DSP u_mul/p_hi_reg.
+DSP Report: operator u_mul/m_hi0 is absorbed into DSP u_mul/p_hi_reg.
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_mode[1]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_mode[0]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_h[2]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_h[1]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_h[0]
+WARNING: [Synth 8-3331] design softmax_top has unconnected port s_axis_tuser
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_sub.u_sub/n_reg[0]' (FDRE) to 'g_exp.u_exp/g_sub.u_sub/n_reg[4]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_sub.u_sub/n_reg[2]' (FDRE) to 'g_exp.u_exp/g_sub.u_sub/n_reg[4]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_sub.u_sub/n_reg[1]' (FDRE) to 'g_exp.u_exp/g_sub.u_sub/n_reg[4]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_sub.u_sub/n_reg[3]' (FDRE) to 'g_exp.u_exp/g_sub.u_sub/n_reg[4]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_sub.u_sub/n_reg[4] )
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/ll_4_reg[1]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/hh_4_reg[1]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\hh_4_reg[1] )
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[0]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[1]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/t2_6_reg[0]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[1]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[1]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[2]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/t2_6_reg[1]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[2]'
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[2]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/t1_6_reg[3]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\t1_6_reg[3] )
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[25]' (FD) to 'u_mul/c1_reg[26]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[26]' (FD) to 'u_mul/c1_reg[27]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[27]' (FD) to 'u_mul/c1_reg[28]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[28]' (FD) to 'u_mul/c1_reg[29]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[29]' (FD) to 'u_mul/c1_reg[30]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\u_mul/c1_reg[30] )
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[0]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[1]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\rem_1_reg[1] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\sq_5_reg[1] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\rem_2_reg[0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\rem_1_reg[2] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\t1_6_reg[5] )
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:31 ; elapsed = 00:00:35 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-3323] Resources of type DSP have been overutilized. Used = 2, Available = 0. Use report_utilization command for details.
+INFO: [Synth 8-4471] merging register 'u_mul/a1_reg[23:0]' into 'u_mul/a1_reg[23:0]' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:39]
+WARNING: [Synth 8-3936] Found unconnected internal register 'u_mul/b1_reg' and it is trimmed from '25' to '17' bits. [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:40]
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Preliminary Mapping	Report (see note below)
++------------+------------------+----------------+----------------------+--------------------------+
+|Module Name | RTL Object       | Inference      | Size (Depth x Width) | Primitives               | 
++------------+------------------+----------------+----------------------+--------------------------+
+|softmax_top | u_in_buf/mem_reg | User Attribute | 256 x 8              | RAM64X1D x 8	RAM64M x 8	 | 
+|softmax_top | u_fifo/mem_reg   | User Attribute | 32 x 9               | RAM32M x 2	              | 
++------------+------------------+----------------+----------------------+--------------------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+
+DSP: Preliminary Mapping	Report (see note below)
++--------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name   | DSP Mapping           | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++--------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|softmax_mul25 | (C'+(A2*B2)')'        | 24     | 17     | 32     | -      | 42     | 1    | 1    | 1    | -    | -     | 1    | 1    | 
+|softmax_top   | (PCIN>>17)+(A''*B'')' | 24     | 8      | -      | -      | 33     | 2    | 2    | -    | -    | -     | 1    | 1    | 
++--------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:46 ; elapsed = 00:00:52 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[25]' (FD) to 'i_9/u_mul/c2_reg[26]'
+INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[26]' (FD) to 'i_9/u_mul/c2_reg[27]'
+INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[27]' (FD) to 'i_9/u_mul/c2_reg[28]'
+INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[28]' (FD) to 'i_9/u_mul/c2_reg[29]'
+INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[29]' (FD) to 'i_9/u_mul/c2_reg[30]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_9/\u_mul/c2_reg[30] )
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:49 ; elapsed = 00:00:55 . Memory (MB): peak = 1115.129 ; gain = 412.699
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping	Report
++------------+------------------+----------------+----------------------+--------------------------+
+|Module Name | RTL Object       | Inference      | Size (Depth x Width) | Primitives               | 
++------------+------------------+----------------+----------------------+--------------------------+
+|softmax_top | u_in_buf/mem_reg | User Attribute | 256 x 8              | RAM64X1D x 8	RAM64M x 8	 | 
+|softmax_top | u_fifo/mem_reg   | User Attribute | 32 x 9               | RAM32M x 2	              | 
++------------+------------------+----------------+----------------------+--------------------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-3886] merging instance 'g_exp.u_exp/g_iexp.u_iexp/z_1_reg[0]' (FDE) to 'g_exp.u_exp/g_iexp.u_iexp/rem_1_reg[3]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[0]' (FD) to 'u_mul/b1_reg[0]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[1]' (FD) to 'u_mul/b1_reg[1]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[2]' (FD) to 'u_mul/b1_reg[2]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[3]' (FD) to 'u_mul/b1_reg[3]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[4]' (FD) to 'u_mul/b1_reg[4]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[5]' (FD) to 'u_mul/b1_reg[5]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[6]' (FD) to 'u_mul/b1_reg[6]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[7]' (FD) to 'u_mul/b1_reg[7]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[8]' (FD) to 'u_mul/b1_reg[8]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[9]' (FD) to 'u_mul/b1_reg[9]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[10]' (FD) to 'u_mul/b1_reg[10]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[11]' (FD) to 'u_mul/b1_reg[11]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[12]' (FD) to 'u_mul/b1_reg[12]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[13]' (FD) to 'u_mul/b1_reg[13]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[14]' (FD) to 'u_mul/b1_reg[14]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[15]' (FD) to 'u_mul/b1_reg[15]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[16]' (FD) to 'u_mul/b1_reg[16]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[17]' (FDR) to 'u_mul/b1_reg[-1111111111]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[18]' (FDR) to 'u_mul/b1_reg[-1111111110]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[19]' (FDR) to 'u_mul/b1_reg[-1111111109]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[20]' (FDR) to 'u_mul/b1_reg[-1111111108]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[21]' (FDR) to 'u_mul/b1_reg[-1111111107]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[22]' (FDR) to 'u_mul/b1_reg[-1111111106]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[23]' (FDR) to 'u_mul/b1_reg[-1111111105]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[17]' (FD) to 'u_mul/bh2_reg[0]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[18]' (FD) to 'u_mul/bh2_reg[1]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[19]' (FD) to 'u_mul/bh2_reg[2]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c1_reg[24]' (FDR) to 'u_mul/b1_reg[-1111111104]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[20]' (FD) to 'u_mul/bh2_reg[3]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[21]' (FD) to 'u_mul/bh2_reg[4]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[22]' (FD) to 'u_mul/bh2_reg[5]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[23]' (FD) to 'u_mul/bh2_reg[6]'
+INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[24]' (FD) to 'u_mul/bh2_reg[7]'
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:51 ; elapsed = 00:00:58 . Memory (MB): peak = 1149.469 ; gain = 447.039
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:36 ; elapsed = 00:00:53 . Memory (MB): peak = 1149.469 ; gain = 343.691
+INFO: [Common 17-83] Releasing license: Synthesis
+105 Infos, 67 Warnings, 0 Critical Warnings and 1 Errors encountered.
+synth_design failed
+ERROR: [Common 17-69] Command failed: Vivado Synthesis failed
+INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 10:54:06 2026...

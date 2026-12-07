@@ -1,0 +1,117 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_top --nolog -R -testplusarg "STIM=stim.txt" -testplusarg "OUT=rtl_out.txt"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\top_top1_v2_full_mask
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_top/xsim_script.tcl
+# xsim {snap_top} -testplusarg STIM=stim.txt -testplusarg OUT=rtl_out.txt -autoloadwcfg -runall
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+run -all
+CYC mode=0 iters=2 len=1 cyc_min=52 cyc_max=52 per_min=53 per_max=53 cnt=3 s_load=1 s_max=1 s_exp=9 s_sum=1 s_recip=22 s_out=18 per_sum=159 per_cnt=3
+CYC mode=0 iters=2 len=2 cyc_min=55 cyc_max=55 per_min=56 per_max=56 cnt=1 s_load=2 s_max=1 s_exp=10 s_sum=1 s_recip=22 s_out=19 per_sum=56 per_cnt=1
+CYC mode=0 iters=2 len=8 cyc_min=73 cyc_max=73 per_min=74 per_max=74 cnt=168 s_load=8 s_max=1 s_exp=16 s_sum=1 s_recip=22 s_out=25 per_sum=12432 per_cnt=168
+CYC mode=0 iters=2 len=16 cyc_min=97 cyc_max=97 per_min=98 per_max=98 cnt=2 s_load=16 s_max=1 s_exp=24 s_sum=1 s_recip=22 s_out=33 per_sum=196 per_cnt=2
+CYC mode=0 iters=2 len=32 cyc_min=145 cyc_max=145 per_min=146 per_max=146 cnt=1 s_load=32 s_max=1 s_exp=40 s_sum=1 s_recip=22 s_out=49 per_sum=146 per_cnt=1
+CYC mode=0 iters=2 len=47 cyc_min=190 cyc_max=190 per_min=191 per_max=191 cnt=1 s_load=47 s_max=1 s_exp=55 s_sum=1 s_recip=22 s_out=64 per_sum=191 per_cnt=1
+CYC mode=0 iters=2 len=49 cyc_min=196 cyc_max=196 per_min=197 per_max=197 cnt=166 s_load=49 s_max=1 s_exp=57 s_sum=1 s_recip=22 s_out=66 per_sum=32702 per_cnt=166
+CYC mode=0 iters=2 len=64 cyc_min=241 cyc_max=241 per_min=242 per_max=242 cnt=168 s_load=64 s_max=1 s_exp=72 s_sum=1 s_recip=22 s_out=81 per_sum=40656 per_cnt=168
+CYC mode=0 iters=2 len=65 cyc_min=244 cyc_max=244 per_min=245 per_max=245 cnt=1 s_load=65 s_max=1 s_exp=73 s_sum=1 s_recip=22 s_out=82 per_sum=245 per_cnt=1
+CYC mode=0 iters=2 len=89 cyc_min=316 cyc_max=316 per_min=317 per_max=317 cnt=1 s_load=89 s_max=1 s_exp=97 s_sum=1 s_recip=22 s_out=106 per_sum=317 per_cnt=1
+CYC mode=0 iters=2 len=115 cyc_min=394 cyc_max=394 per_min=395 per_max=395 cnt=1 s_load=115 s_max=1 s_exp=123 s_sum=1 s_recip=22 s_out=132 per_sum=395 per_cnt=1
+CYC mode=0 iters=2 len=128 cyc_min=433 cyc_max=433 per_min=434 per_max=434 cnt=166 s_load=128 s_max=1 s_exp=136 s_sum=1 s_recip=22 s_out=145 per_sum=72044 per_cnt=166
+CYC mode=0 iters=2 len=146 cyc_min=487 cyc_max=487 per_min=488 per_max=488 cnt=1 s_load=146 s_max=1 s_exp=154 s_sum=1 s_recip=22 s_out=163 per_sum=488 per_cnt=1
+CYC mode=0 iters=2 len=152 cyc_min=505 cyc_max=505 per_min=506 per_max=506 cnt=2 s_load=152 s_max=1 s_exp=160 s_sum=1 s_recip=22 s_out=169 per_sum=1012 per_cnt=2
+CYC mode=0 iters=2 len=200 cyc_min=649 cyc_max=649 per_min=650 per_max=650 cnt=1 s_load=200 s_max=1 s_exp=208 s_sum=1 s_recip=22 s_out=217 per_sum=650 per_cnt=1
+CYC mode=0 iters=2 len=210 cyc_min=679 cyc_max=679 per_min=680 per_max=680 cnt=1 s_load=210 s_max=1 s_exp=218 s_sum=1 s_recip=22 s_out=227 per_sum=680 per_cnt=1
+CYC mode=0 iters=2 len=256 cyc_min=817 cyc_max=817 per_min=818 per_max=818 cnt=178 s_load=256 s_max=1 s_exp=264 s_sum=1 s_recip=22 s_out=273 per_sum=145604 per_cnt=178
+CYC mode=1 iters=2 len=1 cyc_min=58 cyc_max=58 per_min=59 per_max=59 cnt=2 s_load=1 s_max=1 s_exp=12 s_sum=1 s_recip=22 s_out=21 per_sum=118 per_cnt=2
+CYC mode=1 iters=2 len=2 cyc_min=61 cyc_max=61 per_min=62 per_max=62 cnt=1 s_load=2 s_max=1 s_exp=13 s_sum=1 s_recip=22 s_out=22 per_sum=62 per_cnt=1
+CYC mode=1 iters=2 len=8 cyc_min=79 cyc_max=79 per_min=80 per_max=80 cnt=170 s_load=8 s_max=1 s_exp=19 s_sum=1 s_recip=22 s_out=28 per_sum=13600 per_cnt=170
+CYC mode=1 iters=2 len=16 cyc_min=103 cyc_max=103 per_min=104 per_max=104 cnt=2 s_load=16 s_max=1 s_exp=27 s_sum=1 s_recip=22 s_out=36 per_sum=208 per_cnt=2
+CYC mode=1 iters=2 len=32 cyc_min=151 cyc_max=151 per_min=152 per_max=152 cnt=1 s_load=32 s_max=1 s_exp=43 s_sum=1 s_recip=22 s_out=52 per_sum=152 per_cnt=1
+CYC mode=1 iters=2 len=47 cyc_min=196 cyc_max=196 per_min=197 per_max=197 cnt=1 s_load=47 s_max=1 s_exp=58 s_sum=1 s_recip=22 s_out=67 per_sum=197 per_cnt=1
+CYC mode=1 iters=2 len=49 cyc_min=202 cyc_max=202 per_min=203 per_max=203 cnt=168 s_load=49 s_max=1 s_exp=60 s_sum=1 s_recip=22 s_out=69 per_sum=34104 per_cnt=168
+CYC mode=1 iters=2 len=64 cyc_min=247 cyc_max=247 per_min=248 per_max=248 cnt=168 s_load=64 s_max=1 s_exp=75 s_sum=1 s_recip=22 s_out=84 per_sum=41664 per_cnt=168
+CYC mode=1 iters=2 len=65 cyc_min=250 cyc_max=250 per_min=251 per_max=251 cnt=1 s_load=65 s_max=1 s_exp=76 s_sum=1 s_recip=22 s_out=85 per_sum=251 per_cnt=1
+CYC mode=1 iters=2 len=89 cyc_min=322 cyc_max=322 per_min=323 per_max=323 cnt=1 s_load=89 s_max=1 s_exp=100 s_sum=1 s_recip=22 s_out=109 per_sum=323 per_cnt=1
+CYC mode=1 iters=2 len=115 cyc_min=400 cyc_max=400 per_min=401 per_max=401 cnt=1 s_load=115 s_max=1 s_exp=126 s_sum=1 s_recip=22 s_out=135 per_sum=401 per_cnt=1
+CYC mode=1 iters=2 len=128 cyc_min=439 cyc_max=439 per_min=440 per_max=440 cnt=167 s_load=128 s_max=1 s_exp=139 s_sum=1 s_recip=22 s_out=148 per_sum=73480 per_cnt=167
+CYC mode=1 iters=2 len=146 cyc_min=493 cyc_max=493 per_min=494 per_max=494 cnt=1 s_load=146 s_max=1 s_exp=157 s_sum=1 s_recip=22 s_out=166 per_sum=494 per_cnt=1
+CYC mode=1 iters=2 len=152 cyc_min=511 cyc_max=511 per_min=512 per_max=512 cnt=2 s_load=152 s_max=1 s_exp=163 s_sum=1 s_recip=22 s_out=172 per_sum=1024 per_cnt=2
+CYC mode=1 iters=2 len=200 cyc_min=655 cyc_max=655 per_min=656 per_max=656 cnt=1 s_load=200 s_max=1 s_exp=211 s_sum=1 s_recip=22 s_out=220 per_sum=656 per_cnt=1
+CYC mode=1 iters=2 len=210 cyc_min=685 cyc_max=685 per_min=686 per_max=686 cnt=1 s_load=210 s_max=1 s_exp=221 s_sum=1 s_recip=22 s_out=230 per_sum=686 per_cnt=1
+CYC mode=1 iters=2 len=236 cyc_min=763 cyc_max=763 per_min=764 per_max=764 cnt=1 s_load=236 s_max=1 s_exp=247 s_sum=1 s_recip=22 s_out=256 per_sum=764 per_cnt=1
+CYC mode=1 iters=2 len=256 cyc_min=823 cyc_max=823 per_min=824 per_max=824 cnt=175 s_load=256 s_max=1 s_exp=267 s_sum=1 s_recip=22 s_out=276 per_sum=144200 per_cnt=175
+CYC mode=2 iters=1 len=1 cyc_min=32 cyc_max=32 per_min=33 per_max=33 cnt=1 s_load=1 s_max=1 s_exp=4 s_sum=1 s_recip=12 s_out=13 per_sum=33 per_cnt=1
+CYC mode=2 iters=1 len=8 cyc_min=53 cyc_max=53 per_min=54 per_max=54 cnt=168 s_load=8 s_max=1 s_exp=11 s_sum=1 s_recip=12 s_out=20 per_sum=9072 per_cnt=168
+CYC mode=2 iters=1 len=16 cyc_min=77 cyc_max=77 per_min=78 per_max=78 cnt=2 s_load=16 s_max=1 s_exp=19 s_sum=1 s_recip=12 s_out=28 per_sum=156 per_cnt=2
+CYC mode=2 iters=1 len=49 cyc_min=176 cyc_max=176 per_min=177 per_max=177 cnt=168 s_load=49 s_max=1 s_exp=52 s_sum=1 s_recip=12 s_out=61 per_sum=29736 per_cnt=168
+CYC mode=2 iters=1 len=64 cyc_min=221 cyc_max=221 per_min=222 per_max=222 cnt=167 s_load=64 s_max=1 s_exp=67 s_sum=1 s_recip=12 s_out=76 per_sum=37074 per_cnt=167
+CYC mode=2 iters=1 len=128 cyc_min=413 cyc_max=413 per_min=414 per_max=414 cnt=167 s_load=128 s_max=1 s_exp=131 s_sum=1 s_recip=12 s_out=140 per_sum=69138 per_cnt=167
+CYC mode=2 iters=1 len=152 cyc_min=485 cyc_max=485 per_min=486 per_max=486 cnt=5 s_load=152 s_max=1 s_exp=155 s_sum=1 s_recip=12 s_out=164 per_sum=2430 per_cnt=5
+CYC mode=2 iters=1 len=236 cyc_min=737 cyc_max=737 per_min=738 per_max=738 cnt=5 s_load=236 s_max=1 s_exp=239 s_sum=1 s_recip=12 s_out=248 per_sum=3690 per_cnt=5
+CYC mode=2 iters=1 len=256 cyc_min=797 cyc_max=797 per_min=798 per_max=798 cnt=166 s_load=256 s_max=1 s_exp=259 s_sum=1 s_recip=12 s_out=268 per_sum=132468 per_cnt=166
+CYC mode=2 iters=2 len=1 cyc_min=42 cyc_max=42 per_min=43 per_max=43 cnt=4 s_load=1 s_max=1 s_exp=4 s_sum=1 s_recip=22 s_out=13 per_sum=172 per_cnt=4
+CYC mode=2 iters=2 len=2 cyc_min=45 cyc_max=45 per_min=46 per_max=46 cnt=2 s_load=2 s_max=1 s_exp=5 s_sum=1 s_recip=22 s_out=14 per_sum=92 per_cnt=2
+CYC mode=2 iters=2 len=8 cyc_min=63 cyc_max=63 per_min=64 per_max=64 cnt=170 s_load=8 s_max=1 s_exp=11 s_sum=1 s_recip=22 s_out=20 per_sum=10880 per_cnt=170
+CYC mode=2 iters=2 len=16 cyc_min=87 cyc_max=87 per_min=88 per_max=88 cnt=4 s_load=16 s_max=1 s_exp=19 s_sum=1 s_recip=22 s_out=28 per_sum=352 per_cnt=4
+CYC mode=2 iters=2 len=32 cyc_min=135 cyc_max=135 per_min=136 per_max=136 cnt=2 s_load=32 s_max=1 s_exp=35 s_sum=1 s_recip=22 s_out=44 per_sum=272 per_cnt=2
+CYC mode=2 iters=2 len=47 cyc_min=180 cyc_max=180 per_min=181 per_max=181 cnt=2 s_load=47 s_max=1 s_exp=50 s_sum=1 s_recip=22 s_out=59 per_sum=362 per_cnt=2
+CYC mode=2 iters=2 len=49 cyc_min=186 cyc_max=186 per_min=187 per_max=187 cnt=167 s_load=49 s_max=1 s_exp=52 s_sum=1 s_recip=22 s_out=61 per_sum=31229 per_cnt=167
+CYC mode=2 iters=2 len=64 cyc_min=231 cyc_max=231 per_min=232 per_max=232 cnt=174 s_load=64 s_max=1 s_exp=67 s_sum=1 s_recip=22 s_out=76 per_sum=40368 per_cnt=174
+CYC mode=2 iters=2 len=65 cyc_min=234 cyc_max=234 per_min=235 per_max=235 cnt=2 s_load=65 s_max=1 s_exp=68 s_sum=1 s_recip=22 s_out=77 per_sum=470 per_cnt=2
+CYC mode=2 iters=2 len=89 cyc_min=306 cyc_max=306 per_min=307 per_max=307 cnt=2 s_load=89 s_max=1 s_exp=92 s_sum=1 s_recip=22 s_out=101 per_sum=614 per_cnt=2
+CYC mode=2 iters=2 len=115 cyc_min=384 cyc_max=384 per_min=385 per_max=385 cnt=2 s_load=115 s_max=1 s_exp=118 s_sum=1 s_recip=22 s_out=127 per_sum=770 per_cnt=2
+CYC mode=2 iters=2 len=128 cyc_min=423 cyc_max=423 per_min=424 per_max=424 cnt=167 s_load=128 s_max=1 s_exp=131 s_sum=1 s_recip=22 s_out=140 per_sum=70808 per_cnt=167
+CYC mode=2 iters=2 len=146 cyc_min=477 cyc_max=477 per_min=478 per_max=478 cnt=2 s_load=146 s_max=1 s_exp=149 s_sum=1 s_recip=22 s_out=158 per_sum=956 per_cnt=2
+CYC mode=2 iters=2 len=152 cyc_min=495 cyc_max=495 per_min=496 per_max=496 cnt=4 s_load=152 s_max=1 s_exp=155 s_sum=1 s_recip=22 s_out=164 per_sum=1984 per_cnt=4
+CYC mode=2 iters=2 len=200 cyc_min=639 cyc_max=639 per_min=640 per_max=640 cnt=2 s_load=200 s_max=1 s_exp=203 s_sum=1 s_recip=22 s_out=212 per_sum=1280 per_cnt=2
+CYC mode=2 iters=2 len=210 cyc_min=669 cyc_max=669 per_min=670 per_max=670 cnt=2 s_load=210 s_max=1 s_exp=213 s_sum=1 s_recip=22 s_out=222 per_sum=1340 per_cnt=2
+CYC mode=2 iters=2 len=236 cyc_min=747 cyc_max=747 per_min=748 per_max=748 cnt=1 s_load=236 s_max=1 s_exp=239 s_sum=1 s_recip=22 s_out=248 per_sum=748 per_cnt=1
+CYC mode=2 iters=2 len=256 cyc_min=807 cyc_max=807 per_min=808 per_max=808 cnt=183 s_load=256 s_max=1 s_exp=259 s_sum=1 s_recip=22 s_out=268 per_sum=147864 per_cnt=183
+CYC mode=3 iters=1 len=1 cyc_min=32 cyc_max=32 per_min=33 per_max=33 cnt=3 s_load=1 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=14 per_sum=99 per_cnt=3
+CYC mode=3 iters=1 len=8 cyc_min=43 cyc_max=46 per_min=44 per_max=47 cnt=169 s_load=8 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=21 per_sum=7874 per_cnt=169
+CYC mode=3 iters=1 len=16 cyc_min=62 cyc_max=62 per_min=63 per_max=63 cnt=1 s_load=16 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=29 per_sum=63 per_cnt=1
+CYC mode=3 iters=1 len=49 cyc_min=125 cyc_max=128 per_min=126 per_max=129 cnt=167 s_load=49 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=62 per_sum=21476 per_cnt=167
+CYC mode=3 iters=1 len=64 cyc_min=155 cyc_max=158 per_min=156 per_max=159 cnt=171 s_load=64 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=77 per_sum=27126 per_cnt=171
+CYC mode=3 iters=1 len=128 cyc_min=283 cyc_max=286 per_min=284 per_max=287 cnt=170 s_load=128 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=141 per_sum=48735 per_cnt=170
+CYC mode=3 iters=1 len=152 cyc_min=334 cyc_max=334 per_min=335 per_max=335 cnt=1 s_load=152 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=165 per_sum=335 per_cnt=1
+CYC mode=3 iters=1 len=236 cyc_min=502 cyc_max=502 per_min=503 per_max=503 cnt=3 s_load=236 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=249 per_sum=1509 per_cnt=3
+CYC mode=3 iters=1 len=256 cyc_min=539 cyc_max=542 per_min=540 per_max=543 cnt=168 s_load=256 s_max=4 s_exp=0 s_sum=1 s_recip=12 s_out=269 per_sum=91163 per_cnt=168
+CYC mode=3 iters=2 len=1 cyc_min=39 cyc_max=42 per_min=40 per_max=43 cnt=3 s_load=1 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=14 per_sum=126 per_cnt=3
+CYC mode=3 iters=2 len=2 cyc_min=43 cyc_max=44 per_min=44 per_max=45 cnt=2 s_load=2 s_max=3 s_exp=0 s_sum=1 s_recip=22 s_out=15 per_sum=89 per_cnt=2
+CYC mode=3 iters=2 len=8 cyc_min=53 cyc_max=56 per_min=54 per_max=57 cnt=170 s_load=8 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=21 per_sum=9629 per_cnt=170
+CYC mode=3 iters=2 len=16 cyc_min=72 cyc_max=72 per_min=73 per_max=73 cnt=4 s_load=16 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=29 per_sum=292 per_cnt=4
+CYC mode=3 iters=2 len=32 cyc_min=104 cyc_max=104 per_min=105 per_max=105 cnt=2 s_load=32 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=45 per_sum=210 per_cnt=2
+CYC mode=3 iters=2 len=47 cyc_min=134 cyc_max=134 per_min=135 per_max=135 cnt=2 s_load=47 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=60 per_sum=270 per_cnt=2
+CYC mode=3 iters=2 len=49 cyc_min=135 cyc_max=138 per_min=136 per_max=139 cnt=168 s_load=49 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=62 per_sum=23288 per_cnt=168
+CYC mode=3 iters=2 len=64 cyc_min=165 cyc_max=168 per_min=166 per_max=169 cnt=169 s_load=64 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=77 per_sum=28498 per_cnt=169
+CYC mode=3 iters=2 len=65 cyc_min=170 cyc_max=170 per_min=171 per_max=171 cnt=2 s_load=65 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=78 per_sum=342 per_cnt=2
+CYC mode=3 iters=2 len=89 cyc_min=218 cyc_max=218 per_min=219 per_max=219 cnt=2 s_load=89 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=102 per_sum=438 per_cnt=2
+CYC mode=3 iters=2 len=115 cyc_min=270 cyc_max=270 per_min=271 per_max=271 cnt=2 s_load=115 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=128 per_sum=542 per_cnt=2
+CYC mode=3 iters=2 len=128 cyc_min=293 cyc_max=296 per_min=294 per_max=297 cnt=166 s_load=128 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=141 per_sum=49245 per_cnt=166
+CYC mode=3 iters=2 len=146 cyc_min=332 cyc_max=332 per_min=333 per_max=333 cnt=2 s_load=146 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=159 per_sum=666 per_cnt=2
+CYC mode=3 iters=2 len=152 cyc_min=343 cyc_max=344 per_min=344 per_max=345 cnt=5 s_load=152 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=165 per_sum=1724 per_cnt=5
+CYC mode=3 iters=2 len=200 cyc_min=440 cyc_max=440 per_min=441 per_max=441 cnt=2 s_load=200 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=213 per_sum=882 per_cnt=2
+CYC mode=3 iters=2 len=210 cyc_min=460 cyc_max=460 per_min=461 per_max=461 cnt=2 s_load=210 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=223 per_sum=922 per_cnt=2
+CYC mode=3 iters=2 len=236 cyc_min=512 cyc_max=512 per_min=513 per_max=513 cnt=2 s_load=236 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=249 per_sum=1026 per_cnt=2
+CYC mode=3 iters=2 len=256 cyc_min=549 cyc_max=552 per_min=550 per_max=553 cnt=184 s_load=256 s_max=4 s_exp=0 s_sum=1 s_recip=22 s_out=269 per_sum=101685 per_cnt=184
+COVER pla h=0 seg_hit=0 seg_total=16
+COVER pla h=1 seg_hit=0 seg_total=32
+COVER pla h=2 seg_hit=0 seg_total=64
+COVER pla h=3 seg_hit=128 seg_total=128
+COVER iexp z_hit=24 z_total=24
+COVER dlut d_hit=95 d_total=95
+COVER online renorm_events=1935 renorm_max_shift=46
+COVER clamp_events=108248 sat_events=159 sat_cnt_port=159 prot_events=0 prot_events_mask=44 mask_events=121948 allmask_frames=44 nr_checks=6628
+COVER top1 t1_frames=1522 t1_raise=1431 t1_lower=1700 t1_k_errs=0
+SUMMARY vectors=6628 bad_vectors=0 elems=678939 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0
+RESULT: PASS
+$finish called at time : 10742627500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" Line 483
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:01:02 . Memory (MB): peak = 223.957 ; gain = 0.000
+exit
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 10:36:34 2026...

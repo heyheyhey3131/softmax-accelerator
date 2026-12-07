@@ -14,12 +14,12 @@ source v2_nat_n8.tcl
 ## open_saif v2_nat_n8.saif
 ## log_saif [get_objects -r /tb_softmax_top/dut/*]
 ## run all
-CYC mode=3 iters=2 len=8 cyc_min=54 cyc_max=54 per_min=55 per_max=55 cnt=600 s_load=0 s_max=0 s_exp=0 s_sum=0 s_recip=0 s_out=0
+CYC mode=3 iters=2 len=8 cyc_min=54 cyc_max=54 per_min=55 per_max=55 cnt=600 s_load=0 s_max=0 s_exp=0 s_sum=0 s_recip=0 s_out=0 per_sum=32945 per_cnt=599
 COVER sat_events=22 sat_cnt_port=22
-SUMMARY vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0
+SUMMARY vectors=600 bad_vectors=0 elems=4800 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0
 RESULT: PASS
-$finish called at time : 165237500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" Line 419
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:10 . Memory (MB): peak = 223.738 ; gain = 0.000
+$finish called at time : 165237500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" Line 483
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:10 . Memory (MB): peak = 224.855 ; gain = 0.000
 ## close_saif
 ## quit
-INFO: [Common 17-206] Exiting xsim at Sun Dec  6 22:35:23 2026...
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 11:35:09 2026...

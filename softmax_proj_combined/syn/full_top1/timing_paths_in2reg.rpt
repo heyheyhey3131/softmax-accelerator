@@ -1,0 +1,249 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
+| Date         : Mon Dec  7 11:15:52 2026
+| Host         : ILFONVTE running 64-bit major release  (build 9200)
+| Command      : report_timing -setup -from {{cfg_N[0]} {cfg_N[1]} {cfg_N[2]} {cfg_N[3]} {cfg_N[4]} {cfg_N[5]} {cfg_N[6]} {cfg_N[7]} {cfg_N[8]} {cfg_N[9]} {cfg_h[0]} {cfg_h[1]} {cfg_h[2]} {cfg_iters[0]} {cfg_iters[1]} {cfg_iters[2]} {cfg_mode[0]} {cfg_mode[1]} m_axis_tready rst_n {s_axis_tdata[0]} {s_axis_tdata[1]} {s_axis_tdata[2]} {s_axis_tdata[3]} {s_axis_tdata[4]} {s_axis_tdata[5]} {s_axis_tdata[6]} {s_axis_tdata[7]} s_axis_tlast s_axis_tuser s_axis_tvalid start} -to [all_registers] -max_paths 5 -nworst 1 -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/full_top1/timing_paths_in2reg.rpt
+| Design       : softmax_top
+| Device       : 7z020-clg400
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             1.081ns  (required time - arrival time)
+  Source:                 cfg_N[5]
+                            (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            wr_is_last_reg/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        4.406ns  (logic 0.846ns (19.200%)  route 3.560ns (80.800%))
+  Logic Levels:           5  (LUT5=1 LUT6=4)
+  Input Delay:            1.000ns
+  Clock Path Skew:        1.494ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.494ns = ( 6.494 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                         input delay                  1.000     1.000    
+                                                      0.000     1.000 f  cfg_N[5] (IN)
+                         net (fo=2, unset)            0.973     1.973    cfg_N[5]
+    SLICE_X33Y39         LUT6 (Prop_lut6_I5_O)        0.124     2.097 r  n_last_cfg[7]_i_2/O
+                         net (fo=5, routed)           0.943     3.040    n_last_cfg[7]_i_2_n_0
+    SLICE_X34Y39         LUT5 (Prop_lut5_I3_O)        0.146     3.186 f  n_last_cfg[4]_i_2/O
+                         net (fo=7, routed)           0.634     3.820    n_last_cfg[4]_i_2_n_0
+    SLICE_X34Y40         LUT6 (Prop_lut6_I5_O)        0.328     4.148 f  wr_is_last_i_9/O
+                         net (fo=1, routed)           0.607     4.755    wr_is_last_i_9_n_0
+    SLICE_X34Y39         LUT6 (Prop_lut6_I0_O)        0.124     4.879 f  wr_is_last_i_4/O
+                         net (fo=1, routed)           0.403     5.282    wr_is_last_i_4_n_0
+    SLICE_X35Y39         LUT6 (Prop_lut6_I2_O)        0.124     5.406 r  wr_is_last_i_1/O
+                         net (fo=1, routed)           0.000     5.406    wr_is_last_i_1_n_0
+    SLICE_X35Y39         FDRE                                         r  wr_is_last_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=745, unset)          1.494     6.494    clk
+    SLICE_X35Y39         FDRE                                         r  wr_is_last_reg/C
+                         clock pessimism              0.000     6.494    
+                         clock uncertainty           -0.035     6.459    
+    SLICE_X35Y39         FDRE (Setup_fdre_C_D)        0.029     6.488    wr_is_last_reg
+  -------------------------------------------------------------------
+                         required time                          6.488    
+                         arrival time                          -5.406    
+  -------------------------------------------------------------------
+                         slack                                  1.081    
+
+Slack (MET) :             1.593ns  (required time - arrival time)
+  Source:                 rst_n
+                            (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            g_exp.u_exp/g_iexp.u_iexp/vld_7_reg/R
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.398ns  (logic 0.124ns (3.649%)  route 3.274ns (96.351%))
+  Logic Levels:           1  (LUT1=1)
+  Input Delay:            1.000ns
+  Clock Path Skew:        1.550ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.550ns = ( 6.550 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                         input delay                  1.000     1.000    
+                                                      0.000     1.000 f  rst_n (IN)
+                         net (fo=0)                   0.973     1.973    g_exp.u_exp/rst_n
+    SLICE_X40Y39         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=88, routed)          2.301     4.398    g_exp.u_exp/g_iexp.u_iexp/last_o_reg_0
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_7_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=745, unset)          1.550     6.550    g_exp.u_exp/g_iexp.u_iexp/clk
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_7_reg/C
+                         clock pessimism              0.000     6.550    
+                         clock uncertainty           -0.035     6.515    
+    SLICE_X54Y38         FDRE (Setup_fdre_C_R)       -0.524     5.991    g_exp.u_exp/g_iexp.u_iexp/vld_7_reg
+  -------------------------------------------------------------------
+                         required time                          5.991    
+                         arrival time                          -4.398    
+  -------------------------------------------------------------------
+                         slack                                  1.593    
+
+Slack (MET) :             1.593ns  (required time - arrival time)
+  Source:                 rst_n
+                            (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            g_exp.u_exp/g_iexp.u_iexp/vld_8_reg/R
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.398ns  (logic 0.124ns (3.649%)  route 3.274ns (96.351%))
+  Logic Levels:           1  (LUT1=1)
+  Input Delay:            1.000ns
+  Clock Path Skew:        1.550ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.550ns = ( 6.550 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                         input delay                  1.000     1.000    
+                                                      0.000     1.000 f  rst_n (IN)
+                         net (fo=0)                   0.973     1.973    g_exp.u_exp/rst_n
+    SLICE_X40Y39         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=88, routed)          2.301     4.398    g_exp.u_exp/g_iexp.u_iexp/last_o_reg_0
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_8_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=745, unset)          1.550     6.550    g_exp.u_exp/g_iexp.u_iexp/clk
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_8_reg/C
+                         clock pessimism              0.000     6.550    
+                         clock uncertainty           -0.035     6.515    
+    SLICE_X54Y38         FDRE (Setup_fdre_C_R)       -0.524     5.991    g_exp.u_exp/g_iexp.u_iexp/vld_8_reg
+  -------------------------------------------------------------------
+                         required time                          5.991    
+                         arrival time                          -4.398    
+  -------------------------------------------------------------------
+                         slack                                  1.593    
+
+Slack (MET) :             1.593ns  (required time - arrival time)
+  Source:                 rst_n
+                            (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            g_exp.u_exp/g_iexp.u_iexp/vld_o_reg/R
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.398ns  (logic 0.124ns (3.649%)  route 3.274ns (96.351%))
+  Logic Levels:           1  (LUT1=1)
+  Input Delay:            1.000ns
+  Clock Path Skew:        1.550ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.550ns = ( 6.550 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                         input delay                  1.000     1.000    
+                                                      0.000     1.000 f  rst_n (IN)
+                         net (fo=0)                   0.973     1.973    g_exp.u_exp/rst_n
+    SLICE_X40Y39         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=88, routed)          2.301     4.398    g_exp.u_exp/g_iexp.u_iexp/last_o_reg_0
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_o_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=745, unset)          1.550     6.550    g_exp.u_exp/g_iexp.u_iexp/clk
+    SLICE_X54Y38         FDRE                                         r  g_exp.u_exp/g_iexp.u_iexp/vld_o_reg/C
+                         clock pessimism              0.000     6.550    
+                         clock uncertainty           -0.035     6.515    
+    SLICE_X54Y38         FDRE (Setup_fdre_C_R)       -0.524     5.991    g_exp.u_exp/g_iexp.u_iexp/vld_o_reg
+  -------------------------------------------------------------------
+                         required time                          5.991    
+                         arrival time                          -4.398    
+  -------------------------------------------------------------------
+                         slack                                  1.593    
+
+Slack (MET) :             1.902ns  (required time - arrival time)
+  Source:                 rst_n
+                            (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            err_tlast_reg/R
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        3.126ns  (logic 0.124ns (3.966%)  route 3.002ns (96.034%))
+  Logic Levels:           1  (LUT1=1)
+  Input Delay:            1.000ns
+  Clock Path Skew:        1.493ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.493ns = ( 6.493 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                         input delay                  1.000     1.000    
+                                                      0.000     1.000 f  rst_n (IN)
+                         net (fo=0)                   0.973     1.973    g_exp.u_exp/rst_n
+    SLICE_X40Y39         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=88, routed)          2.029     4.126    g_exp.u_exp_n_0
+    SLICE_X37Y39         FDRE                                         r  err_tlast_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=745, unset)          1.493     6.493    clk
+    SLICE_X37Y39         FDRE                                         r  err_tlast_reg/C
+                         clock pessimism              0.000     6.493    
+                         clock uncertainty           -0.035     6.458    
+    SLICE_X37Y39         FDRE (Setup_fdre_C_R)       -0.429     6.029    err_tlast_reg
+  -------------------------------------------------------------------
+                         required time                          6.029    
+                         arrival time                          -4.126    
+  -------------------------------------------------------------------
+                         slack                                  1.902    
+
+
+
+

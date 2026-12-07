@@ -1,1 +1,14 @@
 [limitations] -> results/limitations.md, adversarial_check.csv, pv_error.csv
+[top1_eval] N=8 uniform done
+[top1_eval] N=8 attn done
+[top1_eval] N=8 neartie done
+[top1_eval] N=64 uniform done
+[top1_eval] N=64 attn done
+[top1_eval] N=64 neartie done
+[top1_eval] N=128 uniform done
+[top1_eval] N=128 attn done
+[top1_eval] N=128 neartie done
+[top1_eval] N=256 uniform done
+[top1_eval] N=256 attn done
+[top1_eval] N=256 neartie done
+[top1_eval] scheme B: strict top-1 min 100.00%, MAX 1.0000 LSB, tie-broken rows 14962; scheme A MAX 1.0323 LSB; pre-rounding error of touched elements <= 0.00089 LSB -> results/top1_eval.md (OK)

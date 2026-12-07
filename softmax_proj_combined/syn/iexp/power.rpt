@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Sun Dec  6 21:57:14 2026
+| Date             : Mon Dec  7 10:52:42 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp/power.rpt
 | Design           : softmax_top
@@ -30,7 +30,7 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.120        |
+| Total On-Chip Power (W)  | 0.121        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
 | Dynamic (W)              | 0.018        |
@@ -53,18 +53,18 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.010 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |     1207 |       --- |             --- |
-|   LUT as Logic           |     0.001 |      460 |     53200 |            0.86 |
+| Slice Logic              |     0.002 |     1208 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      463 |     53200 |            0.87 |
 |   CARRY4                 |    <0.001 |       61 |     13300 |            0.46 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   Register               |    <0.001 |      493 |    106400 |            0.46 |
 |   Others                 |     0.000 |       18 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        3 |     17400 |            0.02 |
 |   F7/F8 Muxes            |     0.000 |        1 |     53200 |           <0.01 |
-| Signals                  |     0.002 |      872 |       --- |             --- |
+| Signals                  |     0.002 |      879 |       --- |             --- |
 | DSPs                     |     0.004 |        2 |       220 |            0.91 |
 | Static Power             |     0.103 |          |           |                 |
-| Total                    |     0.120 |          |           |                 |
+| Total                    |     0.121 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 

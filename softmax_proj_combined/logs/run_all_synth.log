@@ -1,42 +1,53 @@
-[synth 21:50:10] part=xc7z020clg400-1 vivado=2019.2 running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0', 'v2_direct_seed2', 'v2_direct_mask', 'v2_online_nat', 'v2_online_nat_mask', 'v2_full', 'v2_full_mask', 'v2_direct_p4p0', 'v2_online_nat_p4p0'] (3 parallel jobs)
-[synth 21:53:22] full               finished rc=0 in 192s
-[synth 21:53:35] pla_h1             finished rc=0 in 180s
-[synth 21:54:03] pla_h0p5           finished rc=0 in 182s
-[synth 21:56:26] pla_h0p25          finished rc=0 in 184s
-[synth 21:56:51] pla_h0p125         finished rc=0 in 184s
-[synth 21:57:16] iexp               finished rc=0 in 184s
-[synth 22:00:05] full_online        finished rc=0 in 218s
-[synth 22:01:35] pla_h0p5_nodsp     finished rc=0 in 284s
-[synth 22:02:15] iexp_nodsp         finished rc=0 in 298s
-[synth 22:04:00] full_p4p0          finished rc=0 in 236s
-[synth 22:05:34] full_p3p5          finished rc=0 in 238s
-[synth 22:06:39] full_p3p0          finished rc=0 in 264s
-[synth 22:07:10] v2_direct_seed2    finished rc=0 in 189s
-[synth 22:08:51] v2_direct_mask     finished rc=0 in 198s
-[synth 22:10:54] v2_online_nat_mask finished rc=0 in 224s
-[synth 22:12:34] v2_online_nat      finished rc=0 in 355s
-[synth 22:12:54] v2_full            finished rc=0 in 243s
-[synth 22:15:03] v2_full_mask       finished rc=0 in 249s
-[synth 22:16:24] v2_direct_p4p0     finished rc=0 in 230s
-[synth 22:17:23] v2_online_nat_p4p0 finished rc=0 in 264s
-[synth 22:17:23] full               T=5.00ns OOC_WNS=+0.685 INT_WNS=+0.685 WHS=+0.091 LUT=693 FF=614 DSP=3 P=0.125W (dyn 0.022W) MET
-[synth 22:17:23] pla_h1             T=5.00ns OOC_WNS=+0.828 INT_WNS=+0.910 WHS=+0.083 LUT=349 FF=381 DSP=3 P=0.118W (dyn 0.015W) MET
-[synth 22:17:23] pla_h0p5           T=5.00ns OOC_WNS=+0.647 INT_WNS=+0.657 WHS=+0.091 LUT=354 FF=387 DSP=3 P=0.118W (dyn 0.015W) MET
-[synth 22:17:23] pla_h0p25          T=5.00ns OOC_WNS=+0.823 INT_WNS=+0.935 WHS=+0.088 LUT=357 FF=386 DSP=3 P=0.118W (dyn 0.015W) MET
-[synth 22:17:23] pla_h0p125         T=5.00ns OOC_WNS=+0.479 INT_WNS=+0.479 WHS=+0.043 LUT=378 FF=385 DSP=3 P=0.118W (dyn 0.015W) MET
-[synth 22:17:23] iexp               T=5.00ns OOC_WNS=+0.827 INT_WNS=+0.888 WHS=+0.034 LUT=519 FF=493 DSP=2 P=0.12W (dyn 0.018W) MET
-[synth 22:17:23] full_online        T=5.00ns OOC_WNS=+0.364 INT_WNS=+0.364 WHS=+0.056 LUT=923 FF=724 DSP=3 P=0.129W (dyn 0.026W) MET
-[synth 22:17:23] pla_h0p5_nodsp     T=5.00ns OOC_WNS=-3.725 INT_WNS=-3.725 WHS=+0.086 LUT=1206 FF=652 DSP=0 P=0.149W (dyn 0.046W) VIOLATED
-[synth 22:17:23] iexp_nodsp         T=5.00ns OOC_WNS=-3.351 INT_WNS=-3.351 WHS=+0.081 LUT=1297 FF=716 DSP=0 P=0.15W (dyn 0.047W) VIOLATED
-[synth 22:17:23] full_p4p0          T=4.00ns OOC_WNS=+0.005 INT_WNS=+0.123 WHS=+0.081 LUT=702 FF=665 DSP=3 P=0.133W (dyn 0.03W) MET
-[synth 22:17:23] full_p3p5          T=3.50ns OOC_WNS=-0.425 INT_WNS=-0.425 WHS=+0.100 LUT=712 FF=647 DSP=3 P=0.137W (dyn 0.034W) VIOLATED
-[synth 22:17:23] full_p3p0          T=3.00ns OOC_WNS=-0.807 INT_WNS=-0.517 WHS=+0.023 LUT=731 FF=647 DSP=3 P=0.142W (dyn 0.039W) VIOLATED
-[synth 22:17:23] v2_direct_seed2    T=5.00ns OOC_WNS=+0.502 INT_WNS=+0.502 WHS=+0.080 LUT=425 FF=304 DSP=2 P=0.116W (dyn 0.014W) MET
-[synth 22:17:23] v2_direct_mask     T=5.00ns OOC_WNS=+0.655 INT_WNS=+0.655 WHS=+0.047 LUT=425 FF=305 DSP=2 P=0.116W (dyn 0.014W) MET
-[synth 22:17:23] v2_online_nat      T=5.00ns OOC_WNS=+0.270 INT_WNS=+0.270 WHS=+0.072 LUT=567 FF=398 DSP=2 P=0.119W (dyn 0.016W) MET
-[synth 22:17:23] v2_online_nat_mask T=5.00ns OOC_WNS=+0.255 INT_WNS=+0.255 WHS=+0.077 LUT=585 FF=400 DSP=2 P=0.119W (dyn 0.016W) MET
-[synth 22:17:23] v2_full            T=5.00ns OOC_WNS=+0.344 INT_WNS=+0.344 WHS=+0.072 LUT=1044 FF=782 DSP=3 P=0.132W (dyn 0.029W) MET
-[synth 22:17:23] v2_full_mask       T=5.00ns OOC_WNS=+0.316 INT_WNS=+0.316 WHS=+0.080 LUT=1043 FF=784 DSP=3 P=0.132W (dyn 0.029W) MET
-[synth 22:17:23] v2_direct_p4p0     T=4.00ns OOC_WNS=-0.011 INT_WNS=-0.011 WHS=+0.045 LUT=436 FF=338 DSP=2 P=0.122W (dyn 0.019W) VIOLATED
-[synth 22:17:23] v2_online_nat_p4p0 T=4.00ns OOC_WNS=-0.545 INT_WNS=-0.545 WHS=+0.036 LUT=582 FF=431 DSP=2 P=0.125W (dyn 0.022W) VIOLATED
-[synth 22:17:23] summary -> results/synth_summary.md
+[synth 10:45:18] part=xc7z020clg400-1 vivado=2019.2 (SW Build 2708876, from `vivado -version`) running ['full', 'pla_h1', 'pla_h0p5', 'pla_h0p25', 'pla_h0p125', 'iexp', 'full_online', 'pla_h0p5_nodsp', 'iexp_nodsp', 'full_p4p0', 'full_p3p5', 'full_p3p0', 'v2_direct_seed2', 'v2_direct_mask', 'v2_online_nat', 'v2_online_nat_mask', 'v2_full', 'v2_full_mask', 'v2_direct_p4p0', 'v2_online_nat_p4p0', 'v2_direct_top1', 'v2_online_nat_top1', 'full_top1', 'v2_full_mask_top1'] (3 parallel jobs)
+[synth 10:48:38] full               finished rc=0 in 200s
+[synth 10:48:40] pla_h1             finished rc=0 in 177s
+[synth 10:49:07] pla_h0p5           finished rc=0 in 179s
+[synth 10:51:40] pla_h0p25          finished rc=0 in 181s
+[synth 10:52:15] pla_h0p125         finished rc=0 in 192s
+[synth 10:52:44] iexp               finished rc=0 in 196s
+[synth 10:54:07] iexp_nodsp         constraint/error check failed (20-1307 or ERROR in vivado.log)
+[synth 10:54:07] iexp_nodsp         finished rc=1 in 82s
+[synth 10:54:07] iexp_nodsp         FAILED, retrying once
+[synth 10:55:30] full_online        finished rc=0 in 230s
+[synth 10:57:19] pla_h0p5_nodsp     finished rc=0 in 305s
+[synth 10:58:43] iexp_nodsp         finished rc=0 in 276s (retry)
+[synth 10:59:13] full_p4p0          finished rc=0 in 223s
+[synth 11:01:10] full_p3p5          finished rc=0 in 231s
+[synth 11:02:15] v2_direct_seed2    finished rc=0 in 182s
+[synth 11:02:45] full_p3p0          finished rc=0 in 241s
+[synth 11:04:14] v2_direct_mask     finished rc=0 in 183s
+[synth 11:05:32] v2_online_nat      finished rc=0 in 196s
+[synth 11:06:00] v2_online_nat_mask finished rc=0 in 196s
+[synth 11:08:40] v2_full            finished rc=0 in 267s
+[synth 11:09:41] v2_direct_p4p0     finished rc=0 in 221s
+[synth 11:09:47] v2_full_mask       finished rc=0 in 255s
+[synth 11:12:33] v2_online_nat_p4p0 finished rc=0 in 233s
+[synth 11:12:45] v2_direct_top1     finished rc=0 in 184s
+[synth 11:13:26] v2_online_nat_top1 finished rc=0 in 200s
+[synth 11:15:54] full_top1          finished rc=0 in 201s
+[synth 11:16:49] v2_full_mask_top1  finished rc=0 in 230s
+[synth 11:16:50] full               T=5.00ns OOC_WNS=+0.588 INT_WNS=+0.588 WHS=+0.091 LUT=699 FF=614 DSP=3 P=0.124W (dyn 0.022W) MET
+[synth 11:16:50] pla_h1             T=5.00ns OOC_WNS=+0.762 INT_WNS=+0.762 WHS=+0.042 LUT=349 FF=381 DSP=3 P=0.118W (dyn 0.015W) MET
+[synth 11:16:50] pla_h0p5           T=5.00ns OOC_WNS=+0.839 INT_WNS=+0.841 WHS=+0.101 LUT=355 FF=387 DSP=3 P=0.118W (dyn 0.015W) MET
+[synth 11:16:50] pla_h0p25          T=5.00ns OOC_WNS=+0.631 INT_WNS=+0.631 WHS=+0.097 LUT=356 FF=386 DSP=3 P=0.118W (dyn 0.015W) MET
+[synth 11:16:50] pla_h0p125         T=5.00ns OOC_WNS=+0.712 INT_WNS=+0.712 WHS=+0.051 LUT=379 FF=385 DSP=3 P=0.118W (dyn 0.015W) MET
+[synth 11:16:50] iexp               T=5.00ns OOC_WNS=+0.776 INT_WNS=+0.776 WHS=+0.021 LUT=522 FF=493 DSP=2 P=0.121W (dyn 0.018W) MET
+[synth 11:16:50] full_online        T=5.00ns OOC_WNS=+0.451 INT_WNS=+0.451 WHS=+0.116 LUT=926 FF=724 DSP=3 P=0.129W (dyn 0.026W) MET
+[synth 11:16:50] pla_h0p5_nodsp     T=5.00ns OOC_WNS=-3.362 INT_WNS=-3.362 WHS=+0.062 LUT=1204 FF=672 DSP=0 P=0.149W (dyn 0.046W) VIOLATED
+[synth 11:16:50] iexp_nodsp         T=5.00ns OOC_WNS=-3.531 INT_WNS=-3.531 WHS=+0.036 LUT=1292 FF=739 DSP=0 P=0.151W (dyn 0.048W) VIOLATED
+[synth 11:16:50] full_p4p0          T=4.00ns OOC_WNS=-0.026 INT_WNS=+0.100 WHS=+0.036 LUT=705 FF=665 DSP=3 P=0.133W (dyn 0.03W) VIOLATED
+[synth 11:16:50] full_p3p5          T=3.50ns OOC_WNS=-0.374 INT_WNS=-0.034 WHS=+0.045 LUT=714 FF=647 DSP=3 P=0.136W (dyn 0.033W) VIOLATED
+[synth 11:16:50] full_p3p0          T=3.00ns OOC_WNS=-0.774 INT_WNS=-0.632 WHS=+0.106 LUT=745 FF=647 DSP=3 P=0.142W (dyn 0.039W) VIOLATED
+[synth 11:16:50] v2_direct_seed2    T=5.00ns OOC_WNS=+0.582 INT_WNS=+0.582 WHS=+0.100 LUT=426 FF=304 DSP=2 P=0.116W (dyn 0.013W) MET
+[synth 11:16:50] v2_direct_mask     T=5.00ns OOC_WNS=+0.583 INT_WNS=+0.583 WHS=+0.096 LUT=430 FF=305 DSP=2 P=0.116W (dyn 0.013W) MET
+[synth 11:16:50] v2_online_nat      T=5.00ns OOC_WNS=+0.388 INT_WNS=+0.388 WHS=+0.056 LUT=576 FF=398 DSP=2 P=0.119W (dyn 0.016W) MET
+[synth 11:16:50] v2_online_nat_mask T=5.00ns OOC_WNS=+0.261 INT_WNS=+0.261 WHS=+0.069 LUT=595 FF=400 DSP=2 P=0.119W (dyn 0.016W) MET
+[synth 11:16:50] v2_full            T=5.00ns OOC_WNS=+0.301 INT_WNS=+0.301 WHS=+0.034 LUT=1040 FF=782 DSP=3 P=0.132W (dyn 0.029W) MET
+[synth 11:16:50] v2_full_mask       T=5.00ns OOC_WNS=+0.064 INT_WNS=+0.111 WHS=+0.084 LUT=1052 FF=784 DSP=3 P=0.132W (dyn 0.029W) MET
+[synth 11:16:50] v2_direct_p4p0     T=4.00ns OOC_WNS=-0.094 INT_WNS=-0.094 WHS=+0.100 LUT=438 FF=337 DSP=2 P=0.122W (dyn 0.019W) VIOLATED
+[synth 11:16:50] v2_online_nat_p4p0 T=4.00ns OOC_WNS=-0.480 INT_WNS=-0.480 WHS=+0.069 LUT=600 FF=432 DSP=2 P=0.125W (dyn 0.022W) VIOLATED
+[synth 11:16:50] v2_direct_top1     T=5.00ns OOC_WNS=+0.686 INT_WNS=+0.686 WHS=+0.097 LUT=485 FF=365 DSP=2 P=0.117W (dyn 0.015W) MET
+[synth 11:16:50] v2_online_nat_top1 T=5.00ns OOC_WNS=+0.414 INT_WNS=+0.414 WHS=+0.098 LUT=640 FF=467 DSP=2 P=0.121W (dyn 0.018W) MET
+[synth 11:16:50] full_top1          T=5.00ns OOC_WNS=+0.492 INT_WNS=+0.492 WHS=+0.066 LUT=762 FF=675 DSP=3 P=0.127W (dyn 0.024W) MET
+[synth 11:16:50] v2_full_mask_top1  T=5.00ns OOC_WNS=+0.340 INT_WNS=+0.340 WHS=+0.083 LUT=1108 FF=863 DSP=3 P=0.135W (dyn 0.032W) MET
+[synth 11:16:50] summary -> results/synth_summary.md

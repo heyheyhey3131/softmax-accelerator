@@ -1,39 +1,48 @@
-[regress 21:34:37] ROM check (gen_pla_rom.py): PASS [gen_pla_rom] OK: ROM matches golden_model.pla_coeffs (240 entries)
-[regress 21:34:37] ROM check (gen_v2_roms.py): PASS [gen_v2_roms] OK: all 3 v2 ROMs match golden_v2.py (95 + 64x16b + 256 entries)
-[regress 21:35:06] unit exp_unit    : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 dlut_checked=262/262 errs=0
-[regress 21:35:19] unit recip       : PASS  recip_checked=18774 recip_errs=0 mul_checked=20003 mul_errs=0£»recip(USE_SEED_LUT=0) latency (start->done, iters=4): min=42 max=42 cycles
-[regress 21:35:33] unit recip_seed  : PASS  recip_checked=18734 recip_errs=0 mul_checked=20003 mul_errs=0£»recip(USE_SEED_LUT=1) latency (start->done): iters=1 12..12 cyc, iters=2 22..22 cyc
-[regress 21:35:49] generated n8             :  32102 vectors (16.2s)
-[regress 21:36:08] generated n64            :  32102 vectors (18.9s)
-[regress 21:36:31] generated n128           :  32102 vectors (22.5s)
-[regress 21:36:59] generated n256           :  32102 vectors (28.4s)
-[regress 21:37:01] generated misc           :   2346 vectors (1.5s)
-[regress 21:37:02] generated var_pla_h0     :   2472 vectors (1.6s)
-[regress 21:37:04] generated var_pla_h1     :   2472 vectors (1.7s)
-[regress 21:37:05] generated var_pla_h2     :   2472 vectors (1.7s)
-[regress 21:37:07] generated var_pla_h3     :   2472 vectors (1.6s)
-[regress 21:37:09] generated var_iexp       :   2472 vectors (1.6s)
-[regress 21:37:15] generated online         :  13472 vectors (6.1s)
-[regress 21:37:17] generated v2_direct      :   6882 vectors (2.1s)
-[regress 21:37:20] generated v2_online_nat  :   7279 vectors (2.7s)
-[regress 21:37:20] generated v2_full        :    445 vectors (0.2s)
-[regress 21:37:21] generated v2_mask        :   2328 vectors (1.1s)
-[regress 21:37:21] running 15 xsim jobs (5 in parallel) ...
-[regress 21:48:56] group n8             : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 57s
-[regress 21:49:10] group n64            : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 209s
-[regress 21:49:27] group n128           : PASS  TB[vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 372s
-[regress 21:49:48] group n256           : PASS  TB[vectors=32102 bad_vectors=0 elems=8218112 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 677s
-[regress 21:49:49] group misc           : PASS  TB[vectors=2346 bad_vectors=0 elems=172031 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 22s
-[regress 21:49:51] group var_pla_h0     : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 25s
-[regress 21:49:52] group var_pla_h1     : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 26s
-[regress 21:49:53] group var_pla_h2     : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 26s
-[regress 21:49:54] group var_pla_h3     : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 27s
-[regress 21:49:55] group var_iexp       : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 29s
-[regress 21:50:01] group online         : PASS  TB[vectors=13472 bad_vectors=0 elems=1498807 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 110s
-[regress 21:50:04] group v2_direct      : PASS  TB[vectors=6882 bad_vectors=0 elems=697413 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 52s
-[regress 21:50:08] group v2_online_nat  : PASS  TB[vectors=7279 bad_vectors=0 elems=737714 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 48s
-[regress 21:50:08] group v2_full        : PASS  TB[vectors=445 bad_vectors=0 elems=48756 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 11s
-[regress 21:50:09] group v2_mask        : PASS  TB[vectors=2328 bad_vectors=0 elems=237230 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0]  py_check bad=0 missing=0  sim 25s
-[regress 21:50:10] hashes -> results/regression_hashes.txt
-[regress 21:50:10] summary -> results/regression_summary.md  (934s total)
-[regress 21:50:10] REGRESSION PASS : 173520 vectors, 19439503 elements
+[regress 10:28:23] ROM check (gen_pla_rom.py): PASS [gen_pla_rom] OK: ROM matches golden_model.pla_coeffs (240 entries)
+[regress 10:28:23] ROM check (gen_v2_roms.py): PASS [gen_v2_roms] OK: all 3 v2 ROMs match golden_v2.py (95 + 64x16b + 256 entries)
+[regress 10:28:34] unit exp_unit    : PASS  pla_checked=16416/16416 iexp_checked=4104/4104 dlut_checked=262/262 errs=0
+[regress 10:28:45] unit recip       : PASS  recip_checked=18774 recip_errs=0 mul_checked=20003 mul_errs=0£»recip(USE_SEED_LUT=0) latency (start->done, iters=4): min=42 max=42 cycles
+[regress 10:28:52] unit recip_seed  : PASS  recip_checked=18734 recip_errs=0 mul_checked=20003 mul_errs=0£»recip(USE_SEED_LUT=1) latency (start->done): iters=1 12..12 cyc, iters=2 22..22 cyc
+[regress 10:29:02] unit top1_unit   : PASS  top1_frames=4000 top1_elems=143851 top1_errs=0 argmax_errs=0 proto_errs=0£»top1 unit: tie-broken frames=2832, changed elements=37950
+[regress 10:29:16] generated n8                :  32102 vectors (14.2s)
+[regress 10:29:35] generated n64               :  32102 vectors (18.2s)
+[regress 10:29:58] generated n128              :  32102 vectors (23.0s)
+[regress 10:30:27] generated n256              :  32102 vectors (29.3s)
+[regress 10:30:29] generated misc              :   2346 vectors (1.6s)
+[regress 10:30:30] generated var_pla_h0        :   2472 vectors (1.7s)
+[regress 10:30:32] generated var_pla_h1        :   2472 vectors (1.7s)
+[regress 10:30:34] generated var_pla_h2        :   2472 vectors (1.7s)
+[regress 10:30:35] generated var_pla_h3        :   2472 vectors (1.7s)
+[regress 10:30:37] generated var_iexp          :   2472 vectors (1.7s)
+[regress 10:30:44] generated online            :  13472 vectors (6.5s)
+[regress 10:30:46] generated v2_direct         :   6882 vectors (2.2s)
+[regress 10:30:49] generated v2_online_nat     :   7279 vectors (2.8s)
+[regress 10:30:49] generated v2_full           :    445 vectors (0.2s)
+[regress 10:30:50] generated v2_mask           :   2328 vectors (1.1s)
+[regress 10:30:54] generated top1_direct       :   9274 vectors (4.2s)
+[regress 10:30:59] generated top1_online_nat   :   9274 vectors (4.8s)
+[regress 10:31:03] generated top1_v2_full_mask :   6628 vectors (3.8s)
+[regress 10:31:12] generated top1_legacy       :  11426 vectors (9.3s)
+[regress 10:31:12] running 19 xsim jobs (5 in parallel) ...
+[regress 10:43:34] group n8                : PASS  TB[vectors=32102 bad_vectors=0 elems=256816 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 63s
+[regress 10:43:50] group n64               : PASS  TB[vectors=32102 bad_vectors=0 elems=2054528 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 215s
+[regress 10:44:08] group n128              : PASS  TB[vectors=32102 bad_vectors=0 elems=4109056 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 382s
+[regress 10:44:33] group n256              : PASS  TB[vectors=32102 bad_vectors=0 elems=8218112 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 725s
+[regress 10:44:34] group misc              : PASS  TB[vectors=2346 bad_vectors=0 elems=172031 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=3]  py_check bad=0 missing=0 strict_miss=3  sim 21s
+[regress 10:44:35] group var_pla_h0        : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 24s
+[regress 10:44:36] group var_pla_h1        : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 27s
+[regress 10:44:38] group var_pla_h2        : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 26s
+[regress 10:44:39] group var_pla_h3        : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 24s
+[regress 10:44:40] group var_iexp          : PASS  TB[vectors=2472 bad_vectors=0 elems=281808 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 30s
+[regress 10:44:48] group online            : PASS  TB[vectors=13472 bad_vectors=0 elems=1498807 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 107s
+[regress 10:44:51] group v2_direct         : PASS  TB[vectors=6882 bad_vectors=0 elems=697413 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=3]  py_check bad=0 missing=0 strict_miss=3  sim 41s
+[regress 10:44:55] group v2_online_nat     : PASS  TB[vectors=7279 bad_vectors=0 elems=737714 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=3]  py_check bad=0 missing=0 strict_miss=3  sim 44s
+[regress 10:44:55] group v2_full           : PASS  TB[vectors=445 bad_vectors=0 elems=48756 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=5]  py_check bad=0 missing=0 strict_miss=5  sim 6s
+[regress 10:44:56] group v2_mask           : PASS  TB[vectors=2328 bad_vectors=0 elems=237230 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=2]  py_check bad=0 missing=0 strict_miss=2  sim 24s
+[regress 10:45:00] group top1_direct       : PASS  TB[vectors=9274 bad_vectors=0 elems=942597 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 60s
+[regress 10:45:05] group top1_online_nat   : PASS  TB[vectors=9274 bad_vectors=0 elems=942597 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 62s
+[regress 10:45:08] group top1_v2_full_mask : PASS  TB[vectors=6628 bad_vectors=0 elems=678939 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 67s
+[regress 10:45:15] group top1_legacy       : PASS  TB[vectors=11426 bad_vectors=0 elems=1314513 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0]  py_check bad=0 missing=0 strict_miss=0  sim 133s
+[regress 10:45:16] hashes -> results/regression_hashes.txt
+[regress 10:45:16] summary -> results/regression_summary.md  (1014s total)
+[regress 10:45:16] REGRESSION PASS : 210122 vectors, 23318149 elements

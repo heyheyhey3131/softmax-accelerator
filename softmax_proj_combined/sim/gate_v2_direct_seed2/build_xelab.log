@@ -15,12 +15,12 @@ Compiling module unisims_ver.FDSE_default
 Compiling module unisims_ver.FDRE_default
 Compiling module unisims_ver.x_lut1_mux2
 Compiling module unisims_ver.LUT1
-Compiling module unisims_ver.LUT4
 Compiling module unisims_ver.x_lut2_mux4
 Compiling module unisims_ver.LUT2
 Compiling module unisims_ver.x_lut3_mux8
 Compiling module unisims_ver.LUT3
 Compiling module unisims_ver.CARRY4
+Compiling module unisims_ver.LUT4
 Compiling module unisims_ver.MUXF7
 Compiling module work.softmax_exp_lut_rom
 Compiling module unisims_ver.LUT5
@@ -42,11 +42,3 @@ Compiling module work.softmax_top
 Compiling module work.tb_softmax_top
 Compiling module work.glbl
 Built simulation snapshot snap_gate
-
-****** Webtalk v2019.2 (64-bit)
-  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
-  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
-    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
-
-source D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/sim/gate_v2_direct_seed2/xsim.dir/snap_gate/webtalk/xsim_webtalk.tcl -notrace
-INFO: [Common 17-206] Exiting Webtalk at Sun Dec  6 22:28:48 2026...

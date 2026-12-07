@@ -1,2 +1,2 @@
-workload,variant,mode,hcode,iters,n,dist,frames,crit_ok,gate_sim,p_total_w,p_dynamic_w,p_static_w,confidence,saif_matched
-v2_nat_mask128,v2_online_nat_mask,online_nat,3,2,128,attn,120,True,PASS,0.119,0.017,0.103,High,1316 of 1335
+workload,variant,mode,hcode,iters,n,dist,frames,mask,top1,gate_sim,gate_rc,lat_min,lat_max,per_min,per_max,per_mean,f_clk_mhz,power_rc,crit_ok,saif_matched,saif_match_ratio,p_total_w,p_dynamic_w,p_static_w,confidence,melem_s,pj_op_total,gops_w_total,pj_op_dyn,gops_w_dyn,vivado_ver,vivado_build,dcp_sha256,netlist_sha256,saif_sha256,ok,problems
+v2_nat_mask128,v2_online_nat_mask,online_nat,3,2,128,attn,120,1,0,PASS,0,291,291,292,292,292,200,0,True,1330 of 1349,0.9859,0.119,0.017,0.103,High,87.6712,339.336,2.94693,48.4766,20.6285,2019.2,2708876,f879e946cab0ad255e5ee176394df9bcf2b8365b5d58c536653cb67a5743ea6f,182a8c91fdd4c91092045312a5dc508ddce8059b50fd6a10c74f6b638ad18d01,c0e7ead3c688346db97bbfdb4886f82178143eb131f8e5b78b95abcdfdd6d4f6,True,

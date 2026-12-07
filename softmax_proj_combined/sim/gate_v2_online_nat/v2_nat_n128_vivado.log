@@ -2,8 +2,8 @@
 # Vivado v2019.2 (64-bit)
 # SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
 # IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
-# Start of session at: Sun Dec  6 22:37:24 2026
-# Process ID: 62752
+# Start of session at: Mon Dec  7 11:37:14 2026
+# Process ID: 75148
 # Current directory: D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/sim/gate_v2_online_nat
 # Command line: vivado.exe -mode batch -nojournal -log D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\v2_nat_n128_vivado.log -source D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\scripts\power_saif.tcl -tclargs D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\syn\v2_online_nat\post_route.dcp D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\v2_nat_n128.saif D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\power_v2_nat_n128.rpt
 # Log file: D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/sim/gate_v2_online_nat/v2_nat_n128_vivado.log
@@ -18,9 +18,9 @@ Command: open_checkpoint {D:\Agent_Projects\xyf_final_proj\softmax_proj_combined
 
 Starting open_checkpoint Task
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.072 . Memory (MB): peak = 304.164 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.023 . Memory (MB): peak = 306.621 ; gain = 0.000
 INFO: [Device 21-403] Loading part xc7z020clg400-1
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.010 . Memory (MB): peak = 705.301 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 706.062 ; gain = 0.000
 INFO: [Netlist 29-17] Analyzing 52 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2019.2
@@ -34,10 +34,10 @@ INFO: [Project 1-853] Binary constraint restore complete.
 Reading XDEF placement.
 Reading placer database...
 Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.347 . Memory (MB): peak = 1327.965 ; gain = 4.996
-Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.347 . Memory (MB): peak = 1327.965 ; gain = 4.996
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1327.965 ; gain = 0.000
+Read XDEF File: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.383 . Memory (MB): peak = 1328.273 ; gain = 3.949
+Restored from archive | CPU: 0.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.383 . Memory (MB): peak = 1328.273 ; gain = 3.949
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1328.273 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
   A total of 18 instances were transformed.
   RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 2 instances
@@ -45,12 +45,12 @@ INFO: [Project 1-111] Unisim Transformation Summary:
   RAM64X1D => RAM64X1D (RAMD64E(x2)): 8 instances
 
 INFO: [Project 1-604] Checkpoint was created with Vivado v2019.2 (64-bit) build 2708876
-open_checkpoint: Time (s): cpu = 00:00:30 ; elapsed = 00:00:35 . Memory (MB): peak = 1327.965 ; gain = 1023.801
+open_checkpoint: Time (s): cpu = 00:00:34 ; elapsed = 00:00:39 . Memory (MB): peak = 1328.273 ; gain = 1021.652
 # read_saif -file $saif -strip_path tb_softmax_top/dut
 INFO: [Power 33-167] Parsing SAIF file D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\v2_nat_n128.saif
 WARNING: [Power 33-330] Read_saif is trying to annotate activities on clock net and this will be ignored. Users shall manually specify clock net frequency using sdc timing constraints(e.g. create_clock)
 INFO: [Power 33-177] SAIF annotation done from file D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\v2_nat_n128.saif
-INFO: [Power 33-26] Design nets matched = 1285 of 1308
+INFO: [Power 33-26] Design nets matched = 1294 of 1317
 # report_power -file $rpt
 Command: report_power -file {D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat\power_v2_nat_n128.rpt}
 98% of nets annotated
@@ -58,4 +58,4 @@ Doing probabilistic computation for the remaining nets
 
 0 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 report_power completed successfully
-INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 22:38:04 2026...
+INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 11:37:57 2026...

@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "t_log2": 6,
+ "pre_max_lsb": 0.0008914229589143119,
+ "strict_min_B": 1.0,
+ "max_lsb_B": 0.9999999999742499,
+ "max_lsb_A": 1.032257329116021,
+ "regular_rows_per_config": 16048,
+ "regular_changed_elems_B": 0,
+ "tie_broken_rows_B": 14962,
+ "adversarial_rows": 30,
+ "adversarial_base_misses": 17
+}

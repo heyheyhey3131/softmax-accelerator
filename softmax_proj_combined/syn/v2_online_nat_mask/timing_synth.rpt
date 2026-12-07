@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 22:09:03 2026
+| Date         : Mon Dec  7 11:04:25 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_online_nat_mask/timing_synth.rpt
 | Design       : softmax_top
@@ -128,7 +128,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.055        0.000                      0                 1571        0.200        0.000                      0                 1453        1.250        0.000                       0                   470  
+      0.051        0.000                      0                 1571        0.200        0.000                      0                 1453        1.250        0.000                       0                   470  
 
 
 All user specified timing constraints are met.
@@ -151,7 +151,7 @@ clk    {0.000 2.500}        5.000           200.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk                 0.055        0.000                      0                 1571        0.200        0.000                      0                 1453        1.250        0.000                       0                   470  
+clk                 0.051        0.000                      0                 1571        0.200        0.000                      0                 1453        1.250        0.000                       0                   470  
 
 
 ------------------------------------------------------------------------------------------------
@@ -182,7 +182,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk
   To Clock:  clk
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.055ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.051ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.200ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        1.250ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -190,16 +190,16 @@ PW    :            0  Failing Endpoints,  Worst Slack        1.250ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.055ns  (required time - arrival time)
-  Source:                 g_online_nat.u_on_nat/k_max_reg[0]/C
+Slack (MET) :             0.051ns  (required time - arrival time)
+  Source:                 g_online_nat.u_on_nat/k_max_reg[2]/C
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Destination:            g_online_nat.u_on_nat/dn_b_reg[0]/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.211ns  (logic 1.029ns (24.436%)  route 3.182ns (75.564%))
-  Logic Levels:           4  (LUT2=1 LUT5=1 LUT6=2)
+  Data Path Delay:        4.215ns  (logic 1.029ns (24.413%)  route 3.186ns (75.587%))
+  Logic Levels:           4  (LUT2=1 LUT4=1 LUT6=2)
   Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.924ns = ( 5.924 - 5.000 ) 
     Source Clock Delay      (SCD):    0.973ns
@@ -215,18 +215,18 @@ Slack (MET) :             0.055ns  (required time - arrival time)
                          (clock clk rise edge)        0.000     0.000 r  
                                                       0.000     0.000 r  clk (IN)
                          net (fo=469, unset)          0.973     0.973    g_online_nat.u_on_nat/clk
-                         FDRE                                         r  g_online_nat.u_on_nat/k_max_reg[0]/C
+                         FDRE                                         r  g_online_nat.u_on_nat/k_max_reg[2]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.362     1.335 f  g_online_nat.u_on_nat/k_max_reg[0]/Q
-                         net (fo=4, unplaced)         0.989     2.324    g_online_nat.u_on_nat/k_max[0]
-                         LUT6 (Prop_lut6_I0_O)        0.295     2.619 f  g_online_nat.u_on_nat/k_max[5]_i_4/O
-                         net (fo=1, unplaced)         0.449     3.068    g_online_nat.u_on_nat/k_max[5]_i_4_n_0
-                         LUT5 (Prop_lut5_I0_O)        0.124     3.192 f  g_online_nat.u_on_nat/k_max[5]_i_3/O
-                         net (fo=1, unplaced)         0.449     3.641    g_online_nat.u_on_nat/k_max[5]_i_3_n_0
-                         LUT6 (Prop_lut6_I2_O)        0.124     3.765 f  g_online_nat.u_on_nat/k_max[5]_i_2/O
-                         net (fo=4, unplaced)         0.473     4.238    g_online_nat.u_on_nat/k_max[5]_i_2_n_0
-                         LUT2 (Prop_lut2_I1_O)        0.124     4.362 r  g_online_nat.u_on_nat/k_max[5]_i_1/O
-                         net (fo=11, unplaced)        0.822     5.184    g_online_nat.u_on_nat/dn_b_1
+                         FDRE (Prop_fdre_C_Q)         0.362     1.335 f  g_online_nat.u_on_nat/k_max_reg[2]/Q
+                         net (fo=5, unplaced)         0.993     2.328    g_online_nat.u_on_nat/k_max[2]
+                         LUT6 (Prop_lut6_I0_O)        0.295     2.623 f  g_online_nat.u_on_nat/k_max[5]_i_5/O
+                         net (fo=1, unplaced)         0.449     3.072    g_online_nat.u_on_nat/k_max[5]_i_5_n_0
+                         LUT6 (Prop_lut6_I5_O)        0.124     3.196 r  g_online_nat.u_on_nat/k_max[5]_i_3/O
+                         net (fo=1, unplaced)         0.449     3.645    g_online_nat.u_on_nat/k_max[5]_i_3_n_0
+                         LUT4 (Prop_lut4_I3_O)        0.124     3.769 f  g_online_nat.u_on_nat/k_max[5]_i_2/O
+                         net (fo=4, unplaced)         0.473     4.242    g_online_nat.u_on_nat/k_max[5]_i_2_n_0
+                         LUT2 (Prop_lut2_I1_O)        0.124     4.366 r  g_online_nat.u_on_nat/k_max[5]_i_1/O
+                         net (fo=11, unplaced)        0.822     5.188    g_online_nat.u_on_nat/dn_b_1
                          FDRE                                         r  g_online_nat.u_on_nat/dn_b_reg[0]/R
   -------------------------------------------------------------------    -------------------
 
@@ -239,9 +239,9 @@ Slack (MET) :             0.055ns  (required time - arrival time)
                          FDRE (Setup_fdre_C_R)       -0.650     5.239    g_online_nat.u_on_nat/dn_b_reg[0]
   -------------------------------------------------------------------
                          required time                          5.239    
-                         arrival time                          -5.184    
+                         arrival time                          -5.188    
   -------------------------------------------------------------------
-                         slack                                  0.055    
+                         slack                                  0.051    
 
 
 

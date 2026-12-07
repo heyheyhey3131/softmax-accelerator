@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 21:51:55 2026
+| Date         : Mon Dec  7 10:47:05 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/full/util_synth.rpt
 | Design       : softmax_top
@@ -150,11 +150,11 @@ Table of Contents
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
 | FDRE     |  601 |        Flop & Latch |
-| LUT6     |  223 |                 LUT |
-| LUT5     |  154 |                 LUT |
-| LUT2     |  125 |                 LUT |
-| LUT4     |  117 |                 LUT |
-| LUT3     |  100 |                 LUT |
+| LUT6     |  225 |                 LUT |
+| LUT5     |  148 |                 LUT |
+| LUT2     |  128 |                 LUT |
+| LUT4     |  119 |                 LUT |
+| LUT3     |  102 |                 LUT |
 | CARRY4   |   61 |          CarryLogic |
 | LUT1     |   52 |                 LUT |
 | RAMD64E  |   48 |  Distributed Memory |

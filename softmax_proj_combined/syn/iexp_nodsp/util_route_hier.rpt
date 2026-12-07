@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 22:02:11 2026
+| Date         : Mon Dec  7 10:58:40 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/util_route_hier.rpt
 | Design       : softmax_top
@@ -21,8 +21,8 @@ Table of Contents
 +-------------------+-------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 |      Instance     |       Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +-------------------+-------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-| softmax_top       |             (top) |       1297 |       1238 |      56 |    3 | 716 |      0 |      0 |            0 |
-|   (softmax_top)   |             (top) |         54 |         52 |       0 |    2 | 103 |      0 |      0 |            0 |
+| softmax_top       |             (top) |       1292 |       1233 |      56 |    3 | 739 |      0 |      0 |            0 |
+|   (softmax_top)   |             (top) |         53 |         51 |       0 |    2 | 103 |      0 |      0 |            0 |
 |   g_exp.u_exp     |  softmax_exp_unit |        225 |        224 |       0 |    1 | 227 |      0 |      0 |            0 |
 |     (g_exp.u_exp) |  softmax_exp_unit |          9 |          9 |       0 |    0 |   0 |      0 |      0 |            0 |
 |     g_iexp.u_iexp |  softmax_exp_iexp |        197 |        196 |       0 |    1 | 216 |      0 |      0 |            0 |
@@ -30,8 +30,8 @@ Table of Contents
 |   u_fifo          |  softmax_out_fifo |         29 |         21 |       8 |    0 |  22 |      0 |      0 |            0 |
 |   u_in_buf        |    softmax_in_buf |         68 |         20 |      48 |    0 |   8 |      0 |      0 |            0 |
 |   u_max           |       softmax_max |         13 |         13 |       0 |    0 |   8 |      0 |      0 |            0 |
-|   u_mul           |     softmax_mul25 |        806 |        806 |       0 |    0 | 250 |      0 |      0 |            0 |
-|   u_recip         |     softmax_recip |         99 |         99 |       0 |    0 |  87 |      0 |      0 |            0 |
+|   u_mul           |     softmax_mul25 |        800 |        800 |       0 |    0 | 273 |      0 |      0 |            0 |
+|   u_recip         |     softmax_recip |        101 |        101 |       0 |    0 |  87 |      0 |      0 |            0 |
 |   u_requant       |   softmax_requant |          3 |          3 |       0 |    0 |  11 |      0 |      0 |            0 |
 +-------------------+-------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining

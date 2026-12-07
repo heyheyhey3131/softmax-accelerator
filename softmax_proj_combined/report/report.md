@@ -4,8 +4,8 @@
 
 - 题目：设计大模型相关算法的典型算子加速电路关键模块（base×1.4）——Softmax 单算子加速器
 - 规格：INT8 输入（S=1/8），N=1…256 运行时可配置，safe softmax，Q0.8 输出，AXI4-Stream 接口
-- 完成方式：小组完成，共 4 人（每位组员的具体贡献见 6.3，AI 使用声明见 6.2）；报告生成日期：2026-12-06
-- 工程目录：`softmax_proj_combined/`（RTL、TB、定点参考模型、脚本、日志、报告源文件）；本报告全部实测数据由 `scripts/build_report.py` 从仿真与 Vivado 报告自动填入
+- 完成方式：小组完成，共 4 人（每位组员的具体贡献见 6.3，AI 使用声明见 6.2）；报告生成日期：2026-12-07
+- 工程目录：`softmax_proj_combined/`（RTL、TB、定点参考模型、脚本、日志、报告源文件）；本报告的实测数据由 `scripts/build_report.py` 从本批次仿真与 Vivado 结果文件自动填入，历史存档数据（6.1 的 F1/F6、1.5 的文献检索）另行标明
 
 **小组成员**（学号为 11 位数字）
 
@@ -18,18 +18,19 @@
 
 ## 摘要
 
-Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键非线性算子，包含逐元素指数运算与行级归一化除法，通用处理器执行效率受多遍访存与超越函数开销限制。本设计面向 INT8（`S=1/8`）到 Q0.8 的 safe softmax，在完整保留并验证基线多模式架构（分段线性 PLA `h∈{1,0.5,0.25,0.125}`、无 ROM `i-exp`、LOD 4 步 Newton–Raphson 倒数及 base-2 单遍 online）的基础上，针对基线实测暴露的合法输入精度反例、指数乘加 DSP 开销、42 拍倒数延迟及 base-2 函数偏移四项核心瓶颈，完成了三项算法—硬件协同升级：
+Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键非线性算子，包含逐元素指数运算与行级归一化除法，通用处理器执行效率受多遍访存与超越函数开销限制。本设计面向 INT8（`S=1/8`）到 Q0.8 的 safe softmax，在完整保留并验证基线多模式架构（分段线性 PLA `h∈{1,0.5,0.25,0.125}`、无 ROM `i-exp`、LOD 4 步 Newton–Raphson 倒数及 base-2 单遍 online）的基础上，针对基线实测暴露的合法输入精度反例、指数乘加 DSP 开销、42 拍倒数延迟及 base-2 函数偏移四项瓶颈，集成了四项算法—硬件协同升级（第 1–4 项的 RTL 与定点模型继承自升级分支 `softmax_proj_branch`，合并时 18 个 RTL 文件与 6 个模型文件文本相同，本工程对其做同机同批次复验），并在本轮修订新增第 5 项：
 
-1. **95 项直查 Exp LUT（`rtl/softmax_exp_lut.v`）**：利用 INT8 差值 `d = x_max − x ∈ [0,255]` 且 `d ≥ 95` 时 Q0.16 指数恒为 0 的性质，用 2 级纯 LUT-ROM 替代 6 级 PLA 乘加与 1×DSP48E1，在全部 256 个差值点上与 `h=0.125` 0 误差逐位一致，彻底消除原 `h=0.25` 在合法输入 `N=128/236` 上的超 1 LSB 反例（`1.0279 / 1.2867 LSB → 0.1179 / 0.2867 LSB`）。
-2. **64×16-bit 无减法种子表 + 1~2 步 NR 倒数（`rtl/softmax_recip.v`, `USE_SEED_LUT=1`）**：按规格化尾数高 6 位索引 64 项右端点种子并向下取整至 `256 (=2^8)` 的倍数，因 `sh = floor(log2(s_q)) − 16 ∈ [0,8]` 且 `seed−1` 低 8 位恒为 `8'hFF`，ROM 仅占 **64×16-bit = 1,024 bit**，硬件以纯右移 `({seed_hi, 8'hFF} >> sh)` 直接生成 `rm0 = r0 − 1`（零 24-bit 减法器、无额外流水拍）。全范围 `33,488,896` 个 25-bit 分母穷举验证 0 下溢、0 溢出：**`iters=2`（`22` 拍，省 20 拍）**最坏相对误差 `3.046×10⁻⁵`（全局舍入前误差严格 `< 0.486 LSB`）；**`iters=1`（`12` 拍，省 30 拍）**最坏相对误差 `2.521×10⁻⁴`（`0.065 LSB@p=1`），实测回归与扫描集亦保持 `≤ 1.00 LSB`。
-3. **自然底单遍 Online Softmax（`rtl/softmax_online_nat.v`, `EN_ONLINE=2`）**：将自然指数预拆为 `e^(q/8) = 2^k · M`（`1 ≤ M < 2`，`k ∈ [-24, +22]`，6-bit 指数差最大 `46`），LOAD 与 OUT 互斥复用同一张 `256×26-bit` 单口 ROM（自动映射 1 块 `RAMB18E1`、`0.5 BRAM`），无需修改函数定义或上游微调即可直接对自然底 FP64 Softmax 保持 `MAX ≤ 1.00 LSB`。
-4. **全模式 Attention Mask 数据通路（`EN_MASK=1`）**：引入 1-bit `s_axis_tuser`（1=有效、0=屏蔽）与 9-bit `in_buf`，完整覆盖 PLA、`i-exp`、Direct 95-LUT 及自然底 Online 四条路线；被屏蔽项不参与 max/累加/重归一且强制输出 0，全屏蔽行通过 `any_valid=0` 显式触发除零保护并输出全 0，资源增量极小且完成门级 SAIF 实测。
+1. **95 项直查 Exp LUT（`rtl/softmax_exp_lut.v`）**：利用 INT8 差值 `d = x_max − x ∈ [0,255]` 且 `d ≥ 95` 时 Q0.16 指数恒为 0 的性质，用 2 级纯 LUT-ROM 替代 6 级 PLA 乘加与 1×DSP48E1，在全部 256 个差值点上与 `h=0.125` 逐位一致；原 `h=0.25` 在合法输入 `N=128/236` 上的两条超 1 LSB 反例（`1.0279 / 1.2867 LSB`）在该路线下为 `0.1179 / 0.2867 LSB`。
+2. **64×16-bit 无减法种子表 + 1~2 步 NR 倒数（`rtl/softmax_recip.v`, `USE_SEED_LUT=1`）**：按规格化尾数高 6 位索引 64 项右端点种子并向下取整至 `256 (=2^8)` 的倍数，因 `sh = floor(log2(s_q)) − 16 ∈ [0,8]` 且 `seed−1` 低 8 位恒为 `8'hFF`，ROM 仅占 **64×16-bit = 1,024 bit**，硬件以纯右移 `({seed_hi, 8'hFF} >> sh)` 直接生成 `rm0 = r0 − 1`（零 24-bit 减法器、无额外流水拍）。对倒数这一子运算，全部 `33,488,896` 个 25-bit 分母穷举验证 0 下溢、0 溢出：**`iters=2`（`22` 拍，省 20 拍）**最坏相对误差 `3.046×10⁻⁵`；**`iters=1`（`12` 拍，省 30 拍）**最坏相对误差 `2.521×10⁻⁴`（`0.065 LSB@p=1`）。该穷举只覆盖倒数子域，整机精度以回归与扫描的已测集合为准（`≤ 1.00 LSB`）。
+3. **自然底单遍 Online Softmax（`rtl/softmax_online_nat.v`, `EN_ONLINE=2`）**：将自然指数预拆为 `e^(q/8) = 2^k · M`（`1 ≤ M < 2`，`k ∈ [-24, +22]`，6-bit 指数差最大 `46`），LOAD 与 OUT 互斥复用同一张 `256×26-bit` 单口 ROM（自动映射 1 块 `RAMB18E1`、`0.5 BRAM`），无需修改函数定义或上游微调，在已测集合上对自然底 FP64 Softmax 保持 `MAX ≤ 1.00 LSB`。
+4. **全模式 Attention Mask 数据通路（`EN_MASK=1`）**：引入 1-bit `s_axis_tuser`（1=有效、0=屏蔽）与 9-bit `in_buf`，覆盖 PLA、`i-exp`、Direct 95-LUT 及自然底 Online 四条路线；被屏蔽项不参与 max/累加/重归一且强制输出 0，全屏蔽行通过 `any_valid=0` 显式触发除零保护并输出全 0，并完成门级 SAIF 标注。
+5. **严格 top-1 保持可选构建（`rtl/softmax_top1.v`, `EN_TOP1=1`，本轮新增）**：Q0.8 round-half-up 会把近并列行折叠为同一码字，原 `golden_model.py` 自身在 `N=256, [-1, 0, -1×254]` 上的首索引 argmax 即偏离，因此“与原 golden 逐位一致”与“严格 top-1 = 100%”互斥。新增的并列裁决级保持 round-half-up，仅在发生并列时抬高最大项或压低并列项 1 个码字，使输出的首索引 argmax 恒等于首个最大输入（构造性保证，证明见 4.6），被改动元素误差 `< 1 LSB`；代价是 +2 拍/帧与 `+59 LUT / +61 FF`（`v2_direct_top1` 相对 `v2_direct_seed2`）。默认构建（`EN_TOP1=0`）逐位不变。
 
-主要实测结果（全部在同机 Vivado 2019.2、`xc7z020clg400-1`（28 nm Zynq-7000 PL `-1`）与 xsim 下同批次真实跑通）：
+主要实测结果（本节数字均来自本机同一批 `run_all.py`：Vivado / xsim 2019.2（SW Build 2708876，取自工具日志头）、器件 `xc7z020clg400-1`（28 nm Zynq-7000 PL `-1`）；6.1 中 F1/F6 的历史失败数据与 1.5 的文献检索记录是存档，不属于本批次）：
 
-- **功能与精度**：全量回归共 `15` 个顶层组（含 `v2_mask`）+ 3 项单元测试、`173,520` 条向量、`19,439,503` 个输出元素，结果**全部通过**（含定向合法对抗反例、`N=49` Swin 窗口及全模式 Attention Mask）；门级布线后网表在 **7 个变体 / `22` 组负载共 `4620` 帧**背靠背仿真下**全部 bit-exact**。v2 推荐两遍版（`v2_direct_seed2`）与自然底单遍版（`v2_online_nat`）对高精度自然底 FP64 Softmax 均满足 `MAX ≤ 1.00 LSB`、并列感知 `top-1 = 100.00%`；下游 `O = P·V` 注意力输出保持 `0.99987–0.99999` 余弦相似度。
-- **实现与时序**：200 MHz（5.0 ns，OOC 20% 外部延迟预算，输入 delay 缺失为 0）全部核心及掩码变体收敛：基线 `full` 占 `693 LUT / 614 FF / 3 DSP`（`OOC WNS=+0.685 ns`，片内 `reg-to-reg WNS=+0.685 ns`）；**`v2_direct_seed2` 仅占 `425 LUT / 304 FF / 2 DSP / 0.0 BRAM`**（相对 `full` LUT 降 `38.7%`、FF 降 `50.5%`、省 1 个 DSP，`OOC WNS=+0.502 ns`，片内 `WNS=+0.502 ns`，估算片内 Fmax `222.3 MHz`）；**`v2_online_nat` 仅占 `567 LUT / 398 FF / 2 DSP / 0.5 BRAM`**（`OOC/INT WNS=+0.270 ns`）；启用 `EN_MASK=1` 后 `v2_direct_mask`（`425 LUT`，`+0 LUT`）与 `v2_online_nat_mask`（`585 LUT`，`+18 LUT`）均 200 MHz 零违例收敛。
-- **性能与功耗**：200 MHz 下，`v2_direct_seed2` 将 `N=8` 短向量帧周期从 `92` 拍缩至 **`62` 拍（`iters=2`，−32.6%）** / **`52` 拍（`iters=1`，−43.5%）**，SAIF 动态功耗低至 `0.009 W`；`v2_online_nat` 将 `N=128` 帧周期缩至 **`295` 拍（`iters=2`，`86.8 Melem/s`）** / **`285` 拍（`iters=1`，缩短 `36.9%`，吞吐 `1.59×`，达 `89.8 Melem/s`；`N=256` 达 `94.6 Melem/s`）**，SAIF 动态功耗 `0.020 W`。
+- **功能与精度**：全量回归共 `19` 个顶层组（`15` 个默认构建组 + `4` 个 `EN_TOP1=1` 组）+ `4` 项单元测试、`210,122` 条向量、`23,318,149` 个输出元素，轨 1 逐位比对**全部通过**（含定向合法对抗反例、`N=49` Swin 窗口及全模式 Attention Mask）；门级布线后网表在 **`10` 个变体 / `25` 组负载共 `4,980` 帧**背靠背仿真下**全部 bit-exact**。在已测集合上，v2 推荐两遍版（`v2_direct_seed2`）与自然底单遍版（`v2_online_nat`）对自然底 FP64 Softmax 满足 `MAX ≤ 1.00 LSB`、并列感知 `top-1 = 100%`。**严格 top-1（首索引 argmax 相同）分构建列出**：默认构建（`EN_TOP1=0`）在 `173,520` 条回归向量中有 `16` 帧未命中（均为近并列折叠行），**不满足** 100%；`EN_TOP1=1` 构建在 `36,602` 条向量（其中 `5,929` 帧发生并列裁决）上 TB 与 Python 两侧独立检查均为 **0 未命中**。`P99 ≤ 0.5 LSB` 为建议目标，本批 `N=8 uniform` 一组为 `0.940 LSB`，未达到。下游 `O = P·V`：所测常规 attn 分布余弦相似度 `0.99987–0.99999`；行和 `1.4961` 的极端构造行为 `0.9886`（相对 L2 `0.1704`），两者不可互相外推。
+- **实现与时序**：200 MHz（5.0 ns，OOC 20% 外部延迟预算，输入 delay 缺失为 0）下 `17` / `24` 个变体收敛，其中必须收敛的 `17` 个全部 MET：基线 `full` 占 `699 LUT / 614 FF / 3 DSP`（`OOC WNS=+0.588 ns`，片内 `reg-to-reg WNS=+0.588 ns`）；**`v2_direct_seed2` 占 `426 LUT / 304 FF / 2 DSP / 0.0 BRAM`**（相对 `full` LUT 降 `39.1%`、FF 降 `50.5%`、省 1 个 DSP，`OOC WNS=+0.582 ns`，片内 `WNS=+0.582 ns`；保证频率即约束 200 MHz，片内裕量折算约 `226.3 MHz` 仅为估算）；**`v2_online_nat` 占 `576 LUT / 398 FF / 2 DSP / 0.5 BRAM`**（`OOC/INT WNS=+0.388 ns`）；`EN_MASK=1` 的 `v2_direct_mask`（`430 LUT`，`+4 LUT`）、`v2_online_nat_mask`（`595 LUT`，`+19 LUT`）与 `EN_TOP1=1` 的 `v2_direct_top1`（`485 LUT / 365 FF`，`WNS=+0.686 ns`）、`v2_online_nat_top1`（`640 LUT / 467 FF`，`WNS=+0.414 ns`）均 200 MHz 零违例。
+- **性能与功耗**：200 MHz 下，`v2_direct_seed2` 将 `N=8` 短向量帧周期从 `92` 拍缩至 **`62` 拍（`iters=2`，−32.6%）** / **`52` 拍（`iters=1`，−43.5%）**，`N=128` 负载的 SAIF 动态功耗 `0.009 W`（同负载下 `full` 网表跑 `h=0.125` 为 `0.022 W`、固化 `pla_h0p125` 网表为 `0.013 W`）；`v2_online_nat` 将 `N=128` 帧周期缩至 **`295` 拍（`iters=2`，`86.8 Melem/s`）** / **`285` 拍（`iters=1`，缩短 `36.9%`，吞吐 `1.59×`，达 `89.8 Melem/s`；`N=256` 达 `94.6 Melem/s`）**，SAIF 动态功耗 `0.020 W`。与同算法的本机 CPU 整数实现相比，`v2_online_nat` 为 `12.1×`、`v2_direct_seed2` 为 `2.21×`（5.5）。
 
 ### 验收配置表
 
@@ -37,12 +38,16 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 |---|---|---|---|
 | 构建变体 | `full`（`FIX_MODE=-1, USE_SEED_LUT=0`） | `v2_direct_seed2`（`FIX_MODE=2, USE_SEED_LUT=1`） | `v2_online_nat`（`FIX_MODE=3, EN_ONLINE=2, USE_SEED_LUT=1`） |
 | 运行配置 | `cfg_mode=0, cfg_h=3 (h=0.125), cfg_iters=4` | `cfg_mode=2, cfg_iters=2`（可选低延迟 `iters=1`） | `cfg_mode=3, cfg_iters=2`（可选高吞吐 `iters=1`） |
-| 参考模型 | `model/golden_model.py`（逐位一致） | `model/golden_v2.py`（逐位一致） | `model/golden_v2.py`（逐位一致） |
+| 轨 1 参考模型（逐位一致） | `model/golden_model.py`（课程资料包原件，未改动） | `model/golden_v2.py`（自建扩展模型） | `model/golden_v2.py`（自建扩展模型） |
 | 轨 2 浮点参照 | 自然底 FP64 Softmax | 自然底 FP64 Softmax | 自然底 FP64 Softmax |
-| 实测资源（`xc7z020clg400-1`） | 693 LUT / 614 FF / 3 DSP / 0.0 BRAM | **425 LUT / 304 FF / 2 DSP / 0.0 BRAM**（+Mask: 425 LUT） | **567 LUT / 398 FF / 2 DSP / 0.5 BRAM**（+Mask: 585 LUT） |
+| 实测资源（`xc7z020clg400-1`） | 699 LUT / 614 FF / 3 DSP / 0.0 BRAM | **426 LUT / 304 FF / 2 DSP / 0.0 BRAM**（+Mask: 430 LUT） | **576 LUT / 398 FF / 2 DSP / 0.5 BRAM**（+Mask: 595 LUT） |
 | N=8 / 128 背靠背帧周期 | 92 / 452 拍 | **62 / 422 拍**（1NR: **52 / 412**） | **55 / 295 拍**（1NR: **45 / 285**） |
 | N=128 吞吐 @ 200 MHz | 56.6 Melem/s | 60.7 Melem/s | **86.8 Melem/s**（1NR: **89.8 Melem/s**） |
-| 全域合法对抗用例精度 | MAX ≤ 1.00 LSB，并列感知 top-1 100% | MAX ≤ 1.00 LSB，并列感知 top-1 100% | MAX ≤ 1.00 LSB，并列感知 top-1 100% |
+| MAX 误差（已测集合：回归 + 扫描 + 定向对抗行） | ≤ 1.00 LSB | ≤ 1.00 LSB | ≤ 1.00 LSB |
+| 并列感知 top-1（已测集合） | 100% | 100% | 100% |
+| **严格 top-1**，默认构建 `EN_TOP1=0` | **未满足**：近并列行首索引 argmax 偏移（原 golden 自身如此） | **未满足**（同左） | **未满足**（同左） |
+| **严格 top-1**，可选构建 `EN_TOP1=1`（参考 `model/golden_top1.py`，与原 golden 在并列行上不逐位一致） | `full_top1`：100%（`762 LUT / 675 FF`，+2 拍/帧） | `v2_direct_top1`：100%（`485 LUT / 365 FF`，N=8/128 帧周期 `64` / `424` 拍） | `v2_online_nat_top1`：100%（`640 LUT / 467 FF`，N=8/128 帧周期 `57` / `297` 拍） |
+| P99 ≤ 0.5 LSB（建议目标） | 本批 `N=8 uniform` 未达到（见 6.5） | 同左 | 同左 |
 
 ---
 
@@ -74,7 +79,7 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 
 ### 1.4 本机实测加速必要性佐证
 
-在本机（12th Gen Intel(R) Core(TM) i5-1240P，numpy 2.3.5，单线程）通过 `scripts/baseline_cpu.py` 实测：FP32 safe softmax（N=128 批量向量化）每元素耗时 `14.30 ns`，同机单线程 `sgemm`（512×512）每次乘加仅 `0.0168 ns`，即**单个 Softmax 元素的通用软件开销约折合 `853` 次乘加**（而 d_k=64 时单个注意力分数的 QKᵀ 仅需 64 次乘加，约 `1.07 ns`）。虽然 numpy 多遍临时数组开销偏悲观，但足以佐证专用流式定点数据通路在减少多遍访存与替代超越函数上的必要性。
+在本机（12th Gen Intel(R) Core(TM) i5-1240P，numpy 2.3.5，单线程）通过 `scripts/baseline_cpu.py` 实测：FP32 safe softmax（N=128 批量向量化）每元素耗时 `10.10 ns`，同机单线程 `sgemm`（512×512）每次乘加仅 `0.0160 ns`，即**单个 Softmax 元素的通用软件开销约折合 `633` 次乘加**（而 d_k=64 时单个注意力分数的 QKᵀ 仅需 64 次乘加，约 `1.02 ns`）。虽然 numpy 多遍临时数组开销偏悲观，但足以佐证专用流式定点数据通路在减少多遍访存与替代超越函数上的必要性。
 
 ### 1.5 文献核对记录
 
@@ -113,7 +118,8 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 | Transformer 掩码支持 | 上游置 `-128`（有效分数偏低时仍泄漏概率） | **全模式 `EN_MASK=1` 完整数据通路**（`s_axis_tuser` + 9-bit `in_buf` + `any_valid` 全屏蔽行除零保护），覆盖 PLA/`i-exp`/直查 LUT/自然底 Online |
 | 共享乘法器 `r` 的 25-bit 处理 | 25×25 无符号乘法（4 DSP） | 存 `rm = r−1`（24 bit），利用 `r·b = rm·b + b` 将 `+b` 与舍入常数 `2^31` 无重叠拼入 DSP C 端口，仅需 **2×DSP48E1** |
 | 输出反压与重算 | 全流水线随 `tready` 停顿 / 存 `e_buf` | `credit` 计数 + 32 深输出 FIFO（流水线自由运行）；OUT 遍重算 `e_q` 避免 256×17-bit 存储 |
-| Q0.8 行和余数处理 | 最大元素吸收余数强制和为 1 | 默认数据通路不做余数注入：下游 `O=PV` 实测余数注入反而使 `N=256` 相对 L2 误差劣化 3×（见 6.5） |
+| Q0.8 行和余数处理 | 最大元素吸收余数强制和为 1 | 默认数据通路不做余数注入：下游 `O=PV` 实测余数注入反而使所测 `N=256` attn 分布的相对 L2 误差变大（见 6.5） |
+| 严格 top-1（首索引 argmax） | ① 只报并列感知 top-1；② 首最大向上取整、其余向下取整（方案 A） | **可选构建 `EN_TOP1=1`：round-half-up + 并列裁决（方案 B）**。方案 A 在已测常规分布上 MAX 即超过 1 LSB 且行和系统性偏小（4.6）；方案 B 只在并列行改动个别码字，严格 top-1 由输出规则构造性保证。默认构建保持与原 golden 逐位一致，两种要求分构建满足 |
 
 ---
 
@@ -123,24 +129,26 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 
 ![图 3-1 基线与 v2 协同升级数据通路框图（rtl/softmax_top.v）](figs/fig_arch.png)
 
-RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 `FIX_MODE`、`FIX_H`、`EN_DIRECT_LUT`、`EN_ONLINE`（`0/1/2`）、`USE_SEED_LUT`（`0/1`）、`EN_MASK`（`0/1`）六个综合参数支持从超轻量单模式到全四模式带掩码动态可配的无缝裁剪。三张 v2 查找表（`softmax_exp_lut_rom.v`、`softmax_recip_seed_rom.v`、`softmax_nat_rom.v`）与 PLA 表（`softmax_pla_rom.v`）均由 Python 脚本从参考模型自动生成，并在每次回归前执行 `--check` 强校验。
+RTL 采用可综合 Verilog-2001 编写，共 `19` 个文件（`rtl/`），通过 `FIX_MODE`、`FIX_H`、`EN_DIRECT_LUT`、`EN_ONLINE`（`0/1/2`）、`USE_SEED_LUT`（`0/1`）、`EN_MASK`（`0/1`）、`EN_TOP1`（`0/1`）七个综合参数支持从单模式到全四模式带掩码动态可配的裁剪。三张 v2 查找表（`softmax_exp_lut_rom.v`、`softmax_recip_seed_rom.v`、`softmax_nat_rom.v`）与 PLA 表（`softmax_pla_rom.v`）均由 Python 脚本从参考模型自动生成，并在每次回归前执行 `--check` 强校验。
+
+来源说明：直查 LUT、种子表倒数、自然底 online 与 Attention Mask 的 RTL（合并提交时的 18 个 `rtl/*.v`）及 6 个 `model/*.py` 与升级分支 `softmax_proj_branch` 的对应文件文本相同，是合并时原样继承的分支成果；合并阶段的工作是集成、回归规模/门禁/口径对齐与同机同批次复验。本轮修订新增 `rtl/softmax_top1.v`、`model/golden_top1.py`、`tb/tb_top1.v`，并在 `rtl/softmax_top.v` 与 `tb/tb_softmax_top.v` 中加入 `EN_TOP1` 相关逻辑（`EN_TOP1=0` 时生成的电路与修改前功能逐位一致，由全量回归与 `stim/rtl_out` 哈希比对确认）。
 
 基线主设计 `full` 实现后分模块资源占用如下（注：Vivado `-flatten_hierarchy rebuilt` 会将 `u_mul` 2×DSP48E1、`u_fifo`、`u_max`、`u_requant` 等紧凑叶模块折叠进顶层 `softmax_top` 汇总，故子行仅显式保留未被折叠的大层级，顶层合计包含全部 3 个 DSP48E1 与全部寄存器）：
 
 | 实例 | 功能 | LUT | 其中 LUTRAM | 其中 SRL | FF | DSP48E1 |
 |---|---|---|---|---|---|---|
-| softmax_top | 整机合计 | 693 | 56 | 4 | 614 | 3 |
-| &nbsp;&nbsp;(softmax_top) | 顶层自身：FSM、计数器、acc、credit、cfg 锁存 | 48 | 0 | 2 | 107 | 0 |
-| &nbsp;&nbsp;g_exp.u_exp | exp 单元合计（sub_clamp + 两条路线） | 401 | 0 | 2 | 344 | 1 |
+| softmax_top | 整机合计 | 699 | 56 | 4 | 614 | 3 |
+| &nbsp;&nbsp;(softmax_top) | 顶层自身：FSM、计数器、acc、credit、cfg 锁存 | 51 | 0 | 2 | 107 | 0 |
+| &nbsp;&nbsp;g_exp.u_exp | exp 单元合计（sub_clamp + 两条路线） | 403 | 0 | 2 | 344 | 1 |
 | &nbsp;&nbsp;&nbsp;&nbsp;(g_exp.u_exp) | softmax_exp_unit | 9 | 0 | 0 | 0 | 0 |
 | &nbsp;&nbsp;&nbsp;&nbsp;g_iexp.u_iexp | exp_iexp：i-exp 路线（9 级） | 197 | 0 | 1 | 216 | 0 |
-| &nbsp;&nbsp;&nbsp;&nbsp;g_pla.u_pla | exp_pla：PLA 路线（ROM 240 项 + MAC，6 级） | 163 | 0 | 1 | 109 | 1 |
+| &nbsp;&nbsp;&nbsp;&nbsp;g_pla.u_pla | exp_pla：PLA 路线（ROM 240 项 + MAC，6 级） | 165 | 0 | 1 | 109 | 1 |
 | &nbsp;&nbsp;&nbsp;&nbsp;g_sub.u_sub | sub_clamp：x−max、域判定 | 32 | 0 | 0 | 19 | 0 |
 | &nbsp;&nbsp;u_fifo | out_fifo：32×9 输出 FIFO | 29 | 8 | 0 | 22 | 0 |
 | &nbsp;&nbsp;u_in_buf | in_buf：256×8 分布式 RAM | 68 | 48 | 0 | 8 | 0 |
 | &nbsp;&nbsp;u_max | max：流式最大值 | 13 | 0 | 0 | 8 | 0 |
 | &nbsp;&nbsp;u_mul | mul25：共享乘法器（2×DSP48E1） | 26 | 0 | 0 | 27 | 2 |
-| &nbsp;&nbsp;u_recip | recip：LOD/种子表 + NR 时序机 | 105 | 0 | 0 | 87 | 0 |
+| &nbsp;&nbsp;u_recip | recip：LOD/种子表 + NR 时序机 | 108 | 0 | 0 | 87 | 0 |
 | &nbsp;&nbsp;u_requant | requant：饱和输出 | 3 | 0 | 0 | 11 | 0 |
 
 
@@ -166,6 +174,10 @@ RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 
 4. **全模式 Attention Mask 数据通路（`EN_MASK=1`）**：
    - `s_axis_tuser`（1=有效、0=屏蔽）与 `s_axis_tdata` 拼接为 9-bit 写入 `in_buf`；`u_max` 与 `u_on` / `u_on_nat` 仅在 `in_valid = in_fire & in_mask` 时更新，首个有效元素以 `~any_valid` 作为 `first`；
    - OUT/EXP 遍中，`x_mask_eff = buf_mask & any_valid` 同步送入 `sub_clamp`、`exp_lut`、`g_on` 与 `online_nat`，保证即使被屏蔽元素的输入大于有效最大值（`x_masked > x_max_valid`）也会被强制置 `e_q = 0`；全屏蔽行（`any_valid = 0`）使 `acc_sel = 0`，显式触发 `u_recip.prot = 1` 并输出全 `0`。
+5. **严格 top-1 并列裁决级（`rtl/softmax_top1.v`，`EN_TOP1=1`，本轮新增）**：
+   - 首最大索引：LOAD 遍中与 `softmax_max` 相同的更新条件（`first | din > max`）下锁存 `m_idx <= wr_cnt`，即首个最大输入（掩码构建为有效元素中的首个最大值）的索引；
+   - 先导元素（pilot）：OUT 遍先把 `in_buf[m_idx]` 再发射一次，走与普通元素完全相同的 exp → 共享乘法器 → `softmax_requant` 通路，不写 FIFO、不占 credit（+1 拍）。它在元素 0 到达之前给出最大项的码字 `k = q_m` 与舍入余量 `v_m − k`（取 `mul_p[31:26]`），因此裁决不需要任何前瞻缓存，且对 PLA / `i-exp` / 直查 LUT / 两种 online 路线通用；
+   - 裁决规则（`softmax_requant` 之后 1 级寄存，+1 拍）：`U` 模式（`k≠255` 且 `1/64 ≤ v_m−k < 1/2`，或 `k=0`）下 `i<m` 输出 `min(q,k)` 并记录是否出现 `q≥k`，`i=m` 输出 `k+coll`，`i>m` 输出 `min(q,out_m)`；`L` 模式下 `i<m` 输出 `min(q,k−1)`，`i=m` 输出 `k`，`i>m` 输出 `min(q,k)`；全屏蔽行旁路。先导元素的饱和不计入 `sat_cnt`。规格与证明见 4.6，定点模型为 `model/golden_top1.py`。
 
 ### 3.4 接口时序波形
 
@@ -177,14 +189,14 @@ RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 
 
 ### 4.1 双轨 + 门级验证策略
 
-- **轨 1（逐位功能验证）**：基线模式与未改动的 `model/golden_model.py`（及 `golden_ext.py`）逐位一致；v2 模式与 `model/golden_v2.py` 逐位一致。TB 逐元素比对输出，逐帧校验内部 `acc`、`r`、NR 收敛断言、饱和/tlast 标志与 AXI4-Stream 保持协议；所有输出同时转储文件由 Python 独立二次复核，并生成 SHA-256 哈希清单（`results/regression_hashes.txt`）。
-- **轨 2（定点 vs 高精度浮点误差）**：直接基于 **RTL 实际输出**与 `np.float64` 自然底 Softmax 计算 `MAX abs`、`P99`、`mean`、`sum_dev`、严格 `top-1` 及并列感知 `top-1`，并专门纳入全部定向合法对抗反例与 `N=49`（Swin 7×7 窗口）。
-- **单元级穷举**：`exp_unit` 覆盖全部 4 档 PLA（16,416 点）、`i-exp`（4,104 点）及 **Direct 95-LUT 全部 256 个差值点 + 6 组掩码置零点**；`recip` 与 `recip_seed` 覆盖全部 **64 段边界 ±2 点**、随机分母、`acc < 65536` 除零保护注入及 20,003 次乘法器自检；另在 Python 中对 `USE_SEED_LUT=1` 完成了 `[65536, 2^25−1]` 全部 `33,488,896` 个分母的 `iters=1/2` 穷举无下溢验证。
-- **门级网表仿真**：对 `full`、`full_online`、`v2_direct_seed2`、`v2_direct_mask`、`v2_online_nat`、`v2_online_nat_mask`、`v2_full` **七个核心与掩码变体**的布线后功能网表（`write_verilog -mode funcsim`）跑同一自校验 TB，验证门级功能与 RTL 逐位一致并采集 SAIF 翻转率。
+- **轨 1（逐位功能验证）**：基线模式与未改动的 `model/golden_model.py`（及自建的 `golden_ext.py`）逐位一致；v2 模式与自建扩展模型 `model/golden_v2.py` 逐位一致；`EN_TOP1=1` 构建与自建扩展模型 `model/golden_top1.py` 逐位一致。只有第一类是对课程资料包原 golden 的比对，后两类扩展模型与 ROM 生成脚本同源，不等同于教师提供的独立参照。TB 逐元素比对输出，逐帧校验内部 `acc`、`r`、NR 收敛断言、饱和/tlast 标志与 AXI4-Stream 保持协议；所有输出同时转储文件由 Python 独立二次复核，并生成 SHA-256 哈希清单（`results/regression_hashes.txt`）。
+- **轨 2（定点 vs 高精度浮点误差）**：直接基于 **RTL 实际输出**与 `np.float64` 自然底 Softmax 计算 `MAX abs`、`P99`、`mean`、`sum_dev`、严格 `top-1` 及并列感知 `top-1`（两种 top-1 分列），并专门纳入全部定向合法对抗反例与 `N=49`（Swin 7×7 窗口）。严格 top-1 另由 TB 独立于期望输出逐帧检查（输出首索引 argmax 对比有效输入的首个最大值）。
+- **单元级测试**：`exp_unit` 覆盖全部 4 档 PLA（16,416 点）、`i-exp`（4,104 点）及 **Direct 95-LUT 全部 256 个差值点 + 6 组掩码置零点**；`recip` 与 `recip_seed` 覆盖全部 **64 段边界 ±2 点**、随机分母、`acc < 65536` 除零保护注入及 20,003 次乘法器自检；`top1_unit` 用任意（含非单调）乘积流驱动 `softmax_requant + softmax_top1`，核对输出与“首索引 argmax = m”不变式；另在 Python 中对 `USE_SEED_LUT=1` 完成了 `[65536, 2^25−1]` 全部 `33,488,896` 个分母的 `iters=1/2` 穷举无下溢验证（倒数子域的穷举，不是整机输入空间的穷举）。
+- **门级网表仿真**：对 `full`、`full_online`、`pla_h0p125`、`v2_direct_seed2`、`v2_direct_mask`、`v2_online_nat`、`v2_online_nat_mask`、`v2_full`、`v2_direct_top1`、`v2_online_nat_top1` 共 **`10` 个变体**的布线后功能网表（`write_verilog -mode funcsim`）跑同一自校验 TB，验证门级输出与期望逐位一致并采集 SAIF 翻转率；门级为功能仿真（无 SDF 延时），TB 在网表模式下不接内部探针。
 
-### 4.2 轨 1 回归结果（Vivado xsim 2019.2）
+### 4.2 轨 1 回归结果（Vivado xsim 2019.2，SW Build 2708876）
 
-本次回归（full（完整））共 `15` 个顶层组、`173,520` 条向量、`19,439,503` 个输出元素，耗时约 `15.6` 分钟，结论：**全部通过**。
+本次回归（full（完整））共 `19` 个顶层组、`210,122` 条向量、`23,318,149` 个输出元素，耗时约 `16.9` 分钟，结论：**全部通过**。其中原有 `15` 个默认构建组（`173,520` 条向量、`19,439,503` 个元素）的随机试验数与上一批次相同，未缩水；新增 `4` 个 `EN_TOP1=1` 组（`36,602` 条向量、`3,878,646` 个元素）。
 
 单元测试：
 
@@ -193,45 +205,52 @@ RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 
 | exp_unit | 20782 | PASS | pla_checked=16416/16416 iexp_checked=4104/4104 dlut_checked=262/262 errs=0 |
 | recip | 18774 | PASS | recip_checked=18774 recip_errs=0 mul_checked=20003 mul_errs=0；recip(USE_SEED_LUT=0) latency (start->done, iters=4): min=42 max=42 cycles |
 | recip_seed | 18734 | PASS | recip_checked=18734 recip_errs=0 mul_checked=20003 mul_errs=0；recip(USE_SEED_LUT=1) latency (start->done): iters=1 12..12 cyc, iters=2 22..22 cyc |
+| top1_unit | 4000 | PASS | top1_frames=4000 top1_elems=143851 top1_errs=0 argmax_errs=0 proto_errs=0；top1 unit: tie-broken frames=2832, changed elements=37950 |
 
 
 顶层回归：
 
-| 组 | DUT 参数 | 向量 | 元素 | 错向量 | 错元素 | acc 错 | r 错 | NR 断言失败 | 标志错 | AXIS 协议错 | Python 复核 错/缺 | 结果 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| n8 | 全可配置(基线) | 32102 | 256816 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| n64 | 全可配置(基线) | 32102 | 2054528 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| n128 | 全可配置(基线) | 32102 | 4109056 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| n256 | 全可配置(基线) | 32102 | 8218112 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| misc | 全可配置(基线) | 2346 | 172031 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| var_pla_h0 | FIX_MODE=0 FIX_H=0 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| var_pla_h1 | FIX_MODE=0 FIX_H=1 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| var_pla_h2 | FIX_MODE=0 FIX_H=2 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| var_pla_h3 | FIX_MODE=0 FIX_H=3 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| var_iexp | FIX_MODE=1 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| online | EN_ONLINE=1 | 13472 | 1498807 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| v2_direct | FIX_MODE=2 USE_SEED_LUT=1 | 6882 | 697413 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| v2_online_nat | FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1 | 7279 | 737714 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| v2_full | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 | 445 | 48756 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
-| v2_mask | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 | 2328 | 237230 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | PASS |
+参考模型：基线组为 `golden_model.py` / `golden_ext.py`，v2 组为 `golden_v2.py`，`EN_TOP1=1` 组为 `golden_top1.py`。“严格 top-1 未命中帧”由 TB 与 Python 各自独立统计（首索引 argmax 与首个最大输入不同的帧数，两侧必须相等）：对 `EN_TOP1=0` 的组它只是如实记录的指标，对 `EN_TOP1=1` 的组任何未命中都判 FAIL。
+
+| 组 | DUT 参数 | 向量 | 元素 | 错向量 | 错元素 | acc 错 | r 错 | NR 断言失败 | 标志错 | AXIS 协议错 | Python 复核 错/缺 | 严格 top-1 未命中帧 TB/Python | 结果 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| n8 | 全可配置(基线) | 32102 | 256816 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| n64 | 全可配置(基线) | 32102 | 2054528 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| n128 | 全可配置(基线) | 32102 | 4109056 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| n256 | 全可配置(基线) | 32102 | 8218112 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| misc | 全可配置(基线) | 2346 | 172031 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 3/3 | PASS |
+| var_pla_h0 | FIX_MODE=0 FIX_H=0 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| var_pla_h1 | FIX_MODE=0 FIX_H=1 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| var_pla_h2 | FIX_MODE=0 FIX_H=2 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| var_pla_h3 | FIX_MODE=0 FIX_H=3 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| var_iexp | FIX_MODE=1 | 2472 | 281808 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| online | EN_ONLINE=1 | 13472 | 1498807 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| v2_direct | FIX_MODE=2 USE_SEED_LUT=1 | 6882 | 697413 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 3/3 | PASS |
+| v2_online_nat | FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1 | 7279 | 737714 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 3/3 | PASS |
+| v2_full | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 | 445 | 48756 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 5/5 | PASS |
+| v2_mask | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 | 2328 | 237230 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 2/2 | PASS |
+| top1_direct | FIX_MODE=2 USE_SEED_LUT=1 EN_TOP1=1 | 9274 | 942597 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| top1_online_nat | FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1 EN_TOP1=1 | 9274 | 942597 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| top1_v2_full_mask | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 EN_TOP1=1 | 6628 | 678939 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
+| top1_legacy | EN_ONLINE=1 EN_TOP1=1 | 11426 | 1314513 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 | 0/0 | PASS |
 
 按用例类别统计（Python 侧对 RTL 输出转储独立复核）：
 
 | 用例类别 | 向量数 | bit-exact 数 |
 |---|---|---|
-| adv_n128_tail37 | 14 | 14 |
-| adv_n236_tail57 | 14 | 14 |
-| adv_n255_sum_max | 14 | 14 |
-| adv_n256_kdiff46_asc | 14 | 14 |
-| adv_n256_kdiff46_desc | 14 | 14 |
-| adv_n256_max_m20 | 14 | 14 |
-| adv_n256_tail57_asc | 14 | 14 |
-| adv_n256_tie_collapse | 14 | 14 |
-| all_equal | 194 | 194 |
+| adv_n128_tail37 | 27 | 27 |
+| adv_n236_tail57 | 27 | 27 |
+| adv_n255_sum_max | 27 | 27 |
+| adv_n256_kdiff46_asc | 27 | 27 |
+| adv_n256_kdiff46_desc | 27 | 27 |
+| adv_n256_max_m20 | 27 | 27 |
+| adv_n256_tail57_asc | 27 | 27 |
+| adv_n256_tie_collapse | 27 | 27 |
+| all_equal | 270 | 270 |
 | all_frac7 | 20 | 20 |
-| all_min | 194 | 194 |
-| alternating | 194 | 194 |
-| attn | 82660 | 82660 |
+| all_min | 270 | 270 |
+| alternating | 270 | 270 |
+| attn | 91660 | 91660 |
 | cfgn0 | 1 | 1 |
 | cfgn_gt256 | 4 | 4 |
 | dlut_cov | 3 | 3 |
@@ -250,28 +269,35 @@ RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 
 | mask_adv_n256_tail57_asc | 2 | 2 |
 | mask_adv_n256_tie_collapse | 2 | 2 |
 | mask_allvalid | 30 | 30 |
-| mask_allzero | 30 | 30 |
+| mask_allzero | 60 | 60 |
 | mask_alt | 30 | 30 |
 | mask_causal | 90 | 90 |
 | mask_first0 | 30 | 30 |
-| mask_hi_masked | 30 | 30 |
+| mask_hi_masked | 60 | 60 |
+| mask_neartie | 1500 | 1500 |
 | mask_odd_allzero | 30 | 30 |
 | mask_odd_rand | 30 | 30 |
+| mask_rand | 1500 | 1500 |
 | mask_rand_attn | 990 | 990 |
 | mask_rand_uniform | 990 | 990 |
 | mask_single_last | 30 | 30 |
 | mask_swin_n49_ramp | 2 | 2 |
-| mixed_attn | 1487 | 1487 |
+| mixed_attn | 1687 | 1687 |
+| mixed_neartie | 200 | 200 |
 | mixed_uniform | 1413 | 1413 |
+| neartie | 13400 | 13400 |
 | no_tlast | 12 | 12 |
-| one_dominant | 194 | 194 |
-| ramp | 194 | 194 |
+| one_dominant | 270 | 270 |
+| ramp | 270 | 270 |
 | sorted_asc | 360 | 360 |
 | sorted_desc | 360 | 360 |
-| sparse_peak | 194 | 194 |
-| swin_n49_ramp | 14 | 14 |
-| uniform | 82660 | 82660 |
-| odd_len_*（N=1..255 任意长度含 N=49/236） | 822 | 822 |
+| sparse_peak | 270 | 270 |
+| swin_n49_ramp | 27 | 27 |
+| uniform | 91660 | 91660 |
+| odd_len_*（N=1..255 任意长度含 N=49/236） | 950 | 950 |
+| t1_*（严格 top-1 定向对抗行，21 种） | 357 | 357 |
+| mask_t1_*（上述对抗行 + 掩码） | 84 | 84 |
+| neartie_iters*（近并列行 × iters=0/1/5/6/7） | 600 | 600 |
 
 
 ### 4.3 覆盖率
@@ -284,181 +310,411 @@ RTL 采用可综合 Verilog-2001 编写，共 18 个文件（`rtl/`），通过 
 | PLA h=0.125 段命中 | 128 / 128 |
 | i-exp 移位量 z 命中 | 24 / 24 |
 | v2 Direct 95-LUT 差值 d∈[0,94] 命中 | 95 / 95 |
-| clamp 事件数（域外置 0，EXP 遍） | 5360855 |
-| golden 预期饱和事件数 | 2818 |
-| DUT sat_cnt 端口计数（各仿真进程末值之和） | 2818 |
+| clamp 事件数（域外置 0，EXP 遍） | 5985150 |
+| golden 预期饱和事件数 | 3527 |
+| DUT sat_cnt 端口计数（各仿真进程末值之和） | 3527 |
 | 除零保护触发次数（非掩码顶层，safe softmax 下应为 0） | 0 |
-| 全屏蔽行除零保护触发次数（EN_MASK=1 设计语义） | 87 |
-| Attention Mask 屏蔽元素总数（s_axis_tuser=0） | 112026 |
-| Attention Mask 全屏蔽行帧数（输出全 0） | 87 |
-| NR 收敛断言检查次数 | 173520 |
-| 基线 online(base-2) renorm 事件数 | 38670 |
+| 全屏蔽行除零保护触发次数（EN_MASK=1 设计语义） | 131 |
+| Attention Mask 屏蔽元素总数（s_axis_tuser=0） | 233974 |
+| Attention Mask 全屏蔽行帧数（输出全 0） | 131 |
+| NR 收敛断言检查次数 | 210122 |
+| 基线 online(base-2) renorm 事件数 | 39982 |
 | 基线 online(base-2) 最大右移量 | 31 |
-| v2 online(自然底) renorm 事件数 | 32945 |
+| v2 online(自然底) renorm 事件数 | 54839 |
 | v2 online(自然底) 6-bit 最大右移量（上限 46） | 46 |
+| EN_TOP1：发生并列裁决的帧数 | 5929 |
+| EN_TOP1：最大项被抬高 1 码的次数（U 模式） | 5711 |
+| EN_TOP1：元素被压低/钳位的次数（L 模式） | 6450 |
+| EN_TOP1：先导元素码字与最大项码字不一致次数（应为 0） | 0 |
 
 
-说明：4 档 PLA 全部段、`i-exp` 全部 24 档移位量、**v2 Direct 95-LUT 全部 95 项有效差值（`95/95`）** 均 100% 命中；v2 自然底 Online 的 6-bit 重归一移位实测覆盖至理论最大值 **`46`**；Attention Mask 共覆盖 `112,026` 个屏蔽元素、`87` 个全屏蔽行并精确触发 `87` 次全屏蔽除零保护；全部 `173,520` 次 NR 收敛断言 0 失败。
+说明：4 档 PLA 全部段、`i-exp` 全部 24 档移位量、**v2 Direct 95-LUT 全部 95 项有效差值（`95/95`）** 均命中；v2 自然底 Online 的 6-bit 重归一移位实测覆盖至理论最大值 **`46`**；Attention Mask 共覆盖 `233,974` 个屏蔽元素、`131` 个全屏蔽行并触发 `131` 次全屏蔽除零保护；全部 `210,122` 次 NR 收敛断言 0 失败；`EN_TOP1=1` 组内共 `5,929` 帧发生并列裁决（最大项抬高 `5,711` 次、元素压低/钳位 `6,450` 次）。以上是功能探针计数，不是 HDL 行/翻转覆盖率。
 
 ### 4.4 轨 2 精度结果（由 RTL 实际输出计算）
 
-max_abs 单位为概率（1/256 = 0.003906）；P99 为全部元素的 99 分位；同时列出严格 top-1 与并列感知 top-1。
+max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 分位；严格 top-1（首索引 argmax 相同）与并列感知 top-1（FP 最大项的码字等于输出最大码字）分两列。本节只含 `EN_TOP1=0` 的构建，`EN_TOP1=1` 构建见第 7 节。
 
-| 配置 | N | 分布 | 向量 | MAX abs | P99 abs | mean abs | sum_dev 均值 | top-1 | top-1(并列感知) |
-|---|---|---|---|---|---|---|---|---|---|
-| PLA h=1.0, iters=4 | 8 | attn | 1213 | 0.03082 | 0.02663 | 0.00334 | 0.0020 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 8 | uniform | 1205 | 0.03094 | 0.02681 | 0.00232 | 0.0016 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 64 | attn | 1212 | 0.03017 | 0.01561 | 0.00075 | 0.0075 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 64 | boundary | 12 | 0.02132 | 0.00231 | 0.00015 | 0.0007 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 64 | uniform | 1207 | 0.03074 | 0.01597 | 0.00077 | 0.0041 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 128 | attn | 1205 | 0.03103 | 0.00857 | 0.00046 | 0.0121 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 128 | boundary | 12 | 0.01692 | 0.00182 | 0.00008 | 0.0013 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 128 | uniform | 1206 | 0.02711 | 0.00811 | 0.00045 | 0.0065 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 256 | attn | 1204 | 0.02900 | 0.00371 | 0.00029 | 0.0203 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 256 | boundary | 12 | 0.00813 | 0.00168 | 0.00005 | 0.0033 | 100.00% | 100.00% |
-| PLA h=1.0, iters=4 | 256 | uniform | 1210 | 0.01563 | 0.00397 | 0.00028 | 0.0126 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 8 | attn | 1210 | 0.00946 | 0.00713 | 0.00122 | 0.0019 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 8 | uniform | 1212 | 0.00937 | 0.00704 | 0.00080 | 0.0015 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 64 | attn | 1207 | 0.00910 | 0.00397 | 0.00041 | 0.0073 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 64 | boundary | 12 | 0.00570 | 0.00270 | 0.00007 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 64 | uniform | 1211 | 0.00902 | 0.00421 | 0.00033 | 0.0041 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 128 | attn | 1207 | 0.00905 | 0.00265 | 0.00029 | 0.0123 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 128 | boundary | 12 | 0.00520 | 0.00149 | 0.00005 | 0.0020 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 128 | uniform | 1212 | 0.00816 | 0.00267 | 0.00025 | 0.0067 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 256 | attn | 1213 | 0.00856 | 0.00193 | 0.00019 | 0.0186 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.5, iters=4 | 256 | uniform | 1208 | 0.00550 | 0.00199 | 0.00020 | 0.0123 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 8 | attn | 1213 | 0.00390 | 0.00292 | 0.00076 | 0.0020 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 8 | uniform | 1209 | 0.00391 | 0.00369 | 0.00045 | 0.0015 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 64 | attn | 1209 | 0.00364 | 0.00194 | 0.00034 | 0.0071 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 64 | uniform | 1207 | 0.00369 | 0.00200 | 0.00024 | 0.0039 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 128 | adversarial | 1 | 0.00402 | 0.00046 | 0.00049 | 0.0625 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 128 | attn | 1205 | 0.00376 | 0.00188 | 0.00025 | 0.0122 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 128 | uniform | 1210 | 0.00339 | 0.00191 | 0.00022 | 0.0070 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 256 | adversarial | 5 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| PLA h=0.25, iters=4 | 256 | attn | 1209 | 0.00366 | 0.00182 | 0.00018 | 0.0195 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| PLA h=0.25, iters=4 | 256 | uniform | 1207 | 0.00269 | 0.00186 | 0.00019 | 0.0116 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 8 | attn | 2208 | 0.00390 | 0.00194 | 0.00071 | 0.0020 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 8 | boundary | 18 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 8 | uniform | 2204 | 0.00391 | 0.00364 | 0.00043 | 0.0015 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 64 | attn | 2204 | 0.00380 | 0.00188 | 0.00034 | 0.0074 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 64 | boundary | 18 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 64 | uniform | 2212 | 0.00196 | 0.00186 | 0.00024 | 0.0041 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 128 | attn | 2209 | 0.00304 | 0.00185 | 0.00025 | 0.0119 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 128 | boundary | 18 | 0.00391 | 0.00145 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 128 | uniform | 2211 | 0.00196 | 0.00185 | 0.00021 | 0.0066 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| PLA h=0.125, iters=4 | 256 | attn | 2209 | 0.00210 | 0.00180 | 0.00017 | 0.0190 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 256 | boundary | 18 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| PLA h=0.125, iters=4 | 256 | uniform | 2208 | 0.00195 | 0.00184 | 0.00019 | 0.0117 | 100.00% | 100.00% |
-| i-exp, iters=4 | 8 | attn | 1205 | 0.00390 | 0.00248 | 0.00071 | 0.0020 | 100.00% | 100.00% |
-| i-exp, iters=4 | 8 | boundary | 18 | 0.00391 | 0.00391 | 0.00016 | 0.0007 | 100.00% | 100.00% |
-| i-exp, iters=4 | 8 | uniform | 1212 | 0.00391 | 0.00367 | 0.00044 | 0.0015 | 100.00% | 100.00% |
-| i-exp, iters=4 | 64 | attn | 1210 | 0.00372 | 0.00194 | 0.00035 | 0.0069 | 100.00% | 100.00% |
-| i-exp, iters=4 | 64 | boundary | 18 | 0.00391 | 0.00139 | 0.00004 | 0.0007 | 100.00% | 100.00% |
-| i-exp, iters=4 | 64 | uniform | 1209 | 0.00341 | 0.00192 | 0.00024 | 0.0041 | 100.00% | 100.00% |
-| i-exp, iters=4 | 128 | attn | 1209 | 0.00404 | 0.00189 | 0.00025 | 0.0116 | 100.00% | 100.00% |
-| i-exp, iters=4 | 128 | boundary | 18 | 0.00391 | 0.00145 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| i-exp, iters=4 | 128 | uniform | 1207 | 0.00342 | 0.00188 | 0.00021 | 0.0064 | 100.00% | 100.00% |
-| i-exp, iters=4 | 256 | attn | 1204 | 0.00439 | 0.00182 | 0.00018 | 0.0188 | 100.00% | 100.00% |
-| i-exp, iters=4 | 256 | boundary | 18 | 0.00391 | 0.00131 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| i-exp, iters=4 | 256 | uniform | 1207 | 0.00259 | 0.00184 | 0.00019 | 0.0119 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | attn | 205 | 0.00383 | 0.00193 | 0.00073 | 0.0021 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | uniform | 201 | 0.00391 | 0.00347 | 0.00044 | 0.0016 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | attn | 205 | 0.00316 | 0.00188 | 0.00037 | 0.0057 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | uniform | 202 | 0.00197 | 0.00188 | 0.00025 | 0.0035 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | attn | 200 | 0.00313 | 0.00189 | 0.00034 | 0.0077 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | uniform | 204 | 0.00198 | 0.00187 | 0.00024 | 0.0045 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | attn | 204 | 0.00198 | 0.00185 | 0.00025 | 0.0125 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | uniform | 203 | 0.00196 | 0.00184 | 0.00021 | 0.0069 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | attn | 203 | 0.00202 | 0.00179 | 0.00017 | 0.0182 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | uniform | 203 | 0.00196 | 0.00183 | 0.00019 | 0.0116 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | attn | 406 | 0.00388 | 0.00194 | 0.00070 | 0.0018 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | uniform | 401 | 0.00391 | 0.00381 | 0.00042 | 0.0014 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | attn | 404 | 0.00309 | 0.00189 | 0.00038 | 0.0060 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | uniform | 402 | 0.00195 | 0.00187 | 0.00025 | 0.0036 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | attn | 404 | 0.00363 | 0.00188 | 0.00033 | 0.0073 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | uniform | 409 | 0.00196 | 0.00187 | 0.00024 | 0.0038 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | adversarial | 3 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | attn | 406 | 0.00198 | 0.00186 | 0.00026 | 0.0120 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | uniform | 403 | 0.00195 | 0.00186 | 0.00021 | 0.0067 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | adversarial | 15 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | attn | 401 | 0.00205 | 0.00180 | 0.00018 | 0.0188 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | uniform | 404 | 0.00195 | 0.00184 | 0.00019 | 0.0113 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 8 | attn | 1009 | 0.00287 | 0.00193 | 0.00088 | 0.0022 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0007 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 8 | uniform | 1005 | 0.00390 | 0.00194 | 0.00050 | 0.0015 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 64 | attn | 1007 | 0.00196 | 0.00191 | 0.00060 | 0.0114 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 64 | boundary | 12 | 0.00391 | 0.00168 | 0.00007 | 0.0007 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 64 | uniform | 1008 | 0.00196 | 0.00189 | 0.00032 | 0.0051 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 128 | attn | 1012 | 0.00198 | 0.00190 | 0.00048 | 0.0227 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 128 | boundary | 12 | 0.00391 | 0.00151 | 0.00005 | 0.0020 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 128 | uniform | 1010 | 0.00195 | 0.00188 | 0.00029 | 0.0087 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 256 | attn | 1005 | 0.00196 | 0.00188 | 0.00037 | 0.0420 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00150 | 0.00005 | 0.0033 | 100.00% | 100.00% |
-| online base-2（参照为 base-2 softmax）, iters=4 | 256 | uniform | 1010 | 0.00195 | 0.00187 | 0.00026 | 0.0160 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | attn | 201 | 0.00384 | 0.00193 | 0.00072 | 0.0021 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | uniform | 206 | 0.00391 | 0.00343 | 0.00041 | 0.0012 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | attn | 203 | 0.00226 | 0.00190 | 0.00039 | 0.0061 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | uniform | 200 | 0.00199 | 0.00188 | 0.00025 | 0.0039 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | attn | 202 | 0.00196 | 0.00188 | 0.00034 | 0.0075 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | uniform | 201 | 0.00198 | 0.00186 | 0.00023 | 0.0041 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | attn | 202 | 0.00328 | 0.00184 | 0.00024 | 0.0120 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | uniform | 204 | 0.00196 | 0.00185 | 0.00021 | 0.0066 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | attn | 203 | 0.00201 | 0.00181 | 0.00018 | 0.0197 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | uniform | 203 | 0.00196 | 0.00184 | 0.00019 | 0.0119 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | attn | 402 | 0.00378 | 0.00195 | 0.00069 | 0.0020 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | uniform | 404 | 0.00391 | 0.00368 | 0.00044 | 0.0015 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | attn | 405 | 0.00381 | 0.00189 | 0.00037 | 0.0056 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | uniform | 403 | 0.00195 | 0.00187 | 0.00025 | 0.0034 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | attn | 404 | 0.00369 | 0.00188 | 0.00034 | 0.0073 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | uniform | 404 | 0.00195 | 0.00187 | 0.00024 | 0.0043 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | adversarial | 3 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | attn | 404 | 0.00237 | 0.00185 | 0.00025 | 0.0117 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | uniform | 406 | 0.00196 | 0.00186 | 0.00021 | 0.0065 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | adversarial | 15 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 80.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | attn | 403 | 0.00196 | 0.00180 | 0.00017 | 0.0190 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 100.00% | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | uniform | 402 | 0.00195 | 0.00184 | 0.00019 | 0.0114 | 100.00% | 100.00% |
+| 配置 | N | 分布 | 向量 | MAX abs | P99 abs | mean abs | sum_dev 均值 | sum_dev 最大 | 严格 top-1 | 并列感知 top-1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PLA h=1.0, iters=4 | 8 | attn | 1213 | 0.03082 | 0.02663 | 0.00334 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 8 | uniform | 1205 | 0.03094 | 0.02681 | 0.00232 | 0.0016 | 0.0078 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 64 | attn | 1212 | 0.03017 | 0.01561 | 0.00075 | 0.0075 | 0.0234 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 64 | boundary | 12 | 0.02132 | 0.00231 | 0.00015 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 64 | uniform | 1207 | 0.03074 | 0.01597 | 0.00077 | 0.0041 | 0.0156 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 128 | attn | 1205 | 0.03103 | 0.00857 | 0.00046 | 0.0121 | 0.0391 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 128 | boundary | 12 | 0.01692 | 0.00182 | 0.00008 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 128 | uniform | 1206 | 0.02711 | 0.00811 | 0.00045 | 0.0065 | 0.0234 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 256 | attn | 1204 | 0.02900 | 0.00371 | 0.00029 | 0.0203 | 0.0586 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 256 | boundary | 12 | 0.00813 | 0.00168 | 0.00005 | 0.0033 | 0.0156 | 100.00% | 100.00% |
+| PLA h=1.0, iters=4 | 256 | uniform | 1210 | 0.01563 | 0.00397 | 0.00028 | 0.0126 | 0.0469 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 8 | attn | 1210 | 0.00946 | 0.00713 | 0.00122 | 0.0019 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 8 | uniform | 1212 | 0.00937 | 0.00704 | 0.00080 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 64 | attn | 1207 | 0.00910 | 0.00397 | 0.00041 | 0.0073 | 0.0273 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 64 | boundary | 12 | 0.00570 | 0.00270 | 0.00007 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 64 | uniform | 1211 | 0.00902 | 0.00421 | 0.00033 | 0.0041 | 0.0156 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 128 | attn | 1207 | 0.00905 | 0.00265 | 0.00029 | 0.0123 | 0.0352 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 128 | boundary | 12 | 0.00520 | 0.00149 | 0.00005 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 128 | uniform | 1212 | 0.00816 | 0.00267 | 0.00025 | 0.0067 | 0.0312 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 256 | attn | 1213 | 0.00856 | 0.00193 | 0.00019 | 0.0186 | 0.0508 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.5, iters=4 | 256 | uniform | 1208 | 0.00550 | 0.00199 | 0.00020 | 0.0123 | 0.0391 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 8 | attn | 1213 | 0.00390 | 0.00292 | 0.00076 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00017 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 8 | uniform | 1209 | 0.00391 | 0.00369 | 0.00045 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 64 | attn | 1209 | 0.00364 | 0.00194 | 0.00034 | 0.0071 | 0.0234 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 64 | uniform | 1207 | 0.00369 | 0.00200 | 0.00024 | 0.0039 | 0.0195 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 128 | adversarial | 1 | 0.00402 | 0.00046 | 0.00049 | 0.0625 | 0.0625 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 128 | attn | 1205 | 0.00376 | 0.00188 | 0.00025 | 0.0122 | 0.0391 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 128 | uniform | 1210 | 0.00339 | 0.00191 | 0.00022 | 0.0070 | 0.0273 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 256 | adversarial | 5 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| PLA h=0.25, iters=4 | 256 | attn | 1209 | 0.00366 | 0.00182 | 0.00018 | 0.0195 | 0.0508 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.25, iters=4 | 256 | uniform | 1207 | 0.00269 | 0.00186 | 0.00019 | 0.0116 | 0.0430 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 8 | attn | 2208 | 0.00390 | 0.00194 | 0.00071 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 8 | boundary | 18 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 8 | uniform | 2204 | 0.00391 | 0.00364 | 0.00043 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 64 | attn | 2204 | 0.00380 | 0.00188 | 0.00034 | 0.0074 | 0.0352 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 64 | boundary | 18 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 64 | uniform | 2212 | 0.00196 | 0.00186 | 0.00024 | 0.0041 | 0.0195 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 0.0586 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 128 | attn | 2209 | 0.00304 | 0.00185 | 0.00025 | 0.0119 | 0.0391 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 128 | boundary | 18 | 0.00391 | 0.00145 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 128 | uniform | 2211 | 0.00196 | 0.00185 | 0.00021 | 0.0066 | 0.0273 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| PLA h=0.125, iters=4 | 256 | attn | 2209 | 0.00210 | 0.00180 | 0.00017 | 0.0190 | 0.0508 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 256 | boundary | 18 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | 256 | uniform | 2208 | 0.00195 | 0.00184 | 0.00019 | 0.0117 | 0.0391 | 100.00% | 100.00% |
+| i-exp, iters=4 | 8 | attn | 1205 | 0.00390 | 0.00248 | 0.00071 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| i-exp, iters=4 | 8 | boundary | 18 | 0.00391 | 0.00391 | 0.00016 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| i-exp, iters=4 | 8 | uniform | 1212 | 0.00391 | 0.00367 | 0.00044 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| i-exp, iters=4 | 64 | attn | 1210 | 0.00372 | 0.00194 | 0.00035 | 0.0069 | 0.0273 | 100.00% | 100.00% |
+| i-exp, iters=4 | 64 | boundary | 18 | 0.00391 | 0.00139 | 0.00004 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| i-exp, iters=4 | 64 | uniform | 1209 | 0.00341 | 0.00192 | 0.00024 | 0.0041 | 0.0234 | 100.00% | 100.00% |
+| i-exp, iters=4 | 128 | attn | 1209 | 0.00404 | 0.00189 | 0.00025 | 0.0116 | 0.0352 | 100.00% | 100.00% |
+| i-exp, iters=4 | 128 | boundary | 18 | 0.00391 | 0.00145 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| i-exp, iters=4 | 128 | uniform | 1207 | 0.00342 | 0.00188 | 0.00021 | 0.0064 | 0.0234 | 100.00% | 100.00% |
+| i-exp, iters=4 | 256 | attn | 1204 | 0.00439 | 0.00182 | 0.00018 | 0.0188 | 0.0469 | 100.00% | 100.00% |
+| i-exp, iters=4 | 256 | boundary | 18 | 0.00391 | 0.00131 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| i-exp, iters=4 | 256 | uniform | 1207 | 0.00259 | 0.00184 | 0.00019 | 0.0119 | 0.0391 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | attn | 205 | 0.00383 | 0.00193 | 0.00073 | 0.0021 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | uniform | 201 | 0.00391 | 0.00347 | 0.00044 | 0.0016 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | attn | 205 | 0.00316 | 0.00188 | 0.00037 | 0.0057 | 0.0195 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | uniform | 202 | 0.00197 | 0.00188 | 0.00025 | 0.0035 | 0.0156 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | attn | 200 | 0.00313 | 0.00189 | 0.00034 | 0.0077 | 0.0234 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | uniform | 204 | 0.00198 | 0.00187 | 0.00024 | 0.0045 | 0.0117 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 0.0586 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | attn | 204 | 0.00198 | 0.00185 | 0.00025 | 0.0125 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | uniform | 203 | 0.00196 | 0.00184 | 0.00021 | 0.0069 | 0.0273 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | attn | 203 | 0.00202 | 0.00179 | 0.00017 | 0.0182 | 0.0469 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | uniform | 203 | 0.00196 | 0.00183 | 0.00019 | 0.0116 | 0.0312 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | attn | 406 | 0.00388 | 0.00194 | 0.00070 | 0.0018 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | uniform | 401 | 0.00391 | 0.00381 | 0.00042 | 0.0014 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | attn | 404 | 0.00309 | 0.00189 | 0.00038 | 0.0060 | 0.0195 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | uniform | 402 | 0.00195 | 0.00187 | 0.00025 | 0.0036 | 0.0117 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | attn | 404 | 0.00363 | 0.00188 | 0.00033 | 0.0073 | 0.0234 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | uniform | 409 | 0.00196 | 0.00187 | 0.00024 | 0.0038 | 0.0195 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | adversarial | 3 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 0.0586 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | attn | 406 | 0.00198 | 0.00186 | 0.00026 | 0.0120 | 0.0312 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | uniform | 403 | 0.00195 | 0.00186 | 0.00021 | 0.0067 | 0.0195 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | adversarial | 15 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | attn | 401 | 0.00205 | 0.00180 | 0.00018 | 0.0188 | 0.0469 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | uniform | 404 | 0.00195 | 0.00184 | 0.00019 | 0.0113 | 0.0352 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 8 | attn | 1009 | 0.00287 | 0.00193 | 0.00088 | 0.0022 | 0.0117 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 8 | uniform | 1005 | 0.00390 | 0.00194 | 0.00050 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 64 | attn | 1007 | 0.00196 | 0.00191 | 0.00060 | 0.0114 | 0.0391 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 64 | boundary | 12 | 0.00391 | 0.00168 | 0.00007 | 0.0007 | 0.0039 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 64 | uniform | 1008 | 0.00196 | 0.00189 | 0.00032 | 0.0051 | 0.0195 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 128 | attn | 1012 | 0.00198 | 0.00190 | 0.00048 | 0.0227 | 0.0508 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 128 | boundary | 12 | 0.00391 | 0.00151 | 0.00005 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 128 | uniform | 1010 | 0.00195 | 0.00188 | 0.00029 | 0.0087 | 0.0312 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 256 | attn | 1005 | 0.00196 | 0.00188 | 0.00037 | 0.0420 | 0.0820 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 256 | boundary | 12 | 0.00391 | 0.00150 | 0.00005 | 0.0033 | 0.0156 | 100.00% | 100.00% |
+| online base-2（参照为 base-2 softmax）, iters=4 | 256 | uniform | 1010 | 0.00195 | 0.00187 | 0.00026 | 0.0160 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | attn | 201 | 0.00384 | 0.00193 | 0.00072 | 0.0021 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | uniform | 206 | 0.00391 | 0.00343 | 0.00041 | 0.0012 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | attn | 203 | 0.00226 | 0.00190 | 0.00039 | 0.0061 | 0.0156 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | uniform | 200 | 0.00199 | 0.00188 | 0.00025 | 0.0039 | 0.0117 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | attn | 202 | 0.00196 | 0.00188 | 0.00034 | 0.0075 | 0.0234 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | uniform | 201 | 0.00198 | 0.00186 | 0.00023 | 0.0041 | 0.0117 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | adversarial | 2 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 0.0586 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | attn | 202 | 0.00328 | 0.00184 | 0.00024 | 0.0120 | 0.0273 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | uniform | 204 | 0.00196 | 0.00185 | 0.00021 | 0.0066 | 0.0234 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | adversarial | 10 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | attn | 203 | 0.00201 | 0.00181 | 0.00018 | 0.0197 | 0.0586 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | uniform | 203 | 0.00196 | 0.00184 | 0.00019 | 0.0119 | 0.0352 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | attn | 402 | 0.00378 | 0.00195 | 0.00069 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | boundary | 12 | 0.00391 | 0.00391 | 0.00016 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | uniform | 404 | 0.00391 | 0.00368 | 0.00044 | 0.0015 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | attn | 405 | 0.00381 | 0.00189 | 0.00037 | 0.0056 | 0.0234 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | boundary | 12 | 0.00391 | 0.00174 | 0.00049 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | uniform | 403 | 0.00195 | 0.00187 | 0.00025 | 0.0034 | 0.0117 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | attn | 404 | 0.00369 | 0.00188 | 0.00034 | 0.0073 | 0.0273 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | boundary | 12 | 0.00391 | 0.00139 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | uniform | 404 | 0.00195 | 0.00187 | 0.00024 | 0.0043 | 0.0234 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | adversarial | 3 | 0.00046 | 0.00046 | 0.00046 | 0.0586 | 0.0586 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | attn | 404 | 0.00237 | 0.00185 | 0.00025 | 0.0117 | 0.0391 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | boundary | 12 | 0.00391 | 0.00144 | 0.00004 | 0.0013 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | uniform | 406 | 0.00196 | 0.00186 | 0.00021 | 0.0065 | 0.0234 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | adversarial | 15 | 0.00391 | 0.00067 | 0.00014 | 0.0359 | 0.1719 | 80.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | attn | 403 | 0.00196 | 0.00180 | 0.00017 | 0.0190 | 0.0469 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | boundary | 12 | 0.00391 | 0.00131 | 0.00004 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | uniform | 402 | 0.00195 | 0.00184 | 0.00019 | 0.0114 | 0.0352 | 100.00% | 100.00% |
 
 （完整配置与其余长度明细见 results/track2_errors.csv）
 
 
-要点：（1）所有配置下并列感知 `top-1` 均为 `100.00%`；在 `N=256` 近并列对抗输入 `[-1, 0, -1×254]` 下，Q0.8 量化将全行折叠为 `1`，严格 `argmax` 索引偏移但并列感知 `top-1` 仍为 100%（见 6.5）。（2）`h=0.25` 在随机集内表现 1.00 LSB，但在合法对抗向量 `adv_n128_tail37` 与 `adv_n236_tail57` 上实测超标至 `1.0279 / 1.2867 LSB`；升级为 `h=0.125`、`v2 Direct 95-LUT` 及 `v2 自然底 Online` 后全部降至 `0.1179 / 0.2867 LSB`，全域稳定在 `≤ 1.00 LSB`。（3）`P99 ≤ 0.5 LSB` 在 `N=8` 受 Q0.8 自身量化底限制未闭合（`N=64/128/256` 均已 `≤ 0.49 LSB`），如实披露。
+要点：（1）**两种 top-1 分开看**：上表所有行的并列感知 `top-1` 均为 `100.00%`；严格 top-1（首索引 argmax 相同）在 `adversarial` 行不是 100%——`N=256` 近并列输入 `[-1, 0, -1×254]` 下 Q0.8 round-half-up 把全行折叠为 `1`，首索引 argmax 由 1 变为 0。默认构建在本批回归中共有 `16` 帧严格 top-1 未命中，因此**默认构建不满足“严格 top-1 = 100%”**；满足该指标的可选构建见 4.6。（2）`h=0.25` 在随机集内为 1.00 LSB，但在合法对抗向量 `adv_n128_tail37` 与 `adv_n236_tail57` 上超标至 `1.0279 / 1.2867 LSB`；`h=0.125`、`v2 Direct 95-LUT` 及 `v2 自然底 Online` 在这两行上为 `0.1179 / 0.2867 LSB`，在本批已测集合（回归 + 扫描 + 定向行）上 `MAX ≤ 1.00 LSB`；这是有限样本的结论，不是对全部合法输入的形式证明。（3）`P99 ≤ 0.5 LSB`（建议目标）按本批样本如实报告：6.5 的 `8` 组（每组 `2,006` 条向量，v2 直查 LUT + 2NR）中 `N=8 uniform` 为 `0.940 LSB`，超过 0.5 LSB；其余 `7` 组在 `0.461–0.496 LSB`。原因是 Q0.8 自身的量化底（`N=8` 时大概率元素多、舍入误差近似均匀分布在 ±0.5 LSB，再叠加 255 饱和行）。
 
 ### 4.5 布线后门级网表仿真
 
-`full`、`full_online`、`v2_direct_seed2`、`v2_direct_mask`、`v2_online_nat`、`v2_online_nat_mask`、`v2_full` 七个变体的布线后功能网表在 `22` 组负载共 `4620` 帧背靠背仿真中**全部 bit-exact**，周期数与 RTL 完全一致（明细见 5.3）。
+`full`、`full_online`、`pla_h0p125`、`v2_direct_seed2`、`v2_direct_mask`、`v2_online_nat`、`v2_online_nat_mask`、`v2_full`、`v2_direct_top1`、`v2_online_nat_top1` 共 `10` 个变体的布线后功能网表在 `25` 组负载共 `4,980` 帧背靠背仿真中**全部 bit-exact**；各负载的 latency 与帧周期直接取自其门级仿真日志（明细见 5.3），其中无掩码负载与 RTL 回归的周期一致，掩码负载的周期随掩码模式变化、单独记录。`EN_TOP1=1` 的两个网表另以 `+STRICT_TOP1` 运行，TB 的严格 top-1 独立检查 0 未命中。
+
+### 4.6 严格 top-1 保持构建（`EN_TOP1=1`）
+
+**问题与边界。** 资料包的验收目标同时要求“RTL 与 `golden_model.py` 逐位一致”和“top-1 一致率 100%（argmax 不变）”。在 Q0.8 输出下两者对部分合法输入互斥：取 `N=256`、`x = [-1, 0, -1×254]`，FP 概率为 `1.1326 LSB`（索引 1）与 `0.9995 LSB`（其余），`golden_model.softmax_fixed` 的 round-half-up 把它们全部量化为 `1`，`np.argmax` 返回 `0` 而不是 1。任何与原 golden 逐位一致的实现都继承这一行为，所以默认构建（`EN_TOP1=0`）只能如实报告“严格 top-1 未满足、并列感知 top-1 = 100%”。进一步地，最近舍入（误差 ≤ 0.5 LSB）本身也不可能做到严格 top-1：上例中两个概率落在同一个舍入区间，要分开就必须有一个元素“舍错方向”。因此本工程新增一个**独立的可选构建**，在 `MAX ≤ 1 LSB` 的约束内保证严格 top-1，并明确它在并列行上**不与原 golden 逐位一致**（参考模型为自建的 `model/golden_top1.py`）。
+
+**规则。** 记 `p_i = e_q[i]·r + 2^31`（共享乘法器输出）、`q_i = min(p_i >> 32, 255)`（原 round-half-up 输出）、`v_i = e_q[i]·r / 2^32`、`m` 为首个最大输入的索引（掩码构建：有效元素中的首个最大值）、`k = q_m`、`T = 2^-6`：
+
+| 模式 | 条件 | `i < m` | `i = m` | `i > m` |
+|---|---|---|---|---|
+| U（抬高最大项） | `k ≠ 255` 且（`T ≤ v_m − k < 1/2` 或 `k = 0`） | `min(q_i, k)`，并记 `coll \|= (q_i ≥ k)` | `k + coll` | `min(q_i, out_m)` |
+| L（压低并列项） | 其余 | `min(q_i, k − 1)` | `k` | `min(q_i, k)` |
+
+全屏蔽行不裁决（输出全 0）。
+
+**性质 1（严格 top-1，构造性）。** 对任意乘积值都有 `out_m > out_i (i<m)` 且 `out_m ≥ out_i (i>m)`：U 模式下 `i<m` 的输出不超过 `k`，一旦有输出等于 `k` 则 `coll=1`、`out_m = k+1`；L 模式下 `i<m` 的输出不超过 `k−1 < k = out_m`；`i>m` 的输出被 `out_m` 钳位。于是输出的首索引 argmax 恒为 `m`。FP64 参照中相等输入给出相等概率、较小输入（至少小 1/8）给出严格更小的概率，其首索引 argmax 也是 `m`。该性质不依赖 exp 路线、倒数精度或 `cfg_iters`，`top1_unit` 单元测试用任意非单调乘积流验证了 RTL 上的这一不变式。
+
+**性质 2（最小改动）。** 若原输出已满足性质 1 的不等式，则输出逐位不变：模型级评估的常规分布（uniform + attn，含边界向量，每配置 `16,048` 行）中被改动的元素数为 `0`，这些行的 MAX、P99、mean、sum_dev 与默认构建相同；改动只发生在近并列行。
+
+**性质 3（被改动元素的误差 < 1 LSB）。** 各路线的 `e_q` 对输入单调（`golden_top1.self_check` 对 PLA 四档、`i-exp`、直查 LUT、两种 online 逐一核对），所以 `q_i ≤ k`，裁决只有两种改动：U 模式把最大项由 `k` 抬到 `k+1`，`|out_m − v_m| ≤ 1 − T`；L 模式把并列的较小项由 `k` 压到 `k−1`，由 `v_i ≤ ρ·v_m < ρ(k+T)`（`ρ = e_q(d=1)/e_q(d=0) ≈ e^{-1/8} = 0.8825`）得 `|out_i − v_i| < 1 − (1−ρ)k + ρT ≤ 0.8963`。并列只可能在 `k ≤ 8` 时出现（`k − 1/2 ≤ ρ(k + 1/2)`），此时 `v` 相对 FP 值的舍入前误差很小（本批被改动元素实测 ≤ `0.00089 LSB`，远小于 `T`），所以被改动元素对 FP64 的误差 `< 1 LSB`。未被改动的元素与默认构建相同。阈值 `T` 的取舍见下文 C 表。
+
+**与评审建议方案的比较及模型级评估**（`scripts/top1_eval.py`，定点模型级；方案 A = 首个最大值向上取整、其余向下取整）：
+
+#### A. 三种取整方案在同一批 (e_q, r) 上的对比（定点模型级）
+
+每个配置共 24048 行：N∈{8,64,128,256} × {uniform, attn（各 2000 条随机 + 6 条边界）, neartie（2000 条随机近并列行）}；表中为这些 (N, 分布) 组合上的最坏值，逐组合明细见 results/top1_eval.csv。“改动行/元素”指相对 round-half-up 输出发生变化的行数与元素数。
+
+| 配置 | 取整方案 | 严格 top-1 最小 | 并列感知 top-1 最小 | MAX (LSB) | P99 最坏 (LSB) | mean 最坏 (LSB) | sum_dev 均值最坏 | sum_dev 最大 | 改动行 / 元素 |
+|---|---|---|---|---|---|---|---|---|---|
+| 基线 PLA h=0.125 + LOD 4NR | round-half-up（EN_TOP1=0） | 34.95% | 100.00% | 1.0000 | 0.953 | 0.273 | 0.0295 | 0.1094 | 0 / 0 |
+| 基线 PLA h=0.125 + LOD 4NR | 方案 A：首最大 ceil / 其余 floor | 100.00% | 100.00% | 1.0323 | 0.998 | 0.535 | 0.5284 | 0.7109 | 22966 / 621186 |
+| 基线 PLA h=0.125 + LOD 4NR | 方案 B：并列裁决（EN_TOP1=1） | 100.00% | 100.00% | 1.0000 | 0.953 | 0.274 | 0.0300 | 0.1094 | 2992 / 2992 |
+| v2 直查 LUT + 种子表 2NR | round-half-up（EN_TOP1=0） | 34.95% | 100.00% | 1.0000 | 0.953 | 0.273 | 0.0295 | 0.1094 | 0 / 0 |
+| v2 直查 LUT + 种子表 2NR | 方案 A：首最大 ceil / 其余 floor | 100.00% | 100.00% | 1.0323 | 0.998 | 0.535 | 0.5284 | 0.9961 | 23005 / 623543 |
+| v2 直查 LUT + 种子表 2NR | 方案 B：并列裁决（EN_TOP1=1） | 100.00% | 100.00% | 1.0000 | 0.953 | 0.274 | 0.0300 | 0.1094 | 2992 / 2992 |
+| v2 直查 LUT + 种子表 1NR | round-half-up（EN_TOP1=0） | 34.95% | 100.00% | 1.0000 | 0.953 | 0.273 | 0.0295 | 0.1094 | 0 / 0 |
+| v2 直查 LUT + 种子表 1NR | 方案 A：首最大 ceil / 其余 floor | 100.00% | 100.00% | 1.0323 | 0.998 | 0.535 | 0.5284 | 0.9961 | 23022 / 623487 |
+| v2 直查 LUT + 种子表 1NR | 方案 B：并列裁决（EN_TOP1=1） | 100.00% | 100.00% | 1.0000 | 0.953 | 0.274 | 0.0300 | 0.1094 | 2992 / 2992 |
+| v2 自然底 online + 种子表 2NR | round-half-up（EN_TOP1=0） | 34.95% | 100.00% | 1.0000 | 0.953 | 0.273 | 0.0295 | 0.1094 | 0 / 0 |
+| v2 自然底 online + 种子表 2NR | 方案 A：首最大 ceil / 其余 floor | 100.00% | 100.00% | 1.0053 | 0.998 | 0.535 | 0.5284 | 0.9961 | 23012 / 623535 |
+| v2 自然底 online + 种子表 2NR | 方案 B：并列裁决（EN_TOP1=1） | 100.00% | 100.00% | 1.0000 | 0.953 | 0.274 | 0.0299 | 0.1094 | 2993 / 2993 |
+| v2 自然底 online + 种子表 1NR | round-half-up（EN_TOP1=0） | 34.95% | 100.00% | 1.0000 | 0.953 | 0.273 | 0.0295 | 0.1094 | 0 / 0 |
+| v2 自然底 online + 种子表 1NR | 方案 A：首最大 ceil / 其余 floor | 100.00% | 100.00% | 1.0105 | 1.000 | 0.535 | 0.5286 | 0.9961 | 23028 / 623764 |
+| v2 自然底 online + 种子表 1NR | 方案 B：并列裁决（EN_TOP1=1） | 100.00% | 100.00% | 1.0000 | 0.953 | 0.274 | 0.0299 | 0.1094 | 2993 / 2993 |
+
+只看常规分布（uniform + attn，每配置 16048 行），方案 B 与 round-half-up 的差别：
+
+| 配置 | base 严格 top-1 未命中行 | 方案 B 改动行 / 元素 | 方案 A 改动行 / 元素 | 方案 A MAX (LSB) | 方案 A P99 最坏 (LSB) | 方案 B MAX (LSB) | 方案 B P99 最坏 (LSB) |
+|---|---|---|---|---|---|---|---|
+| 基线 PLA h=0.125 + LOD 4NR | 0 | 0 / 0 | 15037 / 135016 | 1.0323 | 0.985 | 1.0000 | 0.953 |
+| v2 直查 LUT + 种子表 2NR | 0 | 0 / 0 | 15069 / 137324 | 1.0323 | 0.989 | 1.0000 | 0.953 |
+| v2 直查 LUT + 种子表 1NR | 0 | 0 / 0 | 15086 / 137279 | 1.0323 | 0.987 | 1.0000 | 0.953 |
+| v2 自然底 online + 种子表 2NR | 0 | 0 / 0 | 15076 / 137280 | 1.0053 | 0.989 | 1.0000 | 0.953 |
+| v2 自然底 online + 种子表 1NR | 0 | 0 / 0 | 15092 / 137299 | 1.0105 | 0.987 | 1.0000 | 0.953 |
+
+方案 A 的问题：向下取整把硬件舍入前误差直接叠加到 1 LSB 之上，在 44 个 (配置, N, 分布) 组合里 MAX 超过 1 LSB（最大 **1.0323 LSB**：v2 直查 LUT + 种子表 1NR，N=256，attn），并使行和系统性偏小（sum_dev 最大 0.9961）、P99 接近 1 LSB，因此不采用。方案 B 在常规分布上与 round-half-up 逐位相同，只在近并列行改动个别元素。
+
+#### B. 定向对抗行逐行结果（v2 直查 LUT + 2NR；自然底 online + 2NR 的结果在 results/top1_adversarial.csv）
+
+| 对抗行 | N | 首个最大值索引 m | base 首索引 argmax | base 严格 | 方案 B 严格 | 裁决模式 / 改动元素 | MAX base → B (LSB) | 行和 base → B | 方案 A MAX (LSB) / 行和 |
+|---|---|---|---|---|---|---|---|---|---|
+| t1_n256_collapse_idx1 | 256 | 1 | 0 | **否** | 是 | U / 1 | 0.1326 → 0.8674 | 1.0000 → 1.0039 | 0.9995 / 0.0078 |
+| t1_n256_collapse_last | 256 | 255 | 0 | **否** | 是 | U / 1 | 0.1326 → 0.8674 | 1.0000 → 1.0039 | 0.9995 / 0.0078 |
+| t1_n256_one_low_first | 256 | 1 | 0 | **否** | 是 | L / 1 | 0.1171 → 0.8829 | 1.0000 → 0.9961 | 0.9995 / 1.0000 |
+| t1_n256_half_low | 256 | 128 | 0 | **否** | 是 | U / 1 | 0.0624 → 0.9376 | 1.0000 → 1.0039 | 0.9376 / 0.5039 |
+| t1_n152_forced_floor | 152 | 151 | 0 | **否** | 是 | L / 151 | 0.3173 → 0.6827 | 1.1875 → 0.5977 | 0.6827 / 0.5977 |
+| t1_n115_k2_raise | 115 | 60 | 0 | **否** | 是 | U / 1 | 0.3715 → 0.6285 | 0.8984 → 0.9023 | 0.6285 / 0.9023 |
+| t1_n146_k2_two_levels | 146 | 100 | 0 | **否** | 是 | L / 100 | 0.4676 → 0.7365 | 1.1406 → 0.7500 | 0.9677 / 0.5742 |
+| t1_n89_k3_floor | 89 | 34 | 0 | **否** | 是 | L / 34 | 0.3423 → 0.6577 | 1.0430 → 0.9102 | 0.9884 / 0.9141 |
+| t1_n65_k4_floor | 65 | 10 | 0 | **否** | 是 | L / 10 | 0.4603 → 0.5397 | 1.0156 → 0.9766 | 0.9890 / 0.9805 |
+| t1_n47_k5_raise | 47 | 3 | 0 | **否** | 是 | U / 1 | 0.4880 → 0.5120 | 0.9180 → 0.9219 | 0.8431 / 0.9102 |
+| t1_n32_k8_raise | 32 | 16 | 0 | **否** | 是 | U / 1 | 0.4993 → 0.5007 | 1.0000 → 1.0039 | 0.5007 / 0.9414 |
+| t1_n210_d2_collide | 210 | 150 | 0 | **否** | 是 | U / 1 | 0.4478 → 0.5522 | 0.8203 → 0.8242 | 0.5522 / 0.8242 |
+| t1_n200_mixed | 200 | 3 | 0 | **否** | 是 | U / 1 | 0.4448 → 0.5552 | 0.7812 → 0.7852 | 0.5552 / 0.7852 |
+| t1_n256_ties_after | 256 | 100 | 0 | **否** | 是 | U / 1 | 0.0750 → 0.9519 | 1.0000 → 1.0039 | 0.9519 / 0.6133 |
+| t1_n8_k32 | 8 | 7 | 7 | 是 | 是 | L / 0 | 0.4761 → 0.4761 | 0.9883 → 0.9883 | 0.4761 / 0.9883 |
+| t1_n64_dominant_last | 64 | 63 | 63 | 是 | 是 | L / 0 | 1.0000 → 1.0000 | 0.9961 → 0.9961 | 1.0000 / 0.9961 |
+| t1_n256_all_equal | 256 | 0 | 0 | 是 | 是 | L / 0 | 0.0000 → 0.0000 | 1.0000 → 1.0000 | 1.0000 / 0.0039 |
+| t1_n2_pair | 2 | 1 | 1 | 是 | 是 | L / 0 | 0.0104 → 0.0104 | 1.0000 → 1.0000 | 0.0104 / 1.0000 |
+| t1_n1_single | 1 | 0 | 0 | 是 | 是 | L / 0 | 1.0000 → 1.0000 | 0.9961 → 0.9961 | 1.0000 / 0.9961 |
+| t1_n256_stairs | 256 | 192 | 0 | **否** | 是 | U / 1 | 0.1945 → 0.8055 | 1.0000 → 1.0039 | 0.9303 / 0.5039 |
+| t1_n256_low_level | 256 | 200 | 0 | **否** | 是 | U / 1 | 0.1326 → 0.8674 | 1.0000 → 1.0039 | 0.9995 / 0.0078 |
+| adv_n128_tail37 | 128 | 0 | 0 | 是 | 是 | U / 0 | 0.1179 → 0.1179 | 0.9414 → 0.9414 | 0.9721 / 0.9453 |
+| adv_n236_tail57 | 236 | 0 | 0 | 是 | 是 | U / 0 | 0.2867 → 0.2867 | 0.8398 → 0.8398 | 0.7133 / 0.8438 |
+| adv_n256_tie_collapse | 256 | 1 | 0 | **否** | 是 | U / 1 | 0.1326 → 0.8674 | 1.0000 → 1.0039 | 0.9995 / 0.0078 |
+| adv_n255_sum_max | 255 | 0 | 0 | 是 | 是 | L / 0 | 0.4999 → 0.4999 | 1.4961 → 1.4961 | 0.5602 / 0.5039 |
+| adv_n256_kdiff46_asc | 256 | 255 | 255 | 是 | 是 | L / 0 | 1.0000 → 1.0000 | 0.9961 → 0.9961 | 1.0000 / 0.9961 |
+| adv_n256_kdiff46_desc | 256 | 0 | 0 | 是 | 是 | L / 0 | 1.0000 → 1.0000 | 0.9961 → 0.9961 | 1.0000 / 0.9961 |
+| adv_n256_max_m20 | 256 | 0 | 0 | 是 | 是 | L / 0 | 0.0000 → 0.0000 | 1.0000 → 1.0000 | 1.0000 / 0.0039 |
+| adv_n256_tail57_asc | 256 | 255 | 255 | 是 | 是 | U / 0 | 0.4117 → 0.4117 | 0.8281 → 0.8281 | 0.5883 / 0.8320 |
+| swin_n49_ramp | 49 | 48 | 48 | 是 | 是 | U / 0 | 0.4408 → 0.4408 | 0.9922 → 0.9922 | 0.6943 / 0.9883 |
+
+30 条对抗行中 round-half-up 有 17 条严格 top-1 未命中，方案 B 全部命中。`t1_n152_forced_floor` 一行说明严格 top-1 在 Q0.8 下的固有代价：FP 最大值 1.9068 LSB（最后一个元素），它前面的 151 个元素各 1.6827 LSB；在 MAX ≤ 1 LSB 约束下最大项只能取 1 或 2，前面的元素必须严格更小且自身误差也不能超过 1 LSB，只能全部取 1——这是同时满足两项约束的唯一输出，行和因此由 1.1875 变为 0.5977。
+
+#### C. 裁决阈值 T 的取舍（v2 直查 LUT + 2NR；6021 条近并列/对抗行）
+
+`T = 2^-T_LOG2`：最大项舍入余量 `v_m − k ≥ T` 时抬高最大项（只改 1 个元素，误差 ≤ 1 − T），否则压低并列的较小项。T 越小被压低的元素越少、行和越接近 1，但抬高后的误差越接近 1 LSB；T 必须大于舍入前误差（本批被改动元素实测 ≤ 0.00089 LSB）。RTL 取 `T_LOG2 = 6`。
+
+| T_LOG2 | T (LSB) | 严格 top-1 | 被改动元素 MAX (LSB) | 改动行 / 元素 | 改动 >1 个元素的行 | sum_dev 最大 |
+|---|---|---|---|---|---|---|
+| 3 | 0.12500 | 100.00% | 0.9927 | 3008 / 4212 | 345 | 0.5000 |
+| 4 | 0.06250 | 100.00% | 0.9376 | 3008 / 3687 | 95 | 0.5000 |
+| 5 | 0.03125 | 100.00% | 0.9519 | 3008 / 3299 | 4 | 0.4023 |
+| 6（采用） | 0.01562 | 100.00% | 0.9519 | 3008 / 3299 | 4 | 0.4023 |
+| 7 | 0.00781 | 100.00% | 0.9890 | 3008 / 3257 | 2 | 0.4023 |
+| 8 | 0.00391 | 100.00% | 0.9890 | 3008 / 3257 | 2 | 0.4023 |
+
+
+**RTL 回归证据**（`scripts/run_regression.py` 的 `top1_*` 组，期望输出来自 `golden_top1.py`；TB 与 Python 两侧各自独立统计严格 top-1）：
+
+轨 1 与并列裁决统计（“golden 裁决帧/元素”为 golden_top1 相对 round-half-up 改动的帧数与元素数；“DUT 裁决帧/抬高/压低”为 TB 探针在 `softmax_top1` 内部观测到的事件数，两者必须一致）：
+
+| 组 | DUT 参数 | 向量 | 元素 | 错元素 | 严格 top-1 未命中帧 TB/Python | golden 裁决帧 / 元素 | DUT 裁决帧 / 抬高 / 压低 | 结果 |
+|---|---|---|---|---|---|---|---|---|
+| top1_direct | FIX_MODE=2 USE_SEED_LUT=1 EN_TOP1=1 | 9274 | 942597 | 0 | 0/0 | 1098 / 1975 | 1098 / 1077 / 898 | PASS |
+| top1_online_nat | FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1 EN_TOP1=1 | 9274 | 942597 | 0 | 0/0 | 1113 / 1991 | 1113 / 1095 / 896 | PASS |
+| top1_v2_full_mask | EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 EN_TOP1=1 | 6628 | 678939 | 0 | 0/0 | 1522 / 3131 | 1522 / 1431 / 1700 | PASS |
+| top1_legacy | EN_ONLINE=1 EN_TOP1=1 | 11426 | 1314513 | 0 | 0/0 | 2196 / 5064 | 2196 / 2108 / 2956 | PASS |
+
+轨 2（由 `EN_TOP1=1` 的 RTL 实际输出计算；每行为该配置与分布在全部 N 上的最坏值，逐 N 明细见 results/track2_errors.csv 的 `build=top1` 行；`neartie` 为随机近并列行，`top1_adv` 为定向对抗行）：
+
+| 配置 | 分布 | N | 向量 | MAX abs 最坏 | 折合 LSB | P99 最坏 (LSB) | sum_dev 均值最坏 | sum_dev 最大 | 严格 top-1 最小 | 并列感知 top-1 最小 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PLA h=0.125, iters=4 | uniform | 8/64/128/256 | 1600 | 0.00391 | 1.00 | 0.96 | 0.0117 | 0.0391 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | attn | 8/64/128/256 | 1600 | 0.00389 | 0.99 | 0.49 | 0.0190 | 0.0430 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | boundary | 8/64/128/256 | 48 | 0.00391 | 1.00 | 1.00 | 0.0020 | 0.0078 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | neartie | 8/64/128/256 | 1600 | 0.00371 | 0.95 | 0.50 | 0.0292 | 0.0938 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | top1_adv | 14 种长度 | 42 | 0.00391 | 1.00 | 1.00 | 0.4023 | 0.4023 | 100.00% | 100.00% |
+| PLA h=0.125, iters=4 | adversarial | 128/236/255/256 | 16 | 0.00391 | 1.00 | 0.50 | 0.4961 | 0.4961 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | uniform | 8/49/64/128/256 | 1000 | 0.00391 | 1.00 | 0.93 | 0.0112 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | attn | 9 种长度 | 1031 | 0.00391 | 1.00 | 1.00 | 0.0205 | 0.0469 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | boundary | 8/49/64/128/256 | 60 | 0.00391 | 1.00 | 1.00 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | neartie | 9 种长度 | 1536 | 0.00391 | 1.00 | 1.00 | 0.0867 | 0.1875 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | top1_adv | 14 种长度 | 21 | 0.00391 | 1.00 | 1.00 | 0.4023 | 0.4023 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | adversarial | 128/236/255/256 | 8 | 0.00391 | 1.00 | 0.50 | 0.4961 | 0.4961 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | uniform | 8/49/64/128/256 | 2000 | 0.00391 | 1.00 | 0.98 | 0.0126 | 0.0391 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | attn | 9 种长度 | 2032 | 0.00391 | 1.00 | 1.00 | 0.0273 | 0.0586 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | boundary | 8/49/64/128/256 | 60 | 0.00391 | 1.00 | 1.00 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | neartie | 9 种长度 | 2532 | 0.00391 | 1.00 | 1.00 | 0.1230 | 0.1875 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | top1_adv | 14 种长度 | 63 | 0.00391 | 1.00 | 1.00 | 0.4023 | 0.4023 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | adversarial | 128/236/255/256 | 16 | 0.00391 | 1.00 | 0.50 | 0.4961 | 0.4961 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | uniform | 8/49/64/128/256 | 1000 | 0.00391 | 1.00 | 0.89 | 0.0117 | 0.0352 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | attn | 7 种长度 | 1028 | 0.00390 | 1.00 | 0.49 | 0.0205 | 0.0469 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | boundary | 8/49/64/128/256 | 60 | 0.00391 | 1.00 | 1.00 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | neartie | 9 种长度 | 1545 | 0.00391 | 1.00 | 1.00 | 0.0752 | 0.1875 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | top1_adv | 14 种长度 | 21 | 0.00391 | 1.00 | 1.00 | 0.4023 | 0.4023 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | adversarial | 128/236/255/256 | 8 | 0.00391 | 1.00 | 0.50 | 0.4961 | 0.4961 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | uniform | 8/49/64/128/256 | 2000 | 0.00391 | 1.00 | 0.95 | 0.0112 | 0.0391 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | attn | 9 种长度 | 2037 | 0.00391 | 1.00 | 1.00 | 0.0194 | 0.0469 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | boundary | 8/49/64/128/256 | 60 | 0.00391 | 1.00 | 1.00 | 0.0228 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | neartie | 9 种长度 | 2528 | 0.00391 | 1.00 | 1.00 | 0.1074 | 0.1875 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | top1_adv | 14 种长度 | 63 | 0.00391 | 1.00 | 1.00 | 0.4023 | 0.4023 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | adversarial | 128/236/255/256 | 16 | 0.00391 | 1.00 | 0.50 | 0.4961 | 0.4961 | 100.00% | 100.00% |
+
+全部 `EN_TOP1=1` 轨 2 行（576 行，含 PLA 各步长、i-exp、base-2 online 与 iters=0..7）的严格 top-1 最小值为 **100.00%**。
+
+掩码行（`top1_v2_full_mask` 组，参照为有效元素上的自然底 FP64 Softmax）：
+
+| 配置 | N | 非全屏蔽向量数 | MAX abs | 折合 LSB | sum_dev 最大 | 严格 top-1 | 并列感知 top-1 |
+|---|---|---|---|---|---|---|---|
+| PLA h=0.125, iters=2 | 8 | 101 | 0.00391 | 1.00 | 0.0117 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 49 | 101 | 0.00285 | 0.73 | 0.0469 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 64 | 101 | 0.00370 | 0.95 | 0.0703 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 128 | 101 | 0.00349 | 0.89 | 0.0859 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 256 | 101 | 0.00356 | 0.91 | 0.1523 | 100.00% | 100.00% |
+| i-exp, iters=2 | 8 | 99 | 0.00391 | 1.00 | 0.0078 | 100.00% | 100.00% |
+| i-exp, iters=2 | 49 | 101 | 0.00349 | 0.89 | 0.0586 | 100.00% | 100.00% |
+| i-exp, iters=2 | 64 | 101 | 0.00363 | 0.93 | 0.0586 | 100.00% | 100.00% |
+| i-exp, iters=2 | 128 | 101 | 0.00358 | 0.92 | 0.0781 | 100.00% | 100.00% |
+| i-exp, iters=2 | 256 | 101 | 0.00413 | 1.06 | 0.1484 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | 97 | 0.00391 | 1.00 | 0.0117 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | 101 | 0.00255 | 0.65 | 0.0508 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | 101 | 0.00327 | 0.84 | 0.0625 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | 101 | 0.00346 | 0.89 | 0.0781 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | 101 | 0.00382 | 0.98 | 0.1719 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | 99 | 0.00391 | 1.00 | 0.0117 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | 101 | 0.00299 | 0.76 | 0.0508 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | 103 | 0.00391 | 1.00 | 0.0820 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | 101 | 0.00312 | 0.80 | 0.0859 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | 117 | 0.00384 | 0.98 | 0.3320 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | 100 | 0.00391 | 1.00 | 0.0078 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | 101 | 0.00342 | 0.87 | 0.0430 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | 101 | 0.00345 | 0.88 | 0.0664 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | 101 | 0.00379 | 0.97 | 0.0742 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | 101 | 0.00363 | 0.93 | 0.1953 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | 102 | 0.00391 | 1.00 | 0.0117 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | 101 | 0.00282 | 0.72 | 0.0508 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | 103 | 0.00391 | 1.00 | 0.0586 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | 101 | 0.00384 | 0.98 | 0.0820 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | 117 | 0.00382 | 0.98 | 0.3320 | 100.00% | 100.00% |
+
+周期数（先导元素 +1 拍、裁决级 +1 拍）：
+
+| 路线 | iters | N | cycles/vector (EN_TOP1=1) | 帧周期 (EN_TOP1=1) | 帧周期 (EN_TOP1=0) | 样本数 |
+|---|---|---|---|---|---|---|
+| v2 Direct 95-LUT (Seed) | 1 | 8 | 53 | 54 | 52 | 495 |
+| v2 Direct 95-LUT (Seed) | 1 | 49 | 176 | 177 | 175 | 495 |
+| v2 Direct 95-LUT (Seed) | 1 | 64 | 221 | 222 | 220 | 495 |
+| v2 Direct 95-LUT (Seed) | 1 | 128 | 413 | 414 | 412 | 495 |
+| v2 Direct 95-LUT (Seed) | 1 | 256 | 797 | 798 | 796 | 507 |
+| v2 Direct 95-LUT (Seed) | 2 | 8 | 63 | 64 | 62 | 982 |
+| v2 Direct 95-LUT (Seed) | 2 | 49 | 186 | 187 | 185 | 982 |
+| v2 Direct 95-LUT (Seed) | 2 | 64 | 231 | 232 | 230 | 982 |
+| v2 Direct 95-LUT (Seed) | 2 | 128 | 423 | 424 | 422 | 982 |
+| v2 Direct 95-LUT (Seed) | 2 | 256 | 807 | 808 | 806 | 994 |
+| v2 online 自然底 (Seed) | 1 | 8 | 46 | 47 | 45 | 495 |
+| v2 online 自然底 (Seed) | 1 | 49 | 128 | 129 | 127 | 495 |
+| v2 online 自然底 (Seed) | 1 | 64 | 158 | 159 | 157 | 495 |
+| v2 online 自然底 (Seed) | 1 | 128 | 286 | 287 | 285 | 495 |
+| v2 online 自然底 (Seed) | 1 | 256 | 542 | 543 | 541 | 507 |
+| v2 online 自然底 (Seed) | 2 | 8 | 56 | 57 | 55 | 982 |
+| v2 online 自然底 (Seed) | 2 | 49 | 138 | 139 | 137 | 982 |
+| v2 online 自然底 (Seed) | 2 | 64 | 168 | 169 | 167 | 982 |
+| v2 online 自然底 (Seed) | 2 | 128 | 296 | 297 | 295 | 982 |
+| v2 online 自然底 (Seed) | 2 | 256 | 552 | 553 | 551 | 994 |
+
+
+**实现代价（本批布局布线与门级 SAIF）。**
+
+| 变体 | LUT / FF / DSP / BRAM | 相对无 `EN_TOP1` 的同配置 | OOC WNS / 片内 WNS (ns) | N=8 / 128 帧周期（拍） | N=128 SAIF 动态功耗 (W) |
+|---|---|---|---|---|---|
+| `v2_direct_top1` | 485 / 365 / 2 / 0.0 | +59 LUT / +61 FF | +0.686 / +0.686 | 64 / 424（无 `EN_TOP1`：62 / 422） | 0.011（无 `EN_TOP1`：0.009） |
+| `v2_online_nat_top1` | 640 / 467 / 2 / 0.5 | +64 LUT / +69 FF | +0.414 / +0.414 | 57 / 297（无 `EN_TOP1`：55 / 295） | 0.022（无 `EN_TOP1`：0.020） |
+| `full_top1` | 762 / 675 / 3 / 0.0 | +63 LUT / +61 FF | +0.492 / +0.492 | 未测门级负载 | — |
+| `v2_full_mask_top1` | 1108 / 863 / 3 / 1.0 | +56 LUT / +79 FF | +0.340 / +0.340 | 未测门级负载 | — |
+
+**诚实边界。**（1）`EN_TOP1=1` 构建在并列行上的输出与原 `golden_model.py` 不同，它对原 golden 不是逐位一致的；“原 golden 逐位一致”与“严格 top-1 = 100%”只能分构建满足，不能在同一构建里同时声称。（2）性质 1 是对全部输入成立的构造性结论；性质 3 的数值上界依赖舍入前误差很小这一事实，只对验收配置（PLA `h=0.125`+LOD 4NR、直查 LUT / 自然底 online + 种子表 1~2NR）给出，并以本批样本实测为据；粗步长 PLA 或 `iters<3` 的 LOD 配置本身就超过 1 LSB，不在声明范围内。（3）严格 top-1 有固有代价：在 `t1_n152_forced_floor` 这类行上，满足两项约束的唯一输出会让行和明显偏离 1（上文 B 表），`sum_dev` 与 `P99` 只是如实报告的指标。（4）并列裁决使每帧多 2 拍、并增加上表所列资源；吞吐与能效按各自实测周期计算，不与默认构建混用。
 
 ---
 
@@ -469,32 +725,36 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为全部元素的 99 分位
 流程采用非工程模式 OOC 综合 → `opt/place/phys_opt/route`（`scripts/synth.tcl`）。非时钟输入建立时间与全部输出施加周期 20% 外部延迟预算，所有变体均通过 `check_timing` 强门禁（`input_delay_missing == 0`）。需要严格厘清两项 OOC 时序边界：
 
 1. **输出边界路径与片内 `reg-to-reg` 分列**：在部分约束点下（如 `pla_h0p25` 及 `4.0 ns` 下的 `full_p4p0`），最差路径位于输出口（`Logic Levels = 0`，包含真实寄存器 `T_co` 与布线延迟，以及 OOC 模型下发射时钟树插入延迟与捕获参考 0 延迟之差，不能笼统视为虚假开销）。因此脚本在布线后独立提取 `timing_paths_reg2reg.rpt` 与 `timing_paths_in2reg.rpt`，将 OOC 全接口 WNS 与片内 `reg-to-reg` WNS 严格分列。
-2. **OOC 输入 Hold 豁免与 Fmax 口径（P0-2）**：F5 对输入施加的 `set_false_path -hold` 仅用于消除 OOC 阶段虚拟发射时钟 0 源延迟造成的假违例，**不能据此宣称板级/系统集成后的输入 Hold 已签核**（集成至共享时钟树后须重签）。此外，因外部 I/O 预算随周期按 20% 同步缩放，本报告**不对任何违例变体用 `1/(T−WNS)` 外推 Fmax**，仅对时序收敛（MET）变体给出实测通过频点及片内 `reg-to-reg` 估算值。
+2. **OOC 输入 Hold 豁免与频率口径（P0-2）**：F5 对输入施加的 `set_false_path -hold` 仅用于消除 OOC 阶段虚拟发射时钟 0 源延迟造成的假违例，**不能据此宣称板级/系统集成后的输入 Hold 已签核**（集成至共享时钟树后须重签）。频率只按以下口径报告：**保证频率 = 已收敛（MET）变体的约束频率**；表中“片内裕量折算”是 `1000/(T − 片内WNS)` 的估算，仅供参考、不是保证值；因外部 I/O 预算随周期按 20% 同步缩放，**违例变体不给出任何 Fmax**（`run_synth.py` 对违例变体不写入任何频率字段）。
 
-器件 `xc7z020clg400-1`（28 nm Zynq-7000 PL `-1`），Vivado 2019.2，out-of-context（OOC）综合 + 布局布线。非时钟输入建立时间与全部输出的外部延迟预算 = 时钟周期的 20%；输入 hold 设 `set_false_path -hold` 仅作 OOC 阶段豁免（系统集成至共享时钟树后须重签 I/O Hold）。下表将 **OOC 全接口 WNS** 与 **布线后片内 `reg-to-reg` WNS** 分列，并拆分总违例端点与非输出违例端点；严格遵循 P0-2 口径：因外部 I/O 预算随周期按 20% 联动，**不对任何违例变体用 `1/(T-WNS)` 外推 Fmax**，仅对时序收敛（MET）变体给出实测通过频点与片内估算值。
+器件 `xc7z020clg400-1`（28 nm Zynq-7000 PL `-1`），Vivado 2019.2 (SW Build 2708876)（版本与 build 号取自各变体 `vivado.log` 的工具头），out-of-context（OOC）综合 + 布局布线。非时钟输入建立时间与全部输出的外部延迟预算 = 时钟周期的 20%；输入 hold 设 `set_false_path -hold` 仅作 OOC 阶段豁免（系统集成至共享时钟树后须重签 I/O Hold）。下表将 **OOC 全接口 WNS** 与 **布线后片内 `reg-to-reg` WNS** 分列，并拆分总违例端点与非输出违例端点。频率口径：**保证频率只对时序收敛（MET）变体给出，且就是该变体的约束频率**；“片内裕量折算”是 `1000/(T−片内WNS)` 的估算值，仅供参考、不是保证频率；因外部 I/O 预算随周期按 20% 联动，**违例（VIOLATED）变体不给出任何 Fmax**。
 
-| 变体 | 约束(ns) | 通过频点(MHz) | OOC WNS(ns) | WHS(ns) | 片内 reg2reg WNS(ns) | 片内估算 Fmax(MHz) | 违例端点(总/非输出) | 输入delay缺失 | LUT | 其中LUTRAM | FF | DSP | BRAM | 总功耗(W) | 动态(W) | 时序 |
+| 变体 | 约束(ns) | 保证频率(MHz，仅 MET) | OOC WNS(ns) | WHS(ns) | 片内 reg2reg WNS(ns) | 片内裕量折算(MHz，估算非保证) | 违例端点(总/非输出) | 输入delay缺失 | LUT | 其中LUTRAM | FF | DSP | BRAM | 总功耗(W) | 动态(W) | 时序 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| full | 5.0 | 200.0 | +0.685 | +0.091 | +0.685 | 231.7 | 0 / 0 | 0 | 693 | 60 | 614 | 3 | 0.0 | 0.125 | 0.022 | MET |
-| pla_h1 | 5.0 | 200.0 | +0.828 | +0.083 | +0.910 | 244.5 | 0 / 0 | 0 | 349 | 59 | 381 | 3 | 0.0 | 0.118 | 0.015 | MET |
-| pla_h0p5 | 5.0 | 200.0 | +0.647 | +0.091 | +0.657 | 230.3 | 0 / 0 | 0 | 354 | 59 | 387 | 3 | 0.0 | 0.118 | 0.015 | MET |
-| pla_h0p25 | 5.0 | 200.0 | +0.823 | +0.088 | +0.935 | 246.0 | 0 / 0 | 0 | 357 | 59 | 386 | 3 | 0.0 | 0.118 | 0.015 | MET |
-| pla_h0p125 | 5.0 | 200.0 | +0.479 | +0.043 | +0.479 | 221.2 | 0 / 0 | 0 | 378 | 59 | 385 | 3 | 0.0 | 0.118 | 0.015 | MET |
-| iexp | 5.0 | 200.0 | +0.827 | +0.034 | +0.888 | 243.2 | 0 / 0 | 0 | 519 | 59 | 493 | 2 | 0.0 | 0.12 | 0.018 | MET |
-| full_online | 5.0 | 200.0 | +0.364 | +0.056 | +0.364 | 215.7 | 0 / 0 | 0 | 923 | 60 | 724 | 3 | 0.0 | 0.129 | 0.026 | MET |
-| pla_h0p5_nodsp | 5.0 | — | -3.725 | +0.086 | -3.725 | — | 75 / 75 | 0 | 1206 | 59 | 652 | 0 | 0.0 | 0.149 | 0.046 | VIOLATED |
-| iexp_nodsp | 5.0 | — | -3.351 | +0.081 | -3.351 | — | 62 / 62 | 0 | 1297 | 59 | 716 | 0 | 0.0 | 0.15 | 0.047 | VIOLATED |
-| full_p4p0 | 4.0 | 250.0 | +0.005 | +0.081 | +0.123 | 257.9 | 0 / 0 | 0 | 702 | 60 | 665 | 3 | 0.0 | 0.133 | 0.03 | MET |
-| full_p3p5 | 3.5 | — | -0.425 | +0.100 | -0.425 | — | 53 / 22 | 0 | 712 | 60 | 647 | 3 | 0.0 | 0.137 | 0.034 | VIOLATED |
-| full_p3p0 | 3.0 | — | -0.807 | +0.023 | -0.517 | — | 216 / 185 | 0 | 731 | 60 | 647 | 3 | 0.0 | 0.142 | 0.039 | VIOLATED |
-| v2_direct_seed2 | 5.0 | 200.0 | +0.502 | +0.080 | +0.502 | 222.3 | 0 / 0 | 0 | 425 | 58 | 304 | 2 | 0.0 | 0.116 | 0.014 | MET |
-| v2_direct_mask | 5.0 | 200.0 | +0.655 | +0.047 | +0.655 | 230.1 | 0 / 0 | 0 | 425 | 58 | 305 | 2 | 0.0 | 0.116 | 0.014 | MET |
-| v2_online_nat | 5.0 | 200.0 | +0.270 | +0.072 | +0.270 | 211.4 | 0 / 0 | 0 | 567 | 58 | 398 | 2 | 0.5 | 0.119 | 0.016 | MET |
-| v2_online_nat_mask | 5.0 | 200.0 | +0.255 | +0.077 | +0.255 | 210.7 | 0 / 0 | 0 | 585 | 58 | 400 | 2 | 0.5 | 0.119 | 0.016 | MET |
-| v2_full | 5.0 | 200.0 | +0.344 | +0.072 | +0.344 | 214.8 | 0 / 0 | 0 | 1044 | 60 | 782 | 3 | 1.0 | 0.132 | 0.029 | MET |
-| v2_full_mask | 5.0 | 200.0 | +0.316 | +0.080 | +0.316 | 213.5 | 0 / 0 | 0 | 1043 | 60 | 784 | 3 | 1.0 | 0.132 | 0.029 | MET |
-| v2_direct_p4p0 | 4.0 | — | -0.011 | +0.045 | -0.011 | — | 2 / 2 | 0 | 436 | 58 | 338 | 2 | 0.0 | 0.122 | 0.019 | VIOLATED |
-| v2_online_nat_p4p0 | 4.0 | — | -0.545 | +0.036 | -0.545 | — | 28 / 28 | 0 | 582 | 58 | 431 | 2 | 0.5 | 0.125 | 0.022 | VIOLATED |
+| full | 5.0 | 200.0 | +0.588 | +0.091 | +0.588 | 226.7 | 0 / 0 | 0 | 699 | 60 | 614 | 3 | 0.0 | 0.124 | 0.022 | MET |
+| pla_h1 | 5.0 | 200.0 | +0.762 | +0.042 | +0.762 | 236.0 | 0 / 0 | 0 | 349 | 59 | 381 | 3 | 0.0 | 0.118 | 0.015 | MET |
+| pla_h0p5 | 5.0 | 200.0 | +0.839 | +0.101 | +0.841 | 240.4 | 0 / 0 | 0 | 355 | 59 | 387 | 3 | 0.0 | 0.118 | 0.015 | MET |
+| pla_h0p25 | 5.0 | 200.0 | +0.631 | +0.097 | +0.631 | 228.9 | 0 / 0 | 0 | 356 | 59 | 386 | 3 | 0.0 | 0.118 | 0.015 | MET |
+| pla_h0p125 | 5.0 | 200.0 | +0.712 | +0.051 | +0.712 | 233.2 | 0 / 0 | 0 | 379 | 59 | 385 | 3 | 0.0 | 0.118 | 0.015 | MET |
+| iexp | 5.0 | 200.0 | +0.776 | +0.021 | +0.776 | 236.7 | 0 / 0 | 0 | 522 | 59 | 493 | 2 | 0.0 | 0.121 | 0.018 | MET |
+| full_online | 5.0 | 200.0 | +0.451 | +0.116 | +0.451 | 219.8 | 0 / 0 | 0 | 926 | 60 | 724 | 3 | 0.0 | 0.129 | 0.026 | MET |
+| pla_h0p5_nodsp | 5.0 | — | -3.362 | +0.062 | -3.362 | — | 78 / 78 | 0 | 1204 | 59 | 672 | 0 | 0.0 | 0.149 | 0.046 | VIOLATED |
+| iexp_nodsp | 5.0 | — | -3.531 | +0.036 | -3.531 | — | 62 / 62 | 0 | 1292 | 59 | 739 | 0 | 0.0 | 0.151 | 0.048 | VIOLATED |
+| full_p4p0 | 4.0 | — | -0.026 | +0.036 | +0.100 | — | 2 / 0 | 0 | 705 | 60 | 665 | 3 | 0.0 | 0.133 | 0.03 | VIOLATED |
+| full_p3p5 | 3.5 | — | -0.374 | +0.045 | -0.034 | — | 37 / 6 | 0 | 714 | 60 | 647 | 3 | 0.0 | 0.136 | 0.033 | VIOLATED |
+| full_p3p0 | 3.0 | — | -0.774 | +0.106 | -0.632 | — | 211 / 180 | 0 | 745 | 60 | 647 | 3 | 0.0 | 0.142 | 0.039 | VIOLATED |
+| v2_direct_seed2 | 5.0 | 200.0 | +0.582 | +0.100 | +0.582 | 226.3 | 0 / 0 | 0 | 426 | 58 | 304 | 2 | 0.0 | 0.116 | 0.013 | MET |
+| v2_direct_mask | 5.0 | 200.0 | +0.583 | +0.096 | +0.583 | 226.4 | 0 / 0 | 0 | 430 | 58 | 305 | 2 | 0.0 | 0.116 | 0.013 | MET |
+| v2_online_nat | 5.0 | 200.0 | +0.388 | +0.056 | +0.388 | 216.8 | 0 / 0 | 0 | 576 | 58 | 398 | 2 | 0.5 | 0.119 | 0.016 | MET |
+| v2_online_nat_mask | 5.0 | 200.0 | +0.261 | +0.069 | +0.261 | 211.0 | 0 / 0 | 0 | 595 | 58 | 400 | 2 | 0.5 | 0.119 | 0.016 | MET |
+| v2_full | 5.0 | 200.0 | +0.301 | +0.034 | +0.301 | 212.8 | 0 / 0 | 0 | 1040 | 60 | 782 | 3 | 1.0 | 0.132 | 0.029 | MET |
+| v2_full_mask | 5.0 | 200.0 | +0.064 | +0.084 | +0.111 | 204.5 | 0 / 0 | 0 | 1052 | 60 | 784 | 3 | 1.0 | 0.132 | 0.029 | MET |
+| v2_direct_p4p0 | 4.0 | — | -0.094 | +0.100 | -0.094 | — | 6 / 6 | 0 | 438 | 58 | 337 | 2 | 0.0 | 0.122 | 0.019 | VIOLATED |
+| v2_online_nat_p4p0 | 4.0 | — | -0.480 | +0.069 | -0.480 | — | 28 / 28 | 0 | 600 | 58 | 432 | 2 | 0.5 | 0.125 | 0.022 | VIOLATED |
+| v2_direct_top1 | 5.0 | 200.0 | +0.686 | +0.097 | +0.686 | 231.8 | 0 / 0 | 0 | 485 | 58 | 365 | 2 | 0.0 | 0.117 | 0.015 | MET |
+| v2_online_nat_top1 | 5.0 | 200.0 | +0.414 | +0.098 | +0.414 | 218.1 | 0 / 0 | 0 | 640 | 58 | 467 | 2 | 0.5 | 0.121 | 0.018 | MET |
+| full_top1 | 5.0 | 200.0 | +0.492 | +0.066 | +0.492 | 221.8 | 0 / 0 | 0 | 762 | 60 | 675 | 3 | 0.0 | 0.127 | 0.024 | MET |
+| v2_full_mask_top1 | 5.0 | 200.0 | +0.340 | +0.083 | +0.340 | 214.6 | 0 / 0 | 0 | 1108 | 60 | 863 | 3 | 1.0 | 0.135 | 0.032 | MET |
 
 变体说明：
 
@@ -518,13 +778,17 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为全部元素的 99 分位
 - `v2_full_mask`：v2 全可配置版 + Attention Mask（全 4 路线 + 掩码）
 - `v2_direct_p4p0`：v2 直查两遍版 250 MHz 验证（4.0 ns）
 - `v2_online_nat_p4p0`：v2 自然底单遍版 250 MHz 验证（4.0 ns）
+- `v2_direct_top1`：v2 直查两遍版 + 严格 top-1 并列裁决（EN_TOP1=1）
+- `v2_online_nat_top1`：v2 自然底单遍版 + 严格 top-1 并列裁决（EN_TOP1=1）
+- `full_top1`：基线主设计 + 严格 top-1 并列裁决（EN_TOP1=1）
+- `v2_full_mask_top1`：v2 全可配置版 + Attention Mask + 严格 top-1 并列裁决
 
 
 关键结论：
 
-- **v2 面积、DSP 与单路线对照权衡**：`v2_direct_seed2` 实现后仅占 **`425 LUT / 304 FF / 2 DSP`**，相对基线 `full`（`693 LUT / 614 FF / 3 DSP`）LUT 减少 `38.7%`、FF 减少 `50.5%`、减少 1 个 DSP48E1，且 5.0 ns 下 `OOC WNS = +0.502 ns`、片内 `reg-to-reg WNS = +0.502 ns`（片内估算 `222.3 MHz`）。即便与仅固化单路线的 `pla_h0p125`（`378 LUT / 385 FF / 3 DSP`）横向对照，`v2_direct_seed2` 以 `+47 LUT`（主要来自 64×16b 种子表/移位器与纯 LUT 指数直查）换取 **−1 个 DSP48E1、−81 FF、每帧缩短 30/30 拍（N=8/128）以及 −60.9% 的 SAIF 动态功耗**，综合权衡优势明确。
-- **v2 自然底单遍面积紧凑**：`v2_online_nat` 仅占 **`567 LUT / 398 FF / 2 DSP / 0.5 BRAM`**（共享单口 `256×26` ROM 复用，`0.5 BRAM`，LUT 与 FF 均低于基线 `full` 且少 1 个 DSP），5.0 ns 下 `OOC WNS = +0.270 ns`、`INT WNS = +0.270 ns` 零违例收敛。
-- **250 MHz 与高频非输出端点违例拆分**：基线 `full` 在当前 OOC 约束下已通过的最高实测频点为 **`250 MHz`**（`4.0 ns`，`WNS=+0.005 ns`）。在 `4.0 ns`（250 MHz）下，`full_p4p0` 为 `无违例`（`OOC WNS=+0.005 ns`、`INT WNS=+0.123 ns`）；`v2_direct_p4p0`（`OOC WNS=-0.011 ns`、`INT WNS=-0.011 ns`，总/非输出违例 `2/2`）与 `v2_online_nat_p4p0`（`OOC WNS=-0.545 ns`、`INT WNS=-0.545 ns`，总/非输出违例 `28/28`）在 4.0 ns 探索中如实记录违例；进一步收紧至 `3.5 ns` 与 `3.0 ns` 时 `full` 分别为 `53 个端点违例（其中 22 个非输出端点）` 与 `216 个端点违例（其中 185 个非输出端点）`，可见更高频下片内 `reg-to-reg` 同样存在大量违例端点，不能将高频违例仅归因于输出接口。
+- **v2 直查两遍版的面积、DSP 与功耗取舍**：`v2_direct_seed2` 实现后占 **`426 LUT / 304 FF / 2 DSP`**，相对可配置基线 `full`（`699 LUT / 614 FF / 3 DSP`）LUT 减少 `39.1%`、FF 减少 `50.5%`、减少 1 个 DSP48E1，5.0 ns 下 `OOC WNS = +0.582 ns`、片内 `reg-to-reg WNS = +0.582 ns`（保证频率 200 MHz；片内裕量折算约 `226.3 MHz`，估算值）。与仅固化单路线的 `pla_h0p125`（`379 LUT / 385 FF / 3 DSP`）相比**并非所有资源都减少**：`v2_direct_seed2` 多 `47 LUT`（64×16b 种子表/移位器与纯 LUT 指数直查），少 1 个 DSP48E1、少 `81 FF`，每帧缩短 `30/30` 拍（N=8/128）。SAIF 动态功耗的两个参照分开给出（同一批 `N=128` attn 输入向量、同为 120 帧背靠背）：相对**可配置 `full` 网表**运行 `h=0.125` 的负载 `pla_n128_h0125`（`0.022 W`），`v2_dlut_n128`（`0.009 W`）低 `59.1%`；相对**固化 `pla_h0p125` 网表**的同负载 `pla_h0p125_n128`（`0.013 W`）低 `30.8%`。前一个比值含有 `full` 中未被选通的 `i-exp` 等逻辑的开销，不能当作对固化 PLA 的对比；功耗报告按 0.001 W 舍入，这两个百分比的分辨率有限。
+- **v2 自然底单遍版**：`v2_online_nat` 占 **`576 LUT / 398 FF / 2 DSP / 0.5 BRAM`**（共享单口 `256×26` ROM 复用，`0.5 BRAM`，LUT 与 FF 均低于基线 `full` 且少 1 个 DSP），5.0 ns 下 `OOC WNS = +0.388 ns`、`INT WNS = +0.388 ns` 零违例收敛。四模式全配置的 `v2_full`（`1040 LUT / 782 FF / 3 DSP / 1.0 BRAM`）比 `full` 大，新结构并非在所有目标上都占优。
+- **250 MHz 与高频探索**：基线 `full` 在当前 OOC 约束下已收敛的最高约束频点为 **`200 MHz`**（`5.0 ns`，`WNS=+0.588 ns`）。在 `4.0 ns`（250 MHz）下，`full_p4p0` 为 `2 个端点违例（其中 0 个非输出端点）`（`OOC WNS=-0.026 ns`、`INT WNS=+0.100 ns`）；`v2_direct_p4p0`（`OOC WNS=-0.094 ns`、`INT WNS=-0.094 ns`，总/非输出违例 `6/6`，违例(VIOLATED)）与 `v2_online_nat_p4p0`（`OOC WNS=-0.480 ns`、`INT WNS=-0.480 ns`，总/非输出违例 `28/28`，违例(VIOLATED)）如实记录，**v2 两个变体都不能声称通过 250 MHz**；进一步收紧至 `3.5 ns` 与 `3.0 ns` 时 `full` 分别为 `37 个端点违例（其中 6 个非输出端点）` 与 `211 个端点违例（其中 180 个非输出端点）`，可见更高频下片内 `reg-to-reg` 同样存在大量违例端点，不能将高频违例仅归因于输出接口。
 
 ![图 5-1 基线分模块资源与基线/v2 全变体整机资源对比（实现后）](figs/fig_resources.png)
 
@@ -609,38 +873,38 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为全部元素的 99 分位
 - **短向量（`N=8`）**：基线 PLA 需 `92` 拍；`v2_direct_seed2` 降至 **`62` 拍（`iters=2`，−32.6%）** / **`52` 拍（`iters=1`，−43.5%）**；`v2_online_nat` 降至 **`55` 拍（`iters=2`，−40.2%）** / **`45` 拍（`iters=1`，−51.1%）**；
 - **中等与长向量（`N=49/128/256`）**：`v2_online_nat` 在 `iters=2` 下分别仅需 **`137` / `295` / `551` 拍**（`N=128` 达 **`86.8 Melem/s`**、`N=256` 达 **`92.9 Melem/s`**）；在 `iters=1` 低延迟档下进一步缩至 **`127` / `285` / `541` 拍**（`N=128` 缩短 `36.9%`、吞吐 `1.59×` 达 **`89.8 Melem/s`**，`N=256` 达 **`94.6 Melem/s`**）。
 
-### 5.3 功耗与能效（含全负载 SAIF 标注）
+### 5.3 功耗与能效（含逐负载 SAIF 标注）
 
 - 平台 `xc7z020clg400-1`，时钟 200 MHz（5 ns 约束收敛）；cycles 与背靠背帧周期为 RTL 仿真实测。
-- 基线 `full` 向量无关估算功耗：总 0.125 W = 动态 0.022 W + 器件静态 0.103 W；各 v2 变体取对应实现后功耗。
+- 基线 `full` 向量无关估算功耗：总 0.124 W = 动态 0.022 W + 器件静态 0.103 W；各变体取各自实现后的向量无关功耗。
 - 口径：`GOPS = elem/s × 4 / 1e9`（sub、exp、add、mul，倒数摊到整向量）。
 
 | 路线 | N | cycles/vector | 帧周期(cycles) | µs/vector | 吞吐 Melem/s | GOPS | pJ/op(总功耗) | GOPS/W(总功耗) | pJ/op(仅动态) | GOPS/W(仅动态) | nJ/vector(总) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| PLA(基线, 4NR) | 8 | 91 | 92 | 0.460 | 17.4 | 0.070 | 1797 | 0.56 | 316 | 3.2 | 58 |
-| PLA(基线, 4NR) | 49 | 214 | 215 | 1.075 | 45.6 | 0.182 | 686 | 1.46 | 121 | 8.3 | 134 |
-| PLA(基线, 4NR) | 64 | 259 | 260 | 1.300 | 49.2 | 0.197 | 635 | 1.58 | 112 | 9.0 | 162 |
-| PLA(基线, 4NR) | 128 | 451 | 452 | 2.260 | 56.6 | 0.227 | 552 | 1.81 | 97 | 10.3 | 282 |
-| PLA(基线, 4NR) | 256 | 835 | 836 | 4.180 | 61.2 | 0.245 | 510 | 1.96 | 90 | 11.1 | 522 |
-| i-exp(基线, 4NR) | 8 | 97 | 98 | 0.490 | 16.3 | 0.065 | 1914 | 0.52 | 337 | 3.0 | 61 |
-| i-exp(基线, 4NR) | 49 | 220 | 221 | 1.105 | 44.3 | 0.177 | 705 | 1.42 | 124 | 8.1 | 138 |
-| i-exp(基线, 4NR) | 64 | 265 | 266 | 1.330 | 48.1 | 0.192 | 649 | 1.54 | 114 | 8.7 | 166 |
-| i-exp(基线, 4NR) | 128 | 457 | 458 | 2.290 | 55.9 | 0.224 | 559 | 1.79 | 98 | 10.2 | 286 |
-| i-exp(基线, 4NR) | 256 | 841 | 842 | 4.210 | 60.8 | 0.243 | 514 | 1.95 | 90 | 11.1 | 526 |
+| PLA(基线, 4NR) | 8 | 91 | 92 | 0.460 | 17.4 | 0.070 | 1782 | 0.56 | 316 | 3.2 | 57 |
+| PLA(基线, 4NR) | 49 | 214 | 215 | 1.075 | 45.6 | 0.182 | 680 | 1.47 | 121 | 8.3 | 133 |
+| PLA(基线, 4NR) | 64 | 259 | 260 | 1.300 | 49.2 | 0.197 | 630 | 1.59 | 112 | 9.0 | 161 |
+| PLA(基线, 4NR) | 128 | 451 | 452 | 2.260 | 56.6 | 0.227 | 547 | 1.83 | 97 | 10.3 | 280 |
+| PLA(基线, 4NR) | 256 | 835 | 836 | 4.180 | 61.2 | 0.245 | 506 | 1.98 | 90 | 11.1 | 518 |
+| i-exp(基线, 4NR) | 8 | 97 | 98 | 0.490 | 16.3 | 0.065 | 1899 | 0.53 | 337 | 3.0 | 61 |
+| i-exp(基线, 4NR) | 49 | 220 | 221 | 1.105 | 44.3 | 0.177 | 699 | 1.43 | 124 | 8.1 | 137 |
+| i-exp(基线, 4NR) | 64 | 265 | 266 | 1.330 | 48.1 | 0.192 | 644 | 1.55 | 114 | 8.7 | 165 |
+| i-exp(基线, 4NR) | 128 | 457 | 458 | 2.290 | 55.9 | 0.224 | 555 | 1.80 | 98 | 10.2 | 284 |
+| i-exp(基线, 4NR) | 256 | 841 | 842 | 4.210 | 60.8 | 0.243 | 510 | 1.96 | 90 | 11.1 | 522 |
 | online base-2(4NR) | 8 | 72 | 73 | 0.365 | 21.9 | 0.088 | 1471 | 0.68 | 297 | 3.4 | 47 |
 | online base-2(4NR) | 64 | 184 | 185 | 0.925 | 69.2 | 0.277 | 466 | 2.15 | 94 | 10.6 | 119 |
 | online base-2(4NR) | 128 | 312 | 313 | 1.565 | 81.8 | 0.327 | 394 | 2.54 | 79 | 12.6 | 202 |
 | online base-2(4NR) | 256 | 568 | 569 | 2.845 | 90.0 | 0.360 | 358 | 2.79 | 72 | 13.8 | 367 |
-| v2 直查 95-LUT(2NR) | 8 | 61 | 62 | 0.310 | 25.8 | 0.103 | 1124 | 0.89 | 136 | 7.4 | 36 |
-| v2 直查 95-LUT(2NR) | 49 | 184 | 185 | 0.925 | 53.0 | 0.212 | 547 | 1.83 | 66 | 15.1 | 107 |
-| v2 直查 95-LUT(2NR) | 64 | 229 | 230 | 1.150 | 55.7 | 0.223 | 521 | 1.92 | 63 | 15.9 | 133 |
-| v2 直查 95-LUT(2NR) | 128 | 421 | 422 | 2.110 | 60.7 | 0.243 | 478 | 2.09 | 58 | 17.3 | 245 |
-| v2 直查 95-LUT(2NR) | 256 | 805 | 806 | 4.030 | 63.5 | 0.254 | 457 | 2.19 | 55 | 18.1 | 467 |
-| v2 直查 95-LUT(1NR) | 8 | 51 | 52 | 0.260 | 30.8 | 0.123 | 942 | 1.06 | 114 | 8.8 | 30 |
-| v2 直查 95-LUT(1NR) | 49 | 174 | 175 | 0.875 | 56.0 | 0.224 | 518 | 1.93 | 63 | 16.0 | 102 |
-| v2 直查 95-LUT(1NR) | 64 | 219 | 220 | 1.100 | 58.2 | 0.233 | 498 | 2.01 | 60 | 16.6 | 128 |
-| v2 直查 95-LUT(1NR) | 128 | 411 | 412 | 2.060 | 62.1 | 0.249 | 467 | 2.14 | 56 | 17.8 | 239 |
-| v2 直查 95-LUT(1NR) | 256 | 795 | 796 | 3.980 | 64.3 | 0.257 | 451 | 2.22 | 54 | 18.4 | 462 |
+| v2 直查 95-LUT(2NR) | 8 | 61 | 62 | 0.310 | 25.8 | 0.103 | 1124 | 0.89 | 126 | 7.9 | 36 |
+| v2 直查 95-LUT(2NR) | 49 | 184 | 185 | 0.925 | 53.0 | 0.212 | 547 | 1.83 | 61 | 16.3 | 107 |
+| v2 直查 95-LUT(2NR) | 64 | 229 | 230 | 1.150 | 55.7 | 0.223 | 521 | 1.92 | 58 | 17.1 | 133 |
+| v2 直查 95-LUT(2NR) | 128 | 421 | 422 | 2.110 | 60.7 | 0.243 | 478 | 2.09 | 54 | 18.7 | 245 |
+| v2 直查 95-LUT(2NR) | 256 | 805 | 806 | 4.030 | 63.5 | 0.254 | 457 | 2.19 | 51 | 19.5 | 467 |
+| v2 直查 95-LUT(1NR) | 8 | 51 | 52 | 0.260 | 30.8 | 0.123 | 942 | 1.06 | 106 | 9.5 | 30 |
+| v2 直查 95-LUT(1NR) | 49 | 174 | 175 | 0.875 | 56.0 | 0.224 | 518 | 1.93 | 58 | 17.2 | 102 |
+| v2 直查 95-LUT(1NR) | 64 | 219 | 220 | 1.100 | 58.2 | 0.233 | 498 | 2.01 | 56 | 17.9 | 128 |
+| v2 直查 95-LUT(1NR) | 128 | 411 | 412 | 2.060 | 62.1 | 0.249 | 467 | 2.14 | 52 | 19.1 | 239 |
+| v2 直查 95-LUT(1NR) | 256 | 795 | 796 | 3.980 | 64.3 | 0.257 | 451 | 2.22 | 51 | 19.8 | 462 |
 | v2 自然底 Online(2NR) | 8 | 54 | 55 | 0.275 | 29.1 | 0.116 | 1023 | 0.98 | 138 | 7.3 | 33 |
 | v2 自然底 Online(2NR) | 49 | 136 | 137 | 0.685 | 71.5 | 0.286 | 416 | 2.40 | 56 | 17.9 | 82 |
 | v2 自然底 Online(2NR) | 64 | 166 | 167 | 0.835 | 76.6 | 0.307 | 388 | 2.58 | 52 | 19.2 | 99 |
@@ -651,48 +915,63 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为全部元素的 99 分位
 | v2 自然底 Online(1NR) | 64 | 156 | 157 | 0.785 | 81.5 | 0.326 | 365 | 2.74 | 49 | 20.4 | 93 |
 | v2 自然底 Online(1NR) | 128 | 284 | 285 | 1.425 | 89.8 | 0.359 | 331 | 3.02 | 45 | 22.5 | 170 |
 | v2 自然底 Online(1NR) | 256 | 540 | 541 | 2.705 | 94.6 | 0.379 | 314 | 3.18 | 42 | 23.7 | 322 |
+| v2 直查 + 严格 top-1(2NR) | 8 | 63 | 64 | 0.320 | 25.0 | 0.100 | 1170 | 0.85 | 150 | 6.7 | 37 |
+| v2 直查 + 严格 top-1(2NR) | 49 | 186 | 187 | 0.935 | 52.4 | 0.210 | 558 | 1.79 | 72 | 14.0 | 109 |
+| v2 直查 + 严格 top-1(2NR) | 64 | 231 | 232 | 1.160 | 55.2 | 0.221 | 530 | 1.89 | 68 | 14.7 | 136 |
+| v2 直查 + 严格 top-1(2NR) | 128 | 423 | 424 | 2.120 | 60.4 | 0.242 | 484 | 2.06 | 62 | 16.1 | 248 |
+| v2 直查 + 严格 top-1(2NR) | 256 | 807 | 808 | 4.040 | 63.4 | 0.253 | 462 | 2.17 | 59 | 16.9 | 473 |
+| v2 自然底 + 严格 top-1(2NR) | 8 | 56 | 57 | 0.285 | 28.1 | 0.112 | 1078 | 0.93 | 160 | 6.2 | 34 |
+| v2 自然底 + 严格 top-1(2NR) | 49 | 138 | 139 | 0.695 | 70.5 | 0.282 | 429 | 2.33 | 64 | 15.7 | 84 |
+| v2 自然底 + 严格 top-1(2NR) | 64 | 168 | 169 | 0.845 | 75.7 | 0.303 | 399 | 2.50 | 59 | 16.8 | 102 |
+| v2 自然底 + 严格 top-1(2NR) | 128 | 296 | 297 | 1.485 | 86.2 | 0.345 | 351 | 2.85 | 52 | 19.2 | 180 |
+| v2 自然底 + 严格 top-1(2NR) | 256 | 552 | 553 | 2.765 | 92.6 | 0.370 | 327 | 3.06 | 49 | 20.6 | 335 |
 
-门级仿真活动率（SAIF）标注功耗与能效（`scripts/run_power.py`，全负载均补齐能效列，非上板实测）：
+门级仿真活动率（SAIF）标注功耗与能效（`scripts/run_power.py`，共 10 个网表 / 25 个负载，非上板实测）。**每行的 latency 与帧周期取自该负载自己的门级仿真日志**，四个派生指标按 `ops/s = 200 MHz × N × 4 / 帧周期` 逐行计算；掩码负载的 N 按帧长计（含被屏蔽元素），其帧周期与无掩码负载不同，不互相借用：
 
-| 负载 | 变体 | 路线 | N | iters | 总功耗(W) | 动态(W) | 静态(W) | pJ/op(总) | GOPS/W(总) | pJ/op(动态) | GOPS/W(动态) | 网表仿真 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| pla_n128 | full | pla | 128 | 4 | 0.125 | 0.022 | 0.103 | 552 | 1.81 | 97 | 10.3 | PASS |
-| pla_n8 | full | pla | 8 | 4 | 0.121 | 0.018 | 0.103 | 1739 | 0.57 | 259 | 3.9 | PASS |
-| pla_n256 | full | pla | 256 | 4 | 0.125 | 0.022 | 0.103 | 510 | 1.96 | 90 | 11.1 | PASS |
-| iexp_n128 | full | iexp | 128 | 4 | 0.126 | 0.023 | 0.103 | 564 | 1.77 | 103 | 9.7 | PASS |
-| pla_n128_uniform | full | pla | 128 | 4 | 0.123 | 0.020 | 0.103 | 543 | 1.84 | 88 | 11.3 | PASS |
-| pla_n128_h025 | full | pla | 128 | 4 | 0.125 | 0.022 | 0.103 | 552 | 1.81 | 97 | 10.3 | PASS |
-| pla_n128_h0125 | full | pla | 128 | 4 | 0.125 | 0.023 | 0.103 | 552 | 1.81 | 102 | 9.8 | PASS |
-| online_n128 | full_online | online2 | 128 | 4 | 0.127 | 0.024 | 0.103 | 388 | 2.58 | 73 | 13.6 | PASS |
-| v2_dlut_n8 | v2_direct_seed2 | dlut | 8 | 2 | 0.111 | 0.009 | 0.103 | 1075 | 0.93 | 87 | 11.5 | PASS |
-| v2_dlut_n8_it1 | v2_direct_seed2 | dlut | 8 | 1 | 0.112 | 0.009 | 0.103 | 910 | 1.10 | 73 | 13.7 | PASS |
-| v2_dlut_n49 | v2_direct_seed2 | dlut | 49 | 2 | 0.112 | 0.009 | 0.103 | 529 | 1.89 | 42 | 23.5 | PASS |
-| v2_dlut_n128 | v2_direct_seed2 | dlut | 128 | 2 | 0.112 | 0.009 | 0.103 | 462 | 2.17 | 37 | 27.0 | PASS |
-| v2_dlut_n256 | v2_direct_seed2 | dlut | 256 | 2 | 0.112 | 0.009 | 0.103 | 441 | 2.27 | 35 | 28.2 | PASS |
-| v2_dlut_mask128 | v2_direct_mask | dlut | 128 | 2 | 0.111 | 0.008 | 0.103 | 457 | 2.19 | 33 | 30.3 | PASS |
-| v2_nat_n8 | v2_online_nat | online_nat | 8 | 2 | 0.116 | 0.014 | 0.103 | 997 | 1.00 | 120 | 8.3 | PASS |
-| v2_nat_n49 | v2_online_nat | online_nat | 49 | 2 | 0.121 | 0.018 | 0.103 | 423 | 2.36 | 63 | 15.9 | PASS |
-| v2_nat_n128 | v2_online_nat | online_nat | 128 | 2 | 0.123 | 0.020 | 0.103 | 354 | 2.82 | 58 | 17.4 | PASS |
-| v2_nat_n128_it1 | v2_online_nat | online_nat | 128 | 1 | 0.123 | 0.020 | 0.103 | 342 | 2.92 | 56 | 18.0 | PASS |
-| v2_nat_n256 | v2_online_nat | online_nat | 256 | 2 | 0.123 | 0.020 | 0.103 | 331 | 3.02 | 54 | 18.6 | PASS |
-| v2_nat_mask128 | v2_online_nat_mask | online_nat | 128 | 2 | 0.119 | 0.017 | 0.103 | 343 | 2.92 | 49 | 20.4 | PASS |
-| v2_full_dlut128 | v2_full | dlut | 128 | 2 | 0.128 | 0.025 | 0.103 | 528 | 1.90 | 103 | 9.7 | PASS |
-| v2_full_nat128 | v2_full | online_nat | 128 | 2 | 0.136 | 0.032 | 0.103 | 392 | 2.55 | 92 | 10.8 | PASS |
+| 负载 | 变体 | 路线 | N | iters | 掩码 | latency(拍) | 帧周期(拍) | 吞吐 Melem/s | 总功耗(W) | 动态(W) | 静态(W) | pJ/op(总) | GOPS/W(总) | pJ/op(动态) | GOPS/W(动态) | 网表仿真 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pla_n128 | full | pla | 128 | 4 | 否 | 451 | 452 | 56.64 | 0.125 | 0.022 | 0.103 | 552 | 1.81 | 97 | 10.3 | PASS |
+| pla_n8 | full | pla | 8 | 4 | 否 | 91 | 92 | 17.39 | 0.121 | 0.018 | 0.103 | 1739 | 0.57 | 259 | 3.9 | PASS |
+| pla_n256 | full | pla | 256 | 4 | 否 | 835 | 836 | 61.24 | 0.125 | 0.022 | 0.103 | 510 | 1.96 | 90 | 11.1 | PASS |
+| iexp_n128 | full | iexp | 128 | 4 | 否 | 457 | 458 | 55.90 | 0.126 | 0.023 | 0.103 | 564 | 1.77 | 103 | 9.7 | PASS |
+| pla_n128_uniform | full | pla | 128 | 4 | 否 | 451 | 452 | 56.64 | 0.123 | 0.020 | 0.103 | 543 | 1.84 | 88 | 11.3 | PASS |
+| pla_n128_h025 | full | pla | 128 | 4 | 否 | 451 | 452 | 56.64 | 0.125 | 0.022 | 0.103 | 552 | 1.81 | 97 | 10.3 | PASS |
+| pla_n128_h0125 | full | pla | 128 | 4 | 否 | 451 | 452 | 56.64 | 0.125 | 0.022 | 0.103 | 552 | 1.81 | 97 | 10.3 | PASS |
+| online_n128 | full_online | online2 | 128 | 4 | 否 | 312 | 313 | 81.79 | 0.127 | 0.024 | 0.103 | 388 | 2.58 | 73 | 13.6 | PASS |
+| pla_h0p125_n128 | pla_h0p125 | pla | 128 | 4 | 否 | 451 | 452 | 56.64 | 0.116 | 0.013 | 0.103 | 512 | 1.95 | 57 | 17.4 | PASS |
+| v2_dlut_n8 | v2_direct_seed2 | dlut | 8 | 2 | 否 | 61 | 62 | 25.81 | 0.111 | 0.009 | 0.103 | 1075 | 0.93 | 87 | 11.5 | PASS |
+| v2_dlut_n8_it1 | v2_direct_seed2 | dlut | 8 | 1 | 否 | 51 | 52 | 30.77 | 0.112 | 0.009 | 0.103 | 910 | 1.10 | 73 | 13.7 | PASS |
+| v2_dlut_n49 | v2_direct_seed2 | dlut | 49 | 2 | 否 | 184 | 185 | 52.97 | 0.112 | 0.009 | 0.103 | 529 | 1.89 | 42 | 23.5 | PASS |
+| v2_dlut_n128 | v2_direct_seed2 | dlut | 128 | 2 | 否 | 421 | 422 | 60.66 | 0.112 | 0.009 | 0.103 | 462 | 2.17 | 37 | 27.0 | PASS |
+| v2_dlut_n256 | v2_direct_seed2 | dlut | 256 | 2 | 否 | 805 | 806 | 63.52 | 0.112 | 0.009 | 0.103 | 441 | 2.27 | 35 | 28.2 | PASS |
+| v2_dlut_mask128 | v2_direct_mask | dlut | 128 | 2 | 是 | 421 | 422 | 60.66 | 0.111 | 0.008 | 0.103 | 457 | 2.19 | 33 | 30.3 | PASS |
+| v2_nat_n8 | v2_online_nat | online_nat | 8 | 2 | 否 | 54 | 55 | 29.09 | 0.116 | 0.013 | 0.103 | 997 | 1.00 | 112 | 9.0 | PASS |
+| v2_nat_n49 | v2_online_nat | online_nat | 49 | 2 | 否 | 136 | 137 | 71.53 | 0.121 | 0.018 | 0.103 | 423 | 2.36 | 63 | 15.9 | PASS |
+| v2_nat_n128 | v2_online_nat | online_nat | 128 | 2 | 否 | 294 | 295 | 86.78 | 0.123 | 0.020 | 0.103 | 354 | 2.82 | 58 | 17.4 | PASS |
+| v2_nat_n128_it1 | v2_online_nat | online_nat | 128 | 1 | 否 | 284 | 285 | 89.82 | 0.123 | 0.020 | 0.103 | 342 | 2.92 | 56 | 18.0 | PASS |
+| v2_nat_n256 | v2_online_nat | online_nat | 256 | 2 | 否 | 550 | 551 | 92.92 | 0.123 | 0.020 | 0.103 | 331 | 3.02 | 54 | 18.6 | PASS |
+| v2_nat_mask128 | v2_online_nat_mask | online_nat | 128 | 2 | 是 | 291 | 292 | 87.67 | 0.119 | 0.017 | 0.103 | 339 | 2.95 | 48 | 20.6 | PASS |
+| v2_full_dlut128 | v2_full | dlut | 128 | 2 | 否 | 421 | 422 | 60.66 | 0.128 | 0.025 | 0.103 | 528 | 1.90 | 103 | 9.7 | PASS |
+| v2_full_nat128 | v2_full | online_nat | 128 | 2 | 否 | 294 | 295 | 86.78 | 0.135 | 0.032 | 0.103 | 389 | 2.57 | 92 | 10.8 | PASS |
+| v2_dlut_top1_n128 | v2_direct_top1 | dlut | 128 | 2 | 否 | 423 | 424 | 60.38 | 0.114 | 0.011 | 0.103 | 472 | 2.12 | 46 | 22.0 | PASS |
+| v2_nat_top1_n128 | v2_online_nat_top1 | online_nat | 128 | 2 | 否 | 296 | 297 | 86.20 | 0.125 | 0.022 | 0.103 | 363 | 2.76 | 64 | 15.7 | PASS |
 
 
-说明：（1）器件静态功耗（约 `0.103 W`）为整颗 `xc7z020clg400-1` 芯片静态底噪，并非本小规模模块独立消耗，故全表同时列出总功耗与仅动态功耗双口径；（2）SAIF 标注功耗基于布线后门级网表真实翻转率，所有变体与负载均已补齐 `pJ/op` 与 `GOPS/W`（无空缺）；`v2_direct_seed2` 在 `N=128` 下 SAIF 动态功耗仅 **`0.009 W`**（较基线 `pla_n128_h0125` 的 `0.023 W` 进一步下降），`v2_online_nat` 为 **`0.020 W`**；（3）全部功耗数字均为 Vivado 工具估算（OOC 不含 I/O 缓冲），非上板实测。
+说明：（1）器件静态功耗（约 `0.103 W`）为整颗 `xc7z020clg400-1` 芯片静态底噪，并非本小规模模块独立消耗，故全表同时列出总功耗与仅动态功耗双口径，两种口径不可互换；（2）SAIF 表的每一行都用**该负载自己的门级仿真帧周期**计算四个派生指标（`run_power.py` 从各负载的门级日志取 latency/period 写入 `power_saif*.csv`，`make_tables.py` 独立复算并逐行核对，结果另存 `results/saif_energy.csv`）。上一版报告曾把无掩码的 295 拍套到掩码负载 `v2_nat_mask128` 上，本版按其门级实测 `292` 拍更正为 `339 pJ/op`、`2.95 GOPS/W`（总功耗）与 `48 pJ/op`、`20.6 GOPS/W`（仅动态）；掩码负载的周期取决于掩码模式（回归 `v2_mask` 组里 N=128、2NR 的自然底掩码帧周期为 `292..295` 拍），该行只代表这一负载，不能反过来把所有掩码帧都当作 `292` 拍。（3）`v2_direct_seed2` 在 `N=128` 负载下 SAIF 动态功耗为 **`0.009 W`**，`v2_online_nat` 为 **`0.020 W`**；与 `full`/`h=0.125` 及固化 `pla_h0p125` 两个参照的比较见 5.1。（4）没有 SAIF 负载的 (路线, N) 组合只有向量无关估算功耗，不补造 SAIF 数字；全部功耗均为 Vivado 工具估算（OOC 不含 I/O 缓冲），非上板实测。
 
 ### 5.4 设计空间扫描与 Pareto 分析
 
-| 路线 | NR iters | 段数/表项 | ROM(bit) | MAX(N=128,uni) | P99(N=128,uni) | MAX 全局最坏 | 折合 LSB | P99 全局最坏 | mean 全局最坏 | 并列感知 top-1 | 全域 MAX≤1 LSB | LUT | FF | DSP |
+| 路线 | NR iters | 段数/表项 | ROM(bit) | MAX(N=128,uni) | P99(N=128,uni) | MAX 扫描集最坏 | 折合 LSB | P99 扫描集最坏 | mean 扫描集最坏 | 并列感知 top-1 | 扫描集 MAX≤1 LSB | LUT | FF | DSP |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PLA h=1 | 4 | 16 | 512 | 0.02576 | 0.00813 | 0.03149 | 8.06 | 0.02689 | 0.00334 | 100.00% | 否 | 349 | 381 | 3 |
-| PLA h=0.5 | 4 | 32 | 1024 | 0.00878 | 0.00266 | 0.00952 | 2.44 | 0.00704 | 0.00120 | 100.00% | 否 | 354 | 387 | 3 |
-| PLA h=0.25 | 4 | 64 | 2048 | 0.00391 | 0.00190 | 0.00391 | 1.00 | 0.00367 | 0.00075 | 100.00% | 随机集内满足/反例超标 | 357 | 386 | 3 |
-| PLA h=0.125 | 4 | 128 | 4096 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 378 | 385 | 3 |
-| i-exp | 4 | - | 0 | 0.00391 | 0.00187 | 0.00453 | 1.16 | 0.00364 | 0.00072 | 100.00% | 否 | 519 | 493 | 2 |
-| v2 Direct 95-LUT | 2 | 95项直查 | 1615 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 425 | 304 | 2 |
-| v2 Online 自然底 | 2 | 256项分解 | 6656 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 567 | 398 | 2 |
+| PLA h=0.5 | 4 | 32 | 1024 | 0.00878 | 0.00266 | 0.00952 | 2.44 | 0.00704 | 0.00120 | 100.00% | 否 | 355 | 387 | 3 |
+| PLA h=0.25 | 4 | 64 | 2048 | 0.00391 | 0.00190 | 0.00391 | 1.00 | 0.00367 | 0.00075 | 100.00% | 扫描集内满足/定向反例超标 | 356 | 386 | 3 |
+| PLA h=0.125 | 4 | 128 | 4096 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 379 | 385 | 3 |
+| i-exp | 4 | - | 0 | 0.00391 | 0.00187 | 0.00453 | 1.16 | 0.00364 | 0.00072 | 100.00% | 否 | 522 | 493 | 2 |
+| v2 Direct 95-LUT | 2 | 95项直查 | 1615 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 426 | 304 | 2 |
+| v2 Online 自然底 | 2 | 256项分解 | 6656 | 0.00391 | 0.00185 | 0.00391 | 1.00 | 0.00364 | 0.00070 | 100.00% | 是 | 576 | 398 | 2 |
+
+“扫描集”指本节的固定种子随机向量 + 边界向量；它是有限样本，不代表全部合法输入（`h=0.25` 即在扫描集内达标、在 6.5 的定向反例上超标）。
 
 LUT/FF/DSP 为该路线独立综合（xc7z020clg400-1 @200 MHz）后的整机资源，取自 results/synth_summary.csv。
 
@@ -772,47 +1051,61 @@ RTL 关键点独立复核（共 `36` 组，与 golden 指标**全部一致**）�
 
 ### 5.5 三级对比：本机 CPU 基线、已发表工作与本设计
 
-本机单线程 CPU 基线实测（B/C 两项已与验收步长 `h=0.125` 对齐，另增 D 项 v2 算法软件对照）：
+本机单线程 CPU 基线实测（B/C 为两遍 PLA 路线 `h=0.125, iters=4` 的软件；D 与 `v2_direct_seed2` 同算法；E/F 与 `v2_online_nat` 同算法，为本轮新增）：
 
 - CPU：12th Gen Intel(R) Core(TM) i5-1240P（16 逻辑核）；Python 3.12.10，numpy 2.3.5；Windows-11-10.0.26200-SP0
-- 口径：单进程单线程；每次约 2^20 元素批量；重复 9 次。B/C 均已与验收工作点 `h=0.125, iters=4` 对齐；表中同时给出最快、中位与最慢吞吐，避免单点抖动误导对比。
+- 口径：单进程单线程；每次约 2^20 元素批量；重复 9 次。B/C 为两遍 PLA 路线（`h=0.125, iters=4`）的软件；D 与硬件 `v2_direct_seed2` 同算法，E/F 与硬件 `v2_online_nat` 同算法（行间向量化、行内按到达顺序逐元素累加并移位重归一）；B–F 均在抽样行上与对应 golden 逐位核对。表中同时给出最快、中位与最慢吞吐，避免单点抖动误导对比。
 
 | 实现 | N | batch | 最快 Melem/s | 中位 Melem/s | 最慢 Melem/s | ns/elem(最快) | kvec/s |
 |---|---|---|---|---|---|---|---|
-| A) FP32 numpy | 8 | 131072 | 31.97 | 28.54 | 26.74 | 31.28 | 3996.7 |
-| B) 定点算法复现(FP32, h=0.125) | 8 | 131072 | 11.80 | 10.98 | 10.46 | 84.76 | 1474.8 |
-| C) golden 整数(int64, h=0.125) | 8 | 131072 | 7.36 | 6.83 | 6.33 | 135.89 | 919.8 |
-| D) v2 直查 LUT+2 步 NR(int64) | 8 | 131072 | 14.68 | 14.40 | 13.14 | 68.14 | 1834.5 |
-| A) FP32 numpy | 49 | 21399 | 67.74 | 59.91 | 51.18 | 14.76 | 1382.4 |
-| B) 定点算法复现(FP32, h=0.125) | 49 | 21399 | 14.97 | 14.57 | 13.31 | 66.80 | 305.5 |
-| C) golden 整数(int64, h=0.125) | 49 | 21399 | 8.78 | 7.91 | 7.62 | 113.90 | 179.2 |
-| D) v2 直查 LUT+2 步 NR(int64) | 49 | 21399 | 21.87 | 20.61 | 17.28 | 45.73 | 446.3 |
-| A) FP32 numpy | 64 | 16384 | 76.44 | 65.41 | 51.54 | 13.08 | 1194.3 |
-| B) 定点算法复现(FP32, h=0.125) | 64 | 16384 | 16.10 | 14.74 | 12.84 | 62.10 | 251.6 |
-| C) golden 整数(int64, h=0.125) | 64 | 16384 | 8.83 | 8.20 | 7.74 | 113.31 | 137.9 |
-| D) v2 直查 LUT+2 步 NR(int64) | 64 | 16384 | 24.34 | 22.38 | 20.83 | 41.09 | 380.2 |
-| A) FP32 numpy | 128 | 8192 | 69.92 | 61.72 | 57.67 | 14.30 | 546.3 |
-| B) 定点算法复现(FP32, h=0.125) | 128 | 8192 | 15.93 | 14.39 | 13.78 | 62.77 | 124.5 |
-| C) golden 整数(int64, h=0.125) | 128 | 8192 | 8.86 | 7.97 | 6.92 | 112.88 | 69.2 |
-| D) v2 直查 LUT+2 步 NR(int64) | 128 | 8192 | 23.83 | 21.71 | 20.64 | 41.97 | 186.1 |
-| A) FP32 numpy | 256 | 4096 | 94.78 | 66.77 | 60.39 | 10.55 | 370.2 |
-| B) 定点算法复现(FP32, h=0.125) | 256 | 4096 | 16.42 | 14.81 | 14.23 | 60.90 | 64.1 |
-| C) golden 整数(int64, h=0.125) | 256 | 4096 | 9.09 | 8.45 | 7.85 | 110.05 | 35.5 |
-| D) v2 直查 LUT+2 步 NR(int64) | 256 | 4096 | 24.81 | 21.86 | 20.20 | 40.31 | 96.9 |
+| A) FP32 numpy | 8 | 131072 | 31.60 | 27.79 | 26.05 | 31.64 | 3950.3 |
+| B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 8 | 131072 | 12.00 | 11.33 | 10.88 | 83.31 | 1500.4 |
+| C) golden 整数(int64, PLA h=0.125, 4NR) | 8 | 131072 | 7.66 | 7.44 | 7.34 | 130.57 | 957.3 |
+| D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法 | 8 | 131072 | 16.04 | 14.81 | 14.08 | 62.35 | 2004.8 |
+| E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法 | 8 | 131072 | 7.51 | 7.14 | 6.82 | 133.13 | 938.9 |
+| F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法 | 8 | 131072 | 7.78 | 7.40 | 7.11 | 128.50 | 972.7 |
+| A) FP32 numpy | 49 | 21399 | 59.83 | 53.06 | 50.20 | 16.71 | 1221.1 |
+| B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 49 | 21399 | 15.65 | 15.12 | 13.72 | 63.92 | 319.3 |
+| C) golden 整数(int64, PLA h=0.125, 4NR) | 49 | 21399 | 9.12 | 8.59 | 8.39 | 109.69 | 186.1 |
+| D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法 | 49 | 21399 | 22.84 | 22.07 | 21.20 | 43.78 | 466.1 |
+| E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法 | 49 | 21399 | 8.43 | 7.53 | 6.22 | 118.56 | 172.1 |
+| F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法 | 49 | 21399 | 8.20 | 7.97 | 7.66 | 121.92 | 167.4 |
+| A) FP32 numpy | 64 | 16384 | 80.92 | 62.14 | 57.27 | 12.36 | 1264.4 |
+| B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 64 | 16384 | 16.35 | 15.61 | 14.51 | 61.17 | 255.4 |
+| C) golden 整数(int64, PLA h=0.125, 4NR) | 64 | 16384 | 9.03 | 8.63 | 8.21 | 110.79 | 141.0 |
+| D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法 | 64 | 16384 | 24.13 | 22.64 | 21.66 | 41.43 | 377.1 |
+| E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法 | 64 | 16384 | 7.67 | 7.38 | 6.58 | 130.35 | 119.9 |
+| F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法 | 64 | 16384 | 7.58 | 7.14 | 7.07 | 131.95 | 118.4 |
+| A) FP32 numpy | 128 | 8192 | 99.04 | 65.69 | 63.39 | 10.10 | 773.7 |
+| B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 128 | 8192 | 16.77 | 15.59 | 14.82 | 59.64 | 131.0 |
+| C) golden 整数(int64, PLA h=0.125, 4NR) | 128 | 8192 | 9.62 | 8.90 | 8.70 | 103.96 | 75.1 |
+| D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法 | 128 | 8192 | 27.45 | 23.73 | 23.15 | 36.43 | 214.4 |
+| E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法 | 128 | 8192 | 7.16 | 7.03 | 6.67 | 139.74 | 55.9 |
+| F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法 | 128 | 8192 | 7.21 | 6.95 | 6.79 | 138.68 | 56.3 |
+| A) FP32 numpy | 256 | 4096 | 79.07 | 64.96 | 60.25 | 12.65 | 308.9 |
+| B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 256 | 4096 | 16.60 | 15.70 | 15.07 | 60.24 | 64.8 |
+| C) golden 整数(int64, PLA h=0.125, 4NR) | 256 | 4096 | 9.42 | 8.86 | 8.65 | 106.14 | 36.8 |
+| D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法 | 256 | 4096 | 25.90 | 24.01 | 22.74 | 38.60 | 101.2 |
+| E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法 | 256 | 4096 | 6.34 | 6.13 | 5.94 | 157.77 | 24.8 |
+| F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法 | 256 | 4096 | 6.49 | 6.34 | 6.05 | 153.98 | 25.4 |
 
-参照：同机单线程 sgemm（numpy/BLAS，512×512，float32）每次乘加 0.0168 ns；FP32 softmax 每元素 14.30 ns（N=128），约合 853 次乘加。
+参照：同机单线程 sgemm（numpy/BLAS，512×512，float32）每次乘加 0.0160 ns；FP32 softmax 每元素 10.10 ns（N=128），约合 633 次乘加。
 
+
+硬件行的功耗为各变体的向量无关估算值；CPU 行 B/C 是两遍 PLA 路线的软件，D 与 `v2_direct_seed2` 同算法，E/F 与 `v2_online_nat` 同算法（逐位一致）。跨算法的比值与同算法的比值在 5.5 的公平性说明中分开列出。
 
 | 实现 | 平台 | 吞吐 Melem/s | GOPS | 功耗 (W) | pJ/op(总/动) | GOPS/W(总/动) |
 |---|---|---|---|---|---|---|
-| CPU A) FP32 numpy | 12th Gen Intel(R) Core(TM) i5-1240P | 69.9（中位 61.7） | 0.280 | 28（标称 PBP 假设，非实测） | 100111 | 0.010 |
-| CPU B) 定点复现(FP32, h=0.125) | 12th Gen Intel(R) Core(TM) i5-1240P | 15.9（中位 14.4） | 0.064 | 28（标称 PBP 假设，非实测） | 439399 | 0.002 |
-| CPU C) golden 整数(int64, h=0.125) | 12th Gen Intel(R) Core(TM) i5-1240P | 8.9（中位 8.0） | 0.035 | 28（标称 PBP 假设，非实测） | 790187 | 0.001 |
-| CPU D) v2 直查 LUT+2NR(int64) | 12th Gen Intel(R) Core(TM) i5-1240P | 23.8（中位 21.7） | 0.095 | 28（标称 PBP 假设，非实测） | 293791 | 0.003 |
-| 基线 full（PLA h=0.125, 4NR, 200 MHz） | xc7z020clg400-1，693 LUT / 614 FF / 3 DSP | 56.6 | 0.227 | 0.125（总）/ 0.022（动态） | 552 / 97 | 1.81 / 10.3 |
-| v2 直查 95-LUT + 2 步 NR（200 MHz） | xc7z020clg400-1，425 LUT / 304 FF / 2 DSP | 60.7 | 0.243 | 0.116（总）/ 0.014（动态） | 478 / 58 | 2.09 / 17.3 |
-| v2 自然底 Online + 2 步 NR（200 MHz） | xc7z020clg400-1，567 LUT / 398 FF / 2 DSP / 0.5 BRAM | 86.8 | 0.347 | 0.119（总）/ 0.016（动态） | 343 / 46 | 2.92 / 21.7 |
-| v2 自然底 Online + 1 步 NR（200 MHz） | xc7z020clg400-1，567 LUT / 398 FF / 2 DSP / 0.5 BRAM | 89.8 | 0.359 | 0.119（总）/ 0.016（动态） | 331 / 45 | 3.02 / 22.5 |
+| CPU A) FP32 numpy | 12th Gen Intel(R) Core(TM) i5-1240P | 99.0（中位 65.7） | 0.396 | 28（标称 PBP 假设，非实测） | 70680 | 0.014 |
+| CPU B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR) | 12th Gen Intel(R) Core(TM) i5-1240P | 16.8（中位 15.6） | 0.067 | 28（标称 PBP 假设，非实测） | 417447 | 0.002 |
+| CPU C) golden 整数(int64, PLA h=0.125, 4NR) | 12th Gen Intel(R) Core(TM) i5-1240P | 9.6（中位 8.9） | 0.038 | 28（标称 PBP 假设，非实测） | 727725 | 0.001 |
+| CPU D) v2 直查 LUT+2NR(int64)，与 v2_direct_seed2 同算法 | 12th Gen Intel(R) Core(TM) i5-1240P | 27.4（中位 23.7） | 0.110 | 28（标称 PBP 假设，非实测） | 255020 | 0.004 |
+| CPU E) v2 自然底单遍 online+2NR(int64)，与 v2_online_nat 同算法 | 12th Gen Intel(R) Core(TM) i5-1240P | 7.2（中位 7.0） | 0.029 | 28（标称 PBP 假设，非实测） | 978157 | 0.001 |
+| CPU F) v2 自然底单遍 online+1NR(int64)，与 v2_online_nat 同算法 | 12th Gen Intel(R) Core(TM) i5-1240P | 7.2（中位 7.0） | 0.029 | 28（标称 PBP 假设，非实测） | 970751 | 0.001 |
+| 基线 full（PLA h=0.125, 4NR, 200 MHz） | xc7z020clg400-1，699 LUT / 614 FF / 3 DSP | 56.6 | 0.227 | 0.124（总）/ 0.022（动态） | 547 / 97 | 1.83 / 10.3 |
+| v2 直查 95-LUT + 2 步 NR（200 MHz） | xc7z020clg400-1，426 LUT / 304 FF / 2 DSP | 60.7 | 0.243 | 0.116（总）/ 0.013（动态） | 478 / 54 | 2.09 / 18.7 |
+| v2 自然底 Online + 2 步 NR（200 MHz） | xc7z020clg400-1，576 LUT / 398 FF / 2 DSP / 0.5 BRAM | 86.8 | 0.347 | 0.119（总）/ 0.016（动态） | 343 / 46 | 2.92 / 21.7 |
+| v2 自然底 Online + 1 步 NR（200 MHz） | xc7z020clg400-1，576 LUT / 398 FF / 2 DSP / 0.5 BRAM | 89.8 | 0.359 | 0.119（总）/ 0.016（动态） | 331 / 45 | 3.02 / 22.5 |
 
 
 ![图 5-6 N=128 吞吐与每 op 动态能耗对比（CPU vs 基线 vs v2 升级架构）](figs/fig_compare.png)
@@ -828,7 +1121,20 @@ RTL 关键点独立复核（共 `36` 组，与 golden 指标**全部一致**）�
 | ScienceChina 2024 | — | — | Softmax 面积 −23.45% | Softmax 功耗 −17.39% | 可忽略 |
 
 
-公平性说明：（1）本机 CPU（12th Gen Intel(R) Core(TM) i5-1240P）单核主频高且支持 AVX2，单核批量 FP32 numpy `N=128` 最快 `69.9 Melem/s`（中位 `61.7 Melem/s`）；本设计单通道串行 PE 在 200 MHz 下，**`v2_online_nat` 达 `86.8 Melem/s`**，相对同算法 CPU 定点复现（`15.9 Melem/s`）加速 **`5.4×`**，相对 golden 整数软件实现（`8.9 Melem/s`）加速 **`9.8×`**，相对 v2 直查整数软件实现（`23.8 Melem/s`）加速 **`3.64×`**，与 AVX2 FP32 numpy 比值为 `1.24×`（如需进一步提升绝对吞吐，可扩展为 2–4 路并行 PE）；（2）CPU 功耗未实测，表中使用标称处理器基础功耗 `28 W` 作量级参考，不夸大为实测能效倍数；（3）已发表工作工艺、位宽、PE 数与功能范围各异，仅作背景参照。
+公平性说明（`N=128`，硬件为 200 MHz 背靠背吞吐，CPU 为本批单线程最快值；两批 CPU 计时不可跨批拼接）：
+
+| 硬件 | 软件对照 | 对照性质 | 硬件 / 软件 吞吐 (Melem/s) | 比值 |
+|---|---|---|---|---|
+| `v2_online_nat`（2NR） | CPU E：自然底单遍 online + 2NR（int64） | **同算法**（逐位一致） | 86.8 / 7.2 | **12.1×** |
+| `v2_online_nat`（1NR） | CPU F：自然底单遍 online + 1NR（int64） | **同算法**（逐位一致） | 89.8 / 7.2 | **12.5×** |
+| `v2_direct_seed2`（2NR） | CPU D：直查 LUT + 2NR（int64） | **同算法**（逐位一致） | 60.7 / 27.4 | **2.21×** |
+| 基线 `full`（PLA h=0.125, 4NR） | CPU C：golden 整数（int64） | **同算法**（逐位一致） | 56.6 / 9.6 | **5.9×** |
+| `v2_online_nat`（2NR） | CPU B：两遍 PLA 定点算法的 FP32 复现 | 跨算法软件对照（同任务、不同算法） | 86.8 / 16.8 | 5.2× |
+| `v2_online_nat`（2NR） | CPU C：golden 整数（两遍 PLA） | 跨算法软件对照 | 86.8 / 9.6 | 9.0× |
+| `v2_online_nat`（2NR） | CPU D：直查 LUT + 2NR（两遍） | 跨算法软件对照 | 86.8 / 27.4 | 3.16× |
+| `v2_online_nat`（2NR） | CPU A：FP32 numpy（AVX2） | 同任务、浮点实现 | 86.8 / 99.0 | 0.88× |
+
+（1）上一版报告把 `5.2×`（分母为 CPU B）写成“同算法”，实际是跨算法软件对照；与自然底 online 逐算法对应的软件是本轮新增的 CPU E/F。CPU 软件均为 numpy 批量向量化的单线程实现（E/F 行间向量化、行内逐元素），不是手工优化的 C/SIMD 代码，比值只说明量级。（2）本设计为单通道串行 PE，对 AVX2 FP32 numpy 的比值只有 `0.88×`；如需提升绝对吞吐需扩展为多路并行 PE，本工程未实现。（3）CPU 功耗未实测，表中使用标称处理器基础功耗 `28 W` 作量级参考，不构成实测能效倍数。（4）已发表工作工艺、位宽、PE 数与功能范围各异，仅作背景参照。
 
 ### 5.6 单遍 Online Softmax 专项评估（基线 base-2 vs v2 自然底 `e^(q/8)=2^k·M`）
 
@@ -902,11 +1208,11 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 
 | 变体 | LUT | FF | DSP | OOC WNS@5ns | 片内 reg2reg WNS | 总功耗(W) | 动态(W) |
 |---|---|---|---|---|---|---|---|
-| full | 693 | 614 | 3 | 0.685 | 0.685 | 0.125 | 0.022 |
-| full_online | 923 | 724 | 3 | 0.364 | 0.364 | 0.129 | 0.026 |
-| v2_direct_seed2 | 425 | 304 | 2 | 0.502 | 0.502 | 0.116 | 0.014 |
-| v2_online_nat | 567 | 398 | 2 | 0.27 | 0.27 | 0.119 | 0.016 |
-| v2_full | 1044 | 782 | 3 | 0.344 | 0.344 | 0.132 | 0.029 |
+| full | 699 | 614 | 3 | 0.588 | 0.588 | 0.124 | 0.022 |
+| full_online | 926 | 724 | 3 | 0.451 | 0.451 | 0.129 | 0.026 |
+| v2_direct_seed2 | 426 | 304 | 2 | 0.582 | 0.582 | 0.116 | 0.013 |
+| v2_online_nat | 576 | 398 | 2 | 0.388 | 0.388 | 0.119 | 0.016 |
+| v2_full | 1040 | 782 | 3 | 0.301 | 0.301 | 0.132 | 0.029 |
 
 
 ### 5.7 Attention Mask 完整数据通路专项验证（`EN_MASK=1`）
@@ -914,45 +1220,45 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 在 Transformer 因果解码器与变长序列填充场景中，不能简单以输入 `−128` 替代掩码（有效分数同样偏低时仍会分到非零概率）。本设计通过 `EN_MASK=1` 完整支持 `s_axis_tuser` 逐元素掩码，覆盖 PLA、`i-exp`、Direct 95-LUT 与自然底 Online 四条路线，包含：全有效对照、因果后缀掩码、首/尾屏蔽、单有效元素、`x_masked > x_max_valid` 反压保护以及全屏蔽行显式除零保护（`acc=0 → prot=1 → 输出全 0`）。
 
 - **资源、时序与门级 SAIF 实测（200 MHz，5.0 ns）**：
-  - `v2_direct_mask`：**`425 LUT / 305 FF / 2 DSP / 0.0 BRAM`**（相对 `v2_direct_seed2` 仅增 `+0 LUT / +1 FF`），`OOC WNS=+0.655 ns` / `INT WNS=+0.655 ns`，因果掩码 `N=128` 门级 SAIF 动态功耗 **`0.008 W`**（门级仿真 bit-exact PASS）；
-  - `v2_online_nat_mask`：**`585 LUT / 400 FF / 2 DSP / 0.5 BRAM`**（相对 `v2_online_nat` 仅增 `+18 LUT / +2 FF`），`OOC/INT WNS=+0.255 ns`，因果掩码 `N=128` 门级 SAIF 动态功耗 **`0.017 W`**（门级仿真 bit-exact PASS）；
-  - `v2_full_mask`（四模式 + 掩码）：**`1043 LUT / 784 FF / 3 DSP / 1.0 BRAM`**，`WNS=+0.316 ns` 收敛。
+  - `v2_direct_mask`：**`430 LUT / 305 FF / 2 DSP / 0.0 BRAM`**（相对 `v2_direct_seed2` 为 `+4 LUT / +1 FF`），`OOC WNS=+0.583 ns` / `INT WNS=+0.583 ns`，因果掩码 `N=128` 负载门级帧周期 `422` 拍、SAIF 动态功耗 **`0.008 W`**（门级仿真 PASS）；
+  - `v2_online_nat_mask`：**`595 LUT / 400 FF / 2 DSP / 0.5 BRAM`**（相对 `v2_online_nat` 为 `+19 LUT / +2 FF`），`OOC/INT WNS=+0.261 ns`，因果掩码 `N=128` 负载门级帧周期 `292` 拍、SAIF 动态功耗 **`0.017 W`**（门级仿真 PASS）；
+  - `v2_full_mask`（四模式 + 掩码）：**`1052 LUT / 784 FF / 3 DSP / 1.0 BRAM`**，`WNS=+0.064 ns` 收敛。
 - **轨 2 掩码精度结果（`v2_mask` 回归组 RTL 实际输出）**：
 
 参照为“有效元素做自然底 FP64 Softmax、屏蔽元素强制 0”；全屏蔽行输出全 0 已在轨 1 逐位通过，不计入归一化误差。
 
-| 配置 | N | 非全屏蔽向量数 | MAX abs | 折合 LSB | 并列感知 top-1 |
-|---|---|---|---|---|---|
-| PLA h=0.125, iters=2 | 8 | 70 | 0.00391 | 1.00 | 100.00% |
-| PLA h=0.125, iters=2 | 49 | 74 | 0.00391 | 1.00 | 100.00% |
-| PLA h=0.125, iters=2 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| PLA h=0.125, iters=2 | 128 | 74 | 0.00391 | 1.00 | 100.00% |
-| PLA h=0.125, iters=2 | 256 | 74 | 0.00391 | 1.00 | 100.00% |
-| i-exp, iters=2 | 8 | 72 | 0.00391 | 1.00 | 100.00% |
-| i-exp, iters=2 | 49 | 74 | 0.00391 | 1.00 | 100.00% |
-| i-exp, iters=2 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| i-exp, iters=2 | 128 | 74 | 0.00391 | 1.00 | 100.00% |
-| i-exp, iters=2 | 256 | 74 | 0.00430 | 1.10 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | 70 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | 69 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | 75 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | 75 | 0.00391 | 1.00 | 100.00% |
-| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | 79 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | 72 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | 70 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | 75 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | 74 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | 75 | 0.00391 | 1.00 | 100.00% |
-| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | 79 | 0.00391 | 1.00 | 100.00% |
+| 配置 | N | 非全屏蔽向量数 | MAX abs | 折合 LSB | sum_dev 最大 | 严格 top-1 | 并列感知 top-1 |
+|---|---|---|---|---|---|---|---|
+| PLA h=0.125, iters=2 | 8 | 70 | 0.00391 | 1.00 | 0.0039 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 49 | 74 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 128 | 74 | 0.00391 | 1.00 | 0.0234 | 100.00% | 100.00% |
+| PLA h=0.125, iters=2 | 256 | 74 | 0.00391 | 1.00 | 0.0312 | 100.00% | 100.00% |
+| i-exp, iters=2 | 8 | 72 | 0.00391 | 1.00 | 0.0039 | 100.00% | 100.00% |
+| i-exp, iters=2 | 49 | 74 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| i-exp, iters=2 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| i-exp, iters=2 | 128 | 74 | 0.00391 | 1.00 | 0.0234 | 100.00% | 100.00% |
+| i-exp, iters=2 | 256 | 74 | 0.00430 | 1.10 | 0.0391 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 8 | 70 | 0.00391 | 1.00 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 49 | 74 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 128 | 74 | 0.00391 | 1.00 | 0.0234 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=1 | 256 | 74 | 0.00391 | 1.00 | 0.0391 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 8 | 69 | 0.00391 | 1.00 | 0.0078 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 49 | 75 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 128 | 75 | 0.00391 | 1.00 | 0.1094 | 100.00% | 100.00% |
+| v2 Direct 95-LUT (Seed-NR), iters=2 | 256 | 79 | 0.00391 | 1.00 | 0.0312 | 98.73% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 8 | 72 | 0.00391 | 1.00 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 49 | 74 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 128 | 74 | 0.00391 | 1.00 | 0.0273 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=1 | 256 | 74 | 0.00391 | 1.00 | 0.0312 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 8 | 70 | 0.00391 | 1.00 | 0.0039 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 49 | 75 | 0.00391 | 1.00 | 0.0781 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 64 | 74 | 0.00391 | 1.00 | 0.0469 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 128 | 75 | 0.00391 | 1.00 | 0.1094 | 100.00% | 100.00% |
+| v2 online 自然底 (e^(q/8)=2^k·M, Seed-NR), iters=2 | 256 | 79 | 0.00391 | 1.00 | 0.0312 | 98.73% | 100.00% |
 
 
 ---
@@ -969,15 +1275,16 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 
 **F5 `remove_from_collection` 导致 29 输入口无约束。** XDC 中使用 `remove_from_collection` 触发 `Designutils 20-1307` 导致整句 `set_input_delay` 被丢弃；修复为显式端口列表 + 综合后遍历 `[all_inputs]` 补施加 + `check_timing` 强制门禁 `input_delay_missing == 0`（证据：`logs/failures/F5_input_delay_xdc/`）。
 
-**F6 v2 架构升级首次布局布线时序违例与精准切分修复（历史分支 Vivado 2025.2 / `xc7a100tcsg324-1` 存档，本合并版已在 Vivado 2019.2 / `xc7z020clg400-1` 上全量复验收敛）。**
+**F6 v2 架构升级首次布局布线时序违例与精准切分修复（历史存档：升级分支在 Vivado 2025.2 / `xc7a100tcsg324-1` 上的失败与修复；本批次 Vivado 2019.2 / `xc7z020clg400-1` 的结果单独列在“本批复验”一行，两套数字来自不同工具与器件，不混用、不互相背书）。**
 
 | 字段 | 内容 |
 |---|---|
 | 现象 | v2 三个新变体功能回归一次通过后，在 Vivado 2025.2（`xc7a100tcsg324-1`，5.0 ns）首次布局布线均报片内 `reg-to-reg` 建立违例：`v2_direct_seed2` `WNS=-1.028 ns`（`23` 端点）、`v2_online_nat` `WNS=-0.787 ns`（`44` 端点）、`v2_full` `WNS=-1.276 ns`（`69` 端点） |
 | 定位 | 逐一核查布线后 `timing_paths_reg2reg.rpt` 发现全部违例仅来自两条精确路径：① `softmax_recip` 的 `R_LOD` 单拍串联了 32 项种子 ROM + 桶形移位 + 24-bit `−1` 进位链（10 级逻辑，`5.983 ns`，恰好占满 `rm_reg[23:1]` 全部 23 个违例端点）；② `softmax_online_nat` 的 OUT Stage 1 单拍串联了共享 ROM 地址 mux（扇出 95）+ `256×26` LUT-ROM（LUT6+MUXF7+MUXF8）+ 6-bit 减法 + `>=17` 判零直驱 `FDRE/CE`（`Setup_fdre_C_CE = -0.205 ns`，恰好对应余下 21 个端点，`23+21=44` 零遗漏）；LOAD Stage C 29-bit 移位累加路径为 0 违例 |
 | 修复 | ① 在 `softmax_recip.v` 中将种子表进一步演进为 **64×16-bit 256 倍数 `seed−1` 分布式 ROM**（`rm0 = {seed_hi, 8'hFF} >> sh_r`），在代数上彻底消除 24-bit 减法器与 `R_SEED` 拍，同时将倒数延迟压至 `iters=2` `22` 拍、`iters=1` `12` 拍；② 在 `softmax_online_nat.v` 中将共享 ROM 的 LOAD Stage A 与 OUT Stage 0 合并为同一组同步输出寄存器（省约 90 LUT 与 23 FF 并取消 `o_zero` 对 `CE` 的门控），本地寄存 `out_sel_q` 隔离 FSM 扇出，将 LOAD Stage B 拆为 B（6-bit 比较/减法，`ds_b/dn_b` 加 `direct_reset="no"`）与 B2（21-bit 项移位），并用 `keep` 锁定 Stage C 的 3 级 LUT 移位结构（同步改进 `softmax_online_acc.v`），全部改动保持 100% bit-exact |
-| 复跑验证 | 存档（Vivado 2025.2 / `xc7a100tcsg324-1`）收敛至 `v2_direct_seed2` `+0.498 ns`、`v2_online_nat` `+0.223 ns`、`v2_full` `+0.359 ns`；本合并版在本地 Vivado 2019.2（`xc7z020clg400-1`）全量同批次复验收敛：`v2_direct_seed2` `OOC WNS=+0.502 ns`、`v2_online_nat` `OOC WNS=+0.270 ns`、`v2_full` `OOC WNS=+0.344 ns`（全部 0 违例） |
-| 证据 | `logs/failures/F6_v2_timing_closure/`（修复前后存档）及本批 `syn/v2_*/summary.txt`、`timing_paths_reg2reg.rpt` |
+| 修复后复跑（历史存档，Vivado 2025.2 / `xc7a100tcsg324-1`） | `v2_direct_seed2` `+0.498 ns`、`v2_online_nat` `+0.223 ns`、`v2_full` `+0.359 ns` |
+| 本批复验（Vivado 2019.2 / `xc7z020clg400-1`，同一份修复后 RTL） | `v2_direct_seed2` `OOC WNS=+0.582 ns`、`v2_online_nat` `OOC WNS=+0.388 ns`、`v2_full` `OOC WNS=+0.301 ns`（均 0 违例端点）。修复前的违例只在 Vivado 2025.2 / `xc7a100tcsg324-1` 上观测过，本批次没有在 Vivado 2019.2 上重现修复前的 RTL |
+| 证据 | 历史：`logs/failures/F6_v2_timing_closure/`（修复前后 `*_summary.txt` 与 `*_reg2reg.rpt`，工具头为 Vivado 2025.2）；本批：`syn/v2_*/summary.txt`、`timing_paths_reg2reg.rpt`、`build_manifest.json` |
 
 ### 6.2 AI 使用声明（课程注 (9)）
 
@@ -987,7 +1294,8 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 |---|---|---|---|
 | 第一至五阶段：基线与第三方验收修订（Devin Claude Fable 5.2 Max → Devin Gemini 4 Hydrogen XHigh → OpenCode Qwen4 Max Preview / Grok 4.7 / Qwen4 Max） | 生成基线 RTL（PLA、`i-exp`、LOD NR、base-2 online）、TB、Vivado 2019.2 流程、F1–F5 修复、`h=0.125` 验收升级、对抗反例与 OOC 分路径组规范 | 与未改动 `golden_model.py` 逐位比对，日志全量留存 | 发现 `h=0.25` 对抗反例与 OOC 边界表述瑕疵并纳入回归与门禁 |
 | 分支阶段：v2 协同升级（Antigravity） | 设计并实现 95 项直查 Exp LUT、64×16-bit 256 倍数无减法种子表（1~2 步 NR）、自然底 Online Softmax、全模式 Attention Mask（`EN_MASK=1`）、F6 时序切分与单口 ROM 合并、7 网表全负载 SAIF 与下游 `O=PV` 评估 | 33.49M 全分母穷举验证、独立 `golden_v2.py` 与 xsim 逐位回归 | 分支曾存在回归规模缩水、31/32 端口跨批次混用及不同工具器件（Vivado 2025.2 / `xc7a100t`）问题 |
-| 合并验证阶段：独立核查与同批次集成（Devin Gemini 4 Neon XHigh） | 独立核查双工程 RTL/TB/日志/报告，合并原工程严格回归规模、P0-2 口径与脚本门禁 + 分支 v2 协同架构，修复 `build_report.py` 版本动态覆盖与标题层级缺陷，并在本机 Vivado 2019.2（`xc7z020clg400-1`）全量同批次重跑 `run_all.py` | 全量 `173,520` 条向量逐位回归（39+/45+ SHA-256 哈希）、全部 20 变体同 32 端口 RTL 同批次布局布线、7 网表全负载 SAIF 与报告自动生成 | 严禁任何数据编造；全部当前报告数字均来自本机同批次 `run_all.py` 实测产物 |
+| 合并验证阶段：独立核查与同批次集成（Devin Gemini 4 Neon XHigh） | 独立核查双工程 RTL/TB/日志/报告，把原工程的回归规模、P0-2 口径与脚本门禁同分支的 v2 架构合并（v2 的 RTL 与模型文件原样继承自分支，未重新设计），修复 `build_report.py` 版本动态覆盖与标题层级缺陷，并在本机 Vivado 2019.2（`xc7z020clg400-1`）全量重跑当时的 `run_all.py` | 当时批次：173,520 条向量逐位回归（45 条 SHA-256 哈希）、20 个变体布局布线、7 网表 22 负载 SAIF 与报告自动生成（提交 `97bb380`） | 独立验收（Devin GPT-6.2 Astra Max，2026-12-06）指出：掩码负载一行能效借错周期、−60.9% 与 5.4× 的比较口径、严格 top-1 与并列感知混称、最终文档晚于全流程日志等问题，均在下一行阶段处理 |
+| 本轮修订阶段：按独立验收意见修复（Devin，Claude Fable 5.2 Max，2026-12-07） | ① 新增严格 top-1 可选构建：`rtl/softmax_top1.v`、`rtl/softmax_top.v` 的 `EN_TOP1` 逻辑、`model/golden_top1.py`、`tb/tb_top1.v`、TB 独立严格 top-1 检查、4 个 `top1_*` 回归组与 `scripts/top1_eval.py`；② `run_power.py` 逐负载从门级日志取 latency/帧周期并写入功耗 CSV，`make_tables.py` 逐行复算全部 SAIF 负载的派生指标；③ `baseline_cpu.py` 新增自然底 online 同算法 CPU 实现，固化 `pla_h0p125` 补同负载 SAIF；④ `run_power` / `run_synth` / `run_sweep` / `build_report` 门禁加强，工具版本改为读工具日志头，新增 `make_manifest.py` 与各变体 `build_manifest.json`，`run_all.py` 在最终日志中封存文档哈希；⑤ 报告口径修订（本表、摘要、4.4、4.6、5.1、5.3、5.5、6.1、6.5）。未改动 `model/golden_model.py`，未代填组员信息 | 原 `15` 个默认构建组全量回归逐位通过且 `stim` / `rtl_out` 哈希与上一批次（提交 `97bb380`）逐项相同（30/30）；`EN_TOP1=1` 由 TB 与 Python 两侧独立检查严格 top-1；本批 `run_all.py` 11 步、`24` 个变体布局布线、`25` 个 SAIF 负载全部重跑；`results/manifest.json` 记录源文件/工具/DCP/网表/SAIF/结果哈希并交叉核对 | 风险：新增的并列裁决逻辑与其参考模型由同一助手编写，二者同源；缓解手段是性质 1 的构造性证明、任意乘积流单元测试、TB 内独立的 argmax 检查与对抗/近并列用例。`EN_TOP1=1` 的输出在并列行上不同于原 golden，已在 4.6 明示。所有数字来自本批工具输出；历史 F6（Vivado 2025.2 / `xc7a100tcsg324-1`）与文献检索存档不属于本批次 |
 
 ### 6.3 小组成员分工与具体贡献（课程注 (7)）
 
@@ -1002,42 +1310,55 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 
 ### 6.4 复现说明
 
-环境：Windows，Python 3（`numpy`、`matplotlib`、`python-docx`），Vivado 2019.2（可通过 `VIVADO_BIN` 指定路径，通过 `FPGA_PART` 指定目标器件，默认 `xc7z020clg400-1`）。在 `softmax_proj_combined/` 目录下运行 `.\run_all.bat` 或 `python scripts/run_all.py` 即可按顺序完成全量回归、全 20 变体综合实现、7 网表 22 负载门级 SAIF 功耗、what-if 树、CPU 基线、设计空间扫描、online 评估、边界与 `O=PV` 评估、作图及报告构建。
+环境：Windows，Python 3（`numpy`、`matplotlib`、`python-docx`），Vivado 2019.2（可通过 `VIVADO_BIN` 指定路径，通过 `FPGA_PART` 指定目标器件，默认 `xc7z020clg400-1`；脚本记录的工具版本取自工具日志头，不由安装路径推断）。在 `softmax_proj_combined/` 目录下运行 `.\run_all.bat` 或 `python scripts/run_all.py` 即可按顺序完成 11 步：全量回归、全 `24` 变体综合实现、`10` 网表 `25` 负载门级 SAIF 功耗、what-if 树、CPU 基线、设计空间扫描、online 评估、边界 / `O=PV` / 严格 top-1 评估、制表、作图、报告构建与证据清单。
+
+- **DCP 不随仓库分发**：根目录 `.gitignore` 忽略 `*.dcp`，普通 `git clone` 得到的工程没有 `syn/*/post_route.dcp`。只重算功耗时必须先 `python scripts/run_synth.py --only <变体>`（或 `--all`）再 `python scripts/run_power.py --variant <变体>`；`run_power.py` 在缺 DCP/网表时直接报错并打印上述步骤，下游 `make_tables.py` / `build_report.py` 通过功耗结果里记录的 DCP 与网表哈希拒绝沿用旧结果。
+- **同批证据清单**：`syn/<变体>/build_manifest.json` 记录该变体综合读入的全部 RTL 与 `synth.tcl` 的哈希、generics、器件、工具头版本以及 DCP/网表/报告哈希；`results/manifest.json`（`scripts/make_manifest.py`）汇总源 RTL/TB/模型/脚本哈希、工具版本、器件、各变体与各 SAIF 负载的哈希、回归原始输出哈希与结果文件哈希，并交叉核对“回归、综合、功耗用的是同一份源文件与同一工具”。
+- **文档封存**：`run_all.py` 在全部步骤结束后把 `report/report.md`、`report/report.docx`、`results/report_values.json`、`results/manifest.json` 的 SHA-256 写入 `logs/run_all_final.log`；之后若单独重建报告，哈希将与该日志不符（部分运行只写 `logs/run_all_last.log`，不覆盖全流程日志）。
+- 本批次只在上述一台 Windows 机器、一个工具版本与一个器件上运行过，未做跨操作系统/跨版本复跑；未上板。
 
 ### 6.5 精度边界、合法对抗反例、下游 `O=PV` 与未完成项
 
-本节汇总合法输入对抗反例、Q0.8 量化固有边界（P99、并列折叠与行和上限 `1.4961`）以及下游注意力 `O = P·V` 误差传播定量结果（由 `scripts/analyze_limitations.py` 自动生成）：
+本节汇总合法输入对抗反例、Q0.8 量化固有边界（P99、并列折叠与行和上限）以及下游注意力 `O = P·V` 误差传播定量结果（由 `scripts/analyze_limitations.py` 自动生成；常规分布与极端构造行分开列出）：
 
 #### A. 合法 INT8 输入对抗反例对照（已全部纳入 RTL 回归并 bit-exact 通过）
 
-下表验证了基线工作点 `h=0.25` 在两类合法输入上超过 `1 LSB`，而升级为 `h=0.125` / `v2 Direct 95-LUT + 2 步 NR` / `v2 自然底 Online + 2 步 NR` 后全部消除该误差；同时如实呈现 `Q0.8` 量化在极端构造下的并列折叠与行和上限 `1.4961`：
+下表验证了基线工作点 `h=0.25` 在两类合法输入上超过 `1 LSB`，而 `h=0.125` / `v2 Direct 95-LUT + 2 步 NR` / `v2 自然底 Online + 2 步 NR` 在这些行上不再超标；同时如实呈现 `Q0.8` 量化在极端构造下的并列折叠与行和上限。严格 top-1（首索引 argmax 相同）与并列感知 top-1 分两列；最后两列是同一行在 `EN_TOP1=1` 构建（golden_top1）下的结果：
 
-| 对抗用例 | N | 基线 h=0.25 (LSB) | PLA h=0.125 (LSB) | v2 直查 LUT+2NR (LSB) | v2 自然底 Online+2NR (LSB) | Q0.8 行和 | 严格 top-1 | 并列感知 top-1 |
-|---|---|---|---|---|---|---|---|---|
-| adv_n128_tail37 | 128 | 1.0279 | 0.1179 | 0.1179 | 0.1179 | 0.9414 | 通过 | 通过 |
-| adv_n236_tail57 | 236 | 1.2867 | 0.2867 | 0.2867 | 0.2867 | 0.8398 | 通过 | 通过 |
-| adv_n256_tie_collapse | 256 | 0.1326 | 0.1326 | 0.1326 | 0.1326 | 1.0000 | 偏移(全行=1) | 通过 |
-| adv_n255_sum_max | 255 | 0.4999 | 0.4999 | 0.4999 | 0.4999 | 1.4961 | 通过 | 通过 |
-| adv_n256_kdiff46_asc | 256 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9961 | 通过 | 通过 |
-| adv_n256_kdiff46_desc | 256 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9961 | 通过 | 通过 |
-| adv_n256_max_m20 | 256 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 通过 | 通过 |
-| adv_n256_tail57_asc | 256 | 0.4117 | 0.4117 | 0.4117 | 0.4117 | 0.8281 | 通过 | 通过 |
-| swin_n49_ramp | 49 | 0.5592 | 0.4408 | 0.4408 | 0.4408 | 0.9922 | 通过 | 通过 |
-
-#### B. 大样本 P99 量化底与最大元素余数吸收取舍
-
-| N | 分布 | 向量 | v2 直查 MAX(LSB) | v2 自然底 MAX(LSB) | P99(LSB) | 行和偏差均值/最大 | 并列感知 top-1 | 余数吸收后严格=1比例 | 余数吸收后 top-1 | 余数吸收后 MAX(LSB) |
+| 对抗用例 | N | 基线 h=0.25 (LSB) | PLA h=0.125 (LSB) | v2 直查 LUT+2NR (LSB) | v2 自然底 Online+2NR (LSB) | Q0.8 行和 | 严格 top-1 (EN_TOP1=0) | 并列感知 top-1 | 严格 top-1 (EN_TOP1=1) | MAX (EN_TOP1=1, LSB) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 8 | uniform | 2006 | 1.00 | 1.00 | 0.94 | 0.0015 / 0.0078 | 100.00% | 82.20% | 99.75% | 1.76 |
-| 8 | attn | 2006 | 1.00 | 1.00 | 0.50 | 0.0020 / 0.0117 | 100.00% | 94.72% | 99.45% | 2.76 |
-| 64 | uniform | 2006 | 1.00 | 1.00 | 0.48 | 0.0040 / 0.0195 | 100.00% | 99.95% | 98.40% | 5.23 |
-| 64 | attn | 2006 | 1.00 | 1.00 | 0.48 | 0.0074 / 0.0273 | 100.00% | 98.95% | 99.95% | 6.72 |
-| 128 | uniform | 2006 | 1.00 | 1.00 | 0.47 | 0.0066 / 0.0273 | 100.00% | 99.95% | 97.81% | 6.73 |
-| 128 | attn | 2006 | 1.00 | 1.00 | 0.47 | 0.0121 / 0.0352 | 100.00% | 99.20% | 99.95% | 8.77 |
-| 256 | uniform | 2006 | 1.00 | 1.00 | 0.47 | 0.0115 / 0.0391 | 100.00% | 99.95% | 97.16% | 10.14 |
-| 256 | attn | 2006 | 1.00 | 1.00 | 0.46 | 0.0189 / 0.0547 | 100.00% | 99.85% | 100.00% | 13.66 |
+| adv_n128_tail37 | 128 | 1.0279 | 0.1179 | 0.1179 | 0.1179 | 0.9414 | 通过 | 通过 | 通过 | 0.1179 |
+| adv_n236_tail57 | 236 | 1.2867 | 0.2867 | 0.2867 | 0.2867 | 0.8398 | 通过 | 通过 | 通过 | 0.2867 |
+| adv_n256_tie_collapse | 256 | 0.1326 | 0.1326 | 0.1326 | 0.1326 | 1.0000 | **未通过**（并列折叠） | 通过 | 通过 | 0.8674 |
+| adv_n255_sum_max | 255 | 0.4999 | 0.4999 | 0.4999 | 0.4999 | 1.4961 | 通过 | 通过 | 通过 | 0.4999 |
+| adv_n256_kdiff46_asc | 256 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9961 | 通过 | 通过 | 通过 | 1.0000 |
+| adv_n256_kdiff46_desc | 256 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9961 | 通过 | 通过 | 通过 | 1.0000 |
+| adv_n256_max_m20 | 256 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 通过 | 通过 | 通过 | 0.0000 |
+| adv_n256_tail57_asc | 256 | 0.4117 | 0.4117 | 0.4117 | 0.4117 | 0.8281 | 通过 | 通过 | 通过 | 0.4117 |
+| swin_n49_ramp | 49 | 0.5592 | 0.4408 | 0.4408 | 0.4408 | 0.9922 | 通过 | 通过 | 通过 | 0.4408 |
+
+9 条定向行中有 1 条在默认构建（`EN_TOP1=0`）下严格 top-1 未通过；更多并列折叠行与 `EN_TOP1=1` 的完整评估见 4.6。
+
+#### B. 本批样本的 P99 量化底与最大元素余数吸收取舍（v2 直查 LUT + 2NR，`EN_TOP1=0`）
+
+每个 (N, 分布) 为 2000 条随机向量 + 6 条边界向量（固定种子）；P99 为该组全部元素误差的 99 分位。
+
+| N | 分布 | 向量 | v2 直查 MAX(LSB) | v2 自然底 MAX(LSB) | P99(LSB) | 行和偏差均值/最大 | 严格 top-1 | 并列感知 top-1 | 余数吸收后严格=1比例 | 余数吸收后 top-1 | 余数吸收后 MAX(LSB) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | uniform | 2006 | 1.00 | 1.00 | 0.940 | 0.0015 / 0.0078 | 100.00% | 100.00% | 82.20% | 99.75% | 1.76 |
+| 8 | attn | 2006 | 1.00 | 1.00 | 0.496 | 0.0020 / 0.0117 | 100.00% | 100.00% | 94.72% | 99.45% | 2.76 |
+| 64 | uniform | 2006 | 1.00 | 1.00 | 0.477 | 0.0040 / 0.0195 | 100.00% | 100.00% | 99.95% | 98.40% | 5.23 |
+| 64 | attn | 2006 | 1.00 | 1.00 | 0.482 | 0.0074 / 0.0273 | 100.00% | 100.00% | 98.95% | 99.95% | 6.72 |
+| 128 | uniform | 2006 | 1.00 | 1.00 | 0.474 | 0.0066 / 0.0273 | 100.00% | 100.00% | 99.95% | 97.81% | 6.73 |
+| 128 | attn | 2006 | 1.00 | 1.00 | 0.474 | 0.0121 / 0.0352 | 100.00% | 100.00% | 99.20% | 99.95% | 8.77 |
+| 256 | uniform | 2006 | 1.00 | 1.00 | 0.472 | 0.0115 / 0.0391 | 100.00% | 100.00% | 99.95% | 97.16% | 10.14 |
+| 256 | attn | 2006 | 1.00 | 1.00 | 0.461 | 0.0189 / 0.0547 | 100.00% | 100.00% | 99.85% | 100.00% | 13.66 |
+
+本批 8 组中 P99 超过 0.5 LSB 建议目标的有 1 组：N=8 uniform（0.940 LSB）；其余各组在 0.461–0.496 LSB。
 
 #### C. 下游注意力输出 O = P·V 误差传播（d_v = 64，V ~ N(0, 1)）
+
+C1. 常规 attn 分布（每个 N 400 行随机向量）：
 
 | 场景 | v2 直查 LUT 相对 L2 | v2 直查 LUT 余弦相似度 | v2 自然底 Online 相对 L2 | v2 自然底余弦相似度 | 余数吸收后相对 L2 | 余数吸收后余弦相似度 |
 |---|---|---|---|---|---|---|
@@ -1046,12 +1367,28 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 | attn N=64 | 0.0090 | 0.999954 | 0.0090 | 0.999954 | 0.0163 | 0.999907 |
 | attn N=128 | 0.0105 | 0.999934 | 0.0105 | 0.999934 | 0.0251 | 0.999818 |
 | attn N=256 | 0.0144 | 0.999869 | 0.0144 | 0.999869 | 0.0442 | 0.999357 |
-| adv sum=1.4961 (N=255) | 0.1704 | 0.988611 | 0.1704 | 0.988611 | 0.3877 | 0.925315 |
 
-结论：在常规注意力分布（`N=8..256`）上，Q0.8 默认输出（无余数吸收）即可使下游 `O=PV` 保持 **0.9999+ 余弦相似度**与 **0.008–0.015 相对 L2 误差**；强行把行残差集中到最大项反而会在 `N=256` 及极端构造下破坏最大项幅值（导致 `O=PV` 相对 L2 误差劣化），因此默认硬件数据通路保持标准 Q0.8 round-half-up 不做余数注入。
+C2. 极端构造行（单独列出，不并入上表的范围）：
+
+| 场景 | v2 直查 LUT 相对 L2 | v2 直查 LUT 余弦相似度 | v2 自然底 Online 相对 L2 | v2 自然底余弦相似度 | 余数吸收后相对 L2 | 余数吸收后余弦相似度 |
+|---|---|---|---|---|---|---|
+| adv_n255_sum_max（N=255，行和 1.4961） | 0.1704 | 0.988611 | 0.1704 | 0.988611 | 0.3877 | 0.925315 |
+
+结论分两句：（1）在**所测的常规 attn 分布**（`N=8/49/64/128/256`）上，Q0.8 默认输出（无余数吸收）使下游 `O=PV` 的余弦相似度为 **0.99987–0.99999**、相对 L2 误差为 **0.0035–0.0144**；（2）在**行和为 1.4961 的极端构造行**上，同一指标退化为余弦相似度 **0.9886**、相对 L2 **0.1704**，常规分布的数字不能外推到这类输入。强行把行残差集中到最大项（余数吸收）在两类输入上都使 `O=PV` 误差变大（常规 N=256 相对 L2 0.0144 → 0.0442，极端行 0.1704 → 0.3877），因此默认硬件数据通路保持标准 Q0.8 round-half-up、不做余数注入。
 
 
-**范围外与未完成项说明**：（1）加分项 RMSNorm 复用（原保留槽位）未实现，因需独立 `rsqrt` 定点规格与误差证明，留作后续扩展；（2）未做上板功耗实测、GPU 基线与 ASIC 后端（本题目 `base×1.4` 不强制 ASIC 物理后端，已完成 FPGA 布局布线与门级网表仿真）；（3）所有功耗数据均为 Vivado 工具估算值，CPU 能耗基于标称 PBP 假设。
+**验收指标的达成情况（按构建与指标分列，不合并表述）**：
+
+| 指标（资料包 §7） | 默认构建 `EN_TOP1=0`（验收配置） | 可选构建 `EN_TOP1=1` |
+|---|---|---|
+| 轨 1：与原 `golden_model.py` 逐位一致 | 满足（PLA / `i-exp` / LOD 路线，本批全量回归）；v2 路线对的是自建 `golden_v2.py` | **不适用**：并列行输出与原 golden 不同，对的是自建 `golden_top1.py` |
+| MAX ≤ 1 LSB | 已测集合上满足（非形式证明） | 已测集合上满足；被改动元素有 `< 1 LSB` 的解析上界 |
+| 严格 top-1 = 100%（argmax 不变） | **未满足**（本批回归 `16` 帧未命中；原 golden 自身如此） | 满足：构造性保证 + 本批 `36,602` 条向量 0 未命中 |
+| 并列感知 top-1 | 100%（已测集合；这是另一个指标，不能替代严格 top-1） | 100% |
+| P99 ≤ 0.5 LSB（建议目标） | 本批 `N=8 uniform` 为 `0.940 LSB`，未达到；其余组 `0.461–0.496 LSB` | 常规分布与默认构建相同；近并列行见 4.6 |
+| sum_dev（不强制为 0） | 如实报告；极端行行和可达 `1.4961` | 如实报告；并列裁决行的行和偏差见 4.6 |
+
+**范围外、未完成项与证据边界**：（1）加分项 RMSNorm 复用（原保留槽位）未实现，因需独立 `rsqrt` 定点规格与误差证明，留作后续扩展；并行多 PE 扫描、GPU 基线未做。（2）未做上板功耗实测与 ASIC 后端（本题目 `base×1.4` 不强制 ASIC 物理后端，已完成 FPGA OOC 布局布线与门级功能网表仿真）；OOC 时序不是板级签核，输入 Hold 为 OOC 豁免。（3）所有功耗数据均为 Vivado 工具估算值，CPU 能耗基于标称 PBP 假设；没有 SAIF 负载的组合只有向量无关估算。（4）精度结论均针对已测集合（固定种子随机样本 + 列出的定向行）；只有倒数子运算做了全分母穷举，严格 top-1（`EN_TOP1=1`）是构造性结论，其余指标没有对全部合法输入的形式证明。（5）`golden_v2.py`、`golden_ext.py`、`golden_top1.py` 是自建扩展模型，不是课程提供的独立参照。（6）组员姓名、学号与逐人贡献（课程注 (7)）须由组员本人在 `report/members.json` 填写，本报告生成流程不代填。
 
 ## 参考文献
 

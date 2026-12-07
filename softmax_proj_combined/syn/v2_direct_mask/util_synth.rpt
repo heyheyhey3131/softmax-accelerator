@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 22:07:16 2026
+| Date         : Mon Dec  7 11:02:44 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_utilization -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_direct_mask/util_synth.rpt
 | Design       : softmax_top
@@ -30,8 +30,8 @@ Table of Contents
 +----------------------------+------+-------+-----------+-------+
 |          Site Type         | Used | Fixed | Available | Util% |
 +----------------------------+------+-------+-----------+-------+
-| Slice LUTs*                |  435 |     0 |     53200 |  0.82 |
-|   LUT as Logic             |  377 |     0 |     53200 |  0.71 |
+| Slice LUTs*                |  439 |     0 |     53200 |  0.83 |
+|   LUT as Logic             |  381 |     0 |     53200 |  0.72 |
 |   LUT as Memory            |   58 |     0 |     17400 |  0.33 |
 |     LUT as Distributed RAM |   56 |     0 |           |       |
 |     LUT as Shift Register  |    2 |     0 |           |       |
@@ -150,11 +150,11 @@ Table of Contents
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
 | FDRE     |  296 |        Flop & Latch |
-| LUT6     |  123 |                 LUT |
+| LUT6     |  125 |                 LUT |
 | LUT5     |   90 |                 LUT |
-| LUT3     |   81 |                 LUT |
-| LUT4     |   60 |                 LUT |
-| LUT2     |   54 |                 LUT |
+| LUT3     |   83 |                 LUT |
+| LUT4     |   62 |                 LUT |
+| LUT2     |   55 |                 LUT |
 | RAMD64E  |   48 |  Distributed Memory |
 | LUT1     |   31 |                 LUT |
 | CARRY4   |   26 |          CarryLogic |

@@ -1,0 +1,45 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xelab.bat --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_direct_top1
+Vivado Simulator 2019.2
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Applications/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module unisims_ver.x_lut2_mux4
+Compiling module unisims_ver.LUT2
+Compiling module unisims_ver.LUT6
+Compiling module unisims_ver.FDSE_default
+Compiling module unisims_ver.FDRE_default
+Compiling module unisims_ver.x_lut1_mux2
+Compiling module unisims_ver.LUT1
+Compiling module unisims_ver.x_lut3_mux8
+Compiling module unisims_ver.LUT3
+Compiling module unisims_ver.CARRY4
+Compiling module unisims_ver.LUT4
+Compiling module unisims_ver.MUXF7
+Compiling module work.softmax_exp_lut_rom
+Compiling module unisims_ver.LUT5
+Compiling module work.softmax_exp_lut
+Compiling module work.softmax_exp_unit
+Compiling module work.softmax_top1
+Compiling module unisims_ver.SRL16E_default
+Compiling module unisims_ver.RAM32M
+Compiling module work.softmax_out_fifo
+Compiling module unisims_ver.RAM64M
+Compiling module unisims_ver.RAM64X1D
+Compiling module work.softmax_in_buf
+Compiling module work.softmax_max
+Compiling module unisims_ver.DSP48E1(ACASCREG=2,ALUMODEREG=0,...
+Compiling module unisims_ver.DSP48E1(ALUMODEREG=0,CARRYINREG=...
+Compiling module work.softmax_mul25
+Compiling module work.softmax_recip
+Compiling module work.softmax_requant
+Compiling module work.softmax_top
+Compiling module work.tb_softmax_top
+Compiling module work.glbl
+Built simulation snapshot snap_gate

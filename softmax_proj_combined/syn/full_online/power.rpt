@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Sun Dec  6 22:00:03 2026
+| Date             : Mon Dec  7 10:55:28 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/full_online/power.rpt
 | Design           : softmax_top
@@ -53,15 +53,15 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.017 |        3 |       --- |             --- |
-| Slice Logic              |     0.002 |     1909 |       --- |             --- |
-|   LUT as Logic           |     0.002 |      863 |     53200 |            1.62 |
+| Slice Logic              |     0.002 |     1908 |       --- |             --- |
+|   LUT as Logic           |     0.002 |      866 |     53200 |            1.63 |
 |   CARRY4                 |    <0.001 |       69 |     13300 |            0.52 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   Register               |    <0.001 |      724 |    106400 |            0.68 |
 |   Others                 |     0.000 |       27 |       --- |             --- |
 |   LUT as Shift Register  |     0.000 |        4 |     17400 |            0.02 |
 |   F7/F8 Muxes            |     0.000 |       18 |     53200 |            0.03 |
-| Signals                  |     0.002 |     1424 |       --- |             --- |
+| Signals                  |     0.002 |     1421 |       --- |             --- |
 | DSPs                     |     0.004 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |
 | Total                    |     0.129 |          |           |                 |
@@ -157,7 +157,7 @@ Table of Contents
 |   g_online.u_on   |     0.002 |
 |   u_fifo          |     0.001 |
 |   u_in_buf        |     0.001 |
-|   u_mul           |     0.005 |
+|   u_mul           |     0.006 |
 |   u_recip         |     0.004 |
 +-------------------+-----------+
 

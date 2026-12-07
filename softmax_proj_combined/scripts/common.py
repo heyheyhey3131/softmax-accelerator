@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Shared helpers: paths, Vivado/xsim command wrappers, small utilities."""
+"""Shared helpers: paths, Vivado/xsim command wrappers, tool-version and hashing utilities."""
+import hashlib
 import os
+import re
 import subprocess
 import sys
 import time
@@ -27,10 +29,81 @@ def _default_vivado_bin():
     return r"D:\Applications\Xilinx\Vivado\2019.2\bin"
 
 VIVADO_BIN = os.environ.get("VIVADO_BIN", _default_vivado_bin())
-VIVADO_VER = "2019.2" if "2019.2" in VIVADO_BIN else ("2025.2" if "2025.2" in VIVADO_BIN else "Vivado")
 # Target FPGA part (Zynq-7020 WebPACK, matching baseline softmax_proj);
 # override with FPGA_PART environment variable if needed.
 FPGA_PART = os.environ.get("FPGA_PART", "xc7z020clg400-1")
+
+# The tool version is never derived from the install path: it is read from the banner the
+# tools print themselves ("Vivado v2019.2 (64-bit)" / "SW Build 2708876 on ...").
+_BANNER_RE = re.compile(r"(?:Vivado|xsim) v(\d+\.\d+(?:\.\d+)?) \(64-bit\)\s*\n[ #*]*SW Build (\d+)")
+
+
+def tool_banner(text):
+    """(version, build) from the banner at the top of a vivado / xsim log, (None, None) if absent."""
+    m = _BANNER_RE.search(text or "")
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
+def log_tool_version(path):
+    """tool_banner() of a log file; (None, None) when the file is missing."""
+    if not os.path.exists(path):
+        return None, None
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        return tool_banner(f.read(4000))
+
+
+def vivado_version():
+    """(version, build) reported by `vivado -version` of the configured installation."""
+    out = subprocess.run(cmdline([tool("vivado"), "-version"]) if os.name == "nt" else [tool("vivado"), "-version"],
+                         capture_output=True, text=True, timeout=300).stdout
+    return tool_banner(out)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_dir(dirpath, exts):
+    """{file name: sha256} of the files with the given extensions directly inside dirpath."""
+    out = {}
+    if os.path.isdir(dirpath):
+        for name in sorted(os.listdir(dirpath)):
+            if name.lower().endswith(tuple(exts)) and os.path.isfile(os.path.join(dirpath, name)):
+                out[name] = sha256_file(os.path.join(dirpath, name))
+    return out
+
+
+def digest_of(mapping):
+    """One sha256 over a {name: hash} mapping (order independent)."""
+    h = hashlib.sha256()
+    for k in sorted(mapping):
+        h.update(("%s:%s\n" % (k, mapping[k])).encode("utf-8"))
+    return h.hexdigest()
+
+
+def source_hashes():
+    """Hashes of every design / verification / flow source of the project."""
+    return dict(rtl=sha256_dir(RTL_DIR, (".v",)), tb=sha256_dir(TB_DIR, (".v",)),
+                model=sha256_dir(MODEL_DIR, (".py",)),
+                scripts=sha256_dir(os.path.join(ROOT, "scripts"), (".py", ".tcl")),
+                whatif=sha256_dir(os.path.join(ROOT, "whatif"), (".v",)))
+
+
+F_CLK_HZ = 200e6
+OPS_PER_ELEM = 4          # sub, exp, add, mul per element; the reciprocal is amortised over the vector
+
+
+def energy_metrics(n, period, p_total_w, p_dyn_w, f_clk=F_CLK_HZ):
+    """Throughput and energy of one workload from its own back-to-back frame period (in cycles)."""
+    eps = f_clk * n / period
+    ops = eps * OPS_PER_ELEM
+    return dict(melem_s=eps / 1e6, gops=ops / 1e9,
+                pj_op_total=p_total_w / ops * 1e12, gops_w_total=ops / 1e9 / p_total_w,
+                pj_op_dyn=p_dyn_w / ops * 1e12, gops_w_dyn=ops / 1e9 / p_dyn_w)
 
 
 def part_family(part):
@@ -47,7 +120,7 @@ RTL_FILES = [
     "softmax_exp_lut_rom.v", "softmax_exp_lut.v",
     "softmax_exp_unit.v", "softmax_mul25.v",
     "softmax_recip_seed_rom.v", "softmax_recip.v",
-    "softmax_requant.v", "softmax_out_fifo.v",
+    "softmax_requant.v", "softmax_top1.v", "softmax_out_fifo.v",
     "softmax_online_acc.v", "softmax_nat_rom.v", "softmax_online_nat.v",
     "softmax_top.v",
 ]

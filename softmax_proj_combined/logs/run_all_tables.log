@@ -1,1 +1,1 @@
-[tables] -> results/perf_energy.md, compare.md, metrics.json ; figs fig_resources.png, fig_compare.png
+[tables] 25 SAIF workloads re-derived from their own gate-level periods -> results/perf_energy.md, saif_energy.csv, compare.md, metrics.json ; figs fig_resources.png, fig_compare.png

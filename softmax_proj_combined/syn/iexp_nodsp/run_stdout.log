@@ -43,17 +43,18 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020
 INFO: [Vivado_Tcl 4-287] User specified maximum number of block DSP allowed in design is 0
 INFO: [Device 21-403] Loading part xc7z020clg400-1
 INFO: Launching helper process for spawning children vivado processes
-INFO: Helper process launched with PID 64868 
+INFO: Helper process launched with PID 56804 
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 938.605 ; gain = 236.285
+Starting RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 937.527 ; gain = 235.695
 ---------------------------------------------------------------------------------
-INFO: [Synth 8-6157] synthesizing module 'softmax_top' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:26]
+INFO: [Synth 8-6157] synthesizing module 'softmax_top' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:33]
 	Parameter FIX_MODE bound to: 1 - type: integer 
 	Parameter FIX_H bound to: -1 - type: integer 
 	Parameter EN_ONLINE bound to: 0 - type: integer 
 	Parameter EN_DIRECT_LUT bound to: 0 - type: integer 
 	Parameter USE_SEED_LUT bound to: 0 - type: integer 
 	Parameter EN_MASK bound to: 0 - type: integer 
+	Parameter EN_TOP1 bound to: 0 - type: integer 
 	Parameter FIFO_AW bound to: 5 - type: integer 
 	Parameter IN_BUF_STYLE bound to: distributed - type: string 
 	Parameter LM bound to: 4 - type: integer 
@@ -112,9 +113,9 @@ INFO: [Synth 8-6157] synthesizing module 'softmax_out_fifo' [D:/Agent_Projects/x
 	Parameter AW bound to: 5 - type: integer 
 INFO: [Synth 8-5534] Detected attribute (* ram_style = "distributed" *) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v:23]
 INFO: [Synth 8-6155] done synthesizing module 'softmax_out_fifo' (9#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v:10]
-WARNING: [Synth 8-6014] Unused sequential element mode_full_q_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:323]
-WARNING: [Synth 8-6014] Unused sequential element any_valid_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:329]
-INFO: [Synth 8-6155] done synthesizing module 'softmax_top' (10#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:26]
+WARNING: [Synth 8-6014] Unused sequential element mode_full_q_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:377]
+WARNING: [Synth 8-6014] Unused sequential element any_valid_reg was removed.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:383]
+INFO: [Synth 8-6155] done synthesizing module 'softmax_top' (10#1) [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:33]
 WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[31]
 WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[30]
 WARNING: [Synth 8-3331] design softmax_requant has unconnected port p[29]
@@ -172,7 +173,7 @@ WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_mode[0]
 WARNING: [Synth 8-3331] design softmax_top has unconnected port cfg_h[2]
 WARNING: [Synth 8-3331] design softmax_top has unconnected port s_axis_tuser
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:09 ; elapsed = 00:00:11 . Memory (MB): peak = 1012.238 ; gain = 309.918
+Finished RTL Elaboration : Time (s): cpu = 00:00:09 ; elapsed = 00:00:11 . Memory (MB): peak = 1011.562 ; gain = 309.730
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -185,12 +186,12 @@ Report Check Netlist:
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1012.238 ; gain = 309.918
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:10 ; elapsed = 00:00:13 . Memory (MB): peak = 1011.562 ; gain = 309.730
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1012.238 ; gain = 309.918
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:13 . Memory (MB): peak = 1011.562 ; gain = 309.730
 ---------------------------------------------------------------------------------
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.026 . Memory (MB): peak = 1012.238 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.028 . Memory (MB): peak = 1011.562 ; gain = 0.000
 INFO: [Project 1-570] Preparing netlist for logic optimization
 
 Processing XDC Constraints
@@ -202,29 +203,29 @@ INFO: [Project 1-236] Implementation specific constraints were found while readi
 Resolution: To avoid this warning, move constraints listed in [.Xil/softmax_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1138.727 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1130.234 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.014 . Memory (MB): peak = 1138.727 ; gain = 0.000
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 1130.234 ; gain = 0.000
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:21 ; elapsed = 00:00:24 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished Constraint Validation : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7z020clg400-1
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:21 ; elapsed = 00:00:24 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:21 ; elapsed = 00:00:24 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-802] inferred FSM for state register 'st_reg' in module 'softmax_recip'
-INFO: [Synth 8-5818] HDL ADVISOR - The operator resource <adder> is shared. To prevent sharing consider applying a KEEP on the output of the operator [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:263]
+INFO: [Synth 8-5818] HDL ADVISOR - The operator resource <adder> is shared. To prevent sharing consider applying a KEEP on the output of the operator [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v:317]
 INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'softmax_top'
 INFO: [Synth 8-5544] ROM "state" won't be mapped to Block RAM because address size (3) smaller than threshold (5)
 ---------------------------------------------------------------------------------------------------
@@ -250,7 +251,7 @@ INFO: [Synth 8-3354] encoded FSM with state register 'st_reg' using encoding 'se
 ---------------------------------------------------------------------------------------------------
 INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'softmax_top'
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:22 ; elapsed = 00:00:26 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:23 ; elapsed = 00:00:27 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -315,7 +316,7 @@ Detailed RTL Component Info :
 	   2 Input      3 Bit        Muxes := 3     
 	   5 Input      3 Bit        Muxes := 2     
 	   2 Input      2 Bit        Muxes := 4     
-	   2 Input      1 Bit        Muxes := 13    
+	   2 Input      1 Bit        Muxes := 16    
 	   5 Input      1 Bit        Muxes := 6     
 	   4 Input      1 Bit        Muxes := 1     
 	   7 Input      1 Bit        Muxes := 10    
@@ -342,7 +343,7 @@ Detailed RTL Component Info :
 	   2 Input     25 Bit        Muxes := 1     
 	   2 Input      8 Bit        Muxes := 1     
 	   2 Input      2 Bit        Muxes := 1     
-	   2 Input      1 Bit        Muxes := 7     
+	   2 Input      1 Bit        Muxes := 10    
 	   7 Input      1 Bit        Muxes := 10    
 Module softmax_sub_clamp 
 Detailed RTL Component Info : 
@@ -513,7 +514,7 @@ INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\rem_1_reg[2] )
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (\g_exp.u_exp/g_iexp.u_iexp /\t1_6_reg[5] )
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:29 ; elapsed = 00:00:34 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:30 ; elapsed = 00:00:35 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-3323] Resources of type DSP have been overutilized. Used = 2, Available = 0. Use report_utilization command for details.
 INFO: [Synth 8-4471] merging register 'u_mul/a1_reg[23:0]' into 'u_mul/a1_reg[23:0]' [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v:39]
@@ -554,7 +555,7 @@ Report RTL Partitions:
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:45 ; elapsed = 00:00:50 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:45 ; elapsed = 00:00:51 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
@@ -566,7 +567,7 @@ INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[28]' (FD) to 'i_9/u_mul/
 INFO: [Synth 8-3886] merging instance 'i_9/u_mul/c2_reg[29]' (FD) to 'i_9/u_mul/c2_reg[30]'
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_9/\u_mul/c2_reg[30] )
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:00:47 ; elapsed = 00:00:53 . Memory (MB): peak = 1138.727 ; gain = 436.406
+Finished Timing Optimization : Time (s): cpu = 00:00:48 ; elapsed = 00:00:54 . Memory (MB): peak = 1130.234 ; gain = 428.402
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP and Shift Register Reporting
@@ -627,7 +628,7 @@ INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[22]' (FD) to 'u_mul/bh2_reg[
 INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[23]' (FD) to 'u_mul/bh2_reg[6]'
 INFO: [Synth 8-3886] merging instance 'u_mul/c2_reg[24]' (FD) to 'u_mul/bh2_reg[7]'
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:00:49 ; elapsed = 00:00:55 . Memory (MB): peak = 1150.305 ; gain = 447.984
+Finished Technology Mapping : Time (s): cpu = 00:00:50 ; elapsed = 00:00:56 . Memory (MB): peak = 1151.059 ; gain = 449.227
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -651,13 +652,13 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished IO Insertion : Time (s): cpu = 00:00:57 ; elapsed = 00:01:04 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:57 ; elapsed = 00:01:04 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -676,25 +677,25 @@ Report Check Netlist:
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:58 ; elapsed = 00:01:04 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:58 ; elapsed = 00:01:04 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:58 ; elapsed = 00:01:05 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:58 ; elapsed = 00:01:05 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP and Shift Register Reporting
@@ -728,11 +729,11 @@ Report Cell Usage:
 +------+---------+------+
 |1     |CARRY4   |   170|
 |2     |LUT1     |    56|
-|3     |LUT2     |   392|
+|3     |LUT2     |   393|
 |4     |LUT3     |   149|
 |5     |LUT4     |   212|
-|6     |LUT5     |   115|
-|7     |LUT6     |   513|
+|6     |LUT5     |   113|
+|7     |LUT6     |   515|
 |8     |MUXF7    |     1|
 |9     |RAM32M   |     2|
 |10    |RAM64M   |     8|
@@ -746,7 +747,7 @@ Report Instance Areas:
 +------+--------------------+------------------+------+
 |      |Instance            |Module            |Cells |
 +------+--------------------+------------------+------+
-|1     |top                 |                  |  2328|
+|1     |top                 |                  |  2329|
 |2     |  \g_exp.u_exp      |softmax_exp_unit  |   561|
 |3     |    \g_iexp.u_iexp  |softmax_exp_iexp  |   504|
 |4     |    \g_sub.u_sub    |softmax_sub_clamp |    41|
@@ -754,17 +755,17 @@ Report Instance Areas:
 |6     |  u_in_buf          |softmax_in_buf    |    48|
 |7     |  u_max             |softmax_max       |    26|
 |8     |  u_mul             |softmax_mul25     |  1252|
-|9     |  u_recip           |softmax_recip     |   199|
+|9     |  u_recip           |softmax_recip     |   201|
 |10    |  u_requant         |softmax_requant   |    14|
 +------+--------------------+------------------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:00:56 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:58 ; elapsed = 00:01:05 . Memory (MB): peak = 1156.531 ; gain = 454.699
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 8 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:00:43 ; elapsed = 00:00:59 . Memory (MB): peak = 1155.797 ; gain = 326.988
-Synthesis Optimization Complete : Time (s): cpu = 00:00:57 ; elapsed = 00:01:03 . Memory (MB): peak = 1155.797 ; gain = 453.477
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:44 ; elapsed = 00:01:00 . Memory (MB): peak = 1156.531 ; gain = 336.027
+Synthesis Optimization Complete : Time (s): cpu = 00:00:58 ; elapsed = 00:01:05 . Memory (MB): peak = 1156.531 ; gain = 454.699
 INFO: [Project 1-571] Translating synthesized netlist
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.039 . Memory (MB): peak = 1167.824 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.041 . Memory (MB): peak = 1165.930 ; gain = 0.000
 INFO: [Netlist 29-17] Analyzing 189 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -772,7 +773,7 @@ Parsing XDC File [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iex
 INFO: [Vivado 12-4761] HD.CLK_SRC property is set on port clk. The net connecting to the port drives either clock PIN or hierarchical black box. Use the create_clock constraint to create a clock on this port prior to setting HD.CLK_SRC.  [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc:2]
 Finished Parsing XDC File [D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/constraints.xdc]
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1167.824 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1168.023 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
   A total of 18 instances were transformed.
   RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 2 instances
@@ -782,7 +783,7 @@ INFO: [Project 1-111] Unisim Transformation Summary:
 INFO: [Common 17-83] Releasing license: Synthesis
 112 Infos, 67 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:01:07 ; elapsed = 00:01:18 . Memory (MB): peak = 1167.824 ; gain = 785.984
+synth_design: Time (s): cpu = 00:01:10 ; elapsed = 00:01:20 . Memory (MB): peak = 1168.023 ; gain = 785.852
 INFO: [Common 17-600] The following parameters have non-default value.
 general.maxThreads
 # set data_in {}
@@ -802,7 +803,7 @@ INFO: [Timing 38-35] Done setting XDC timing constraints.
 # puts "INPUT_DELAY_APPLIED nports=[llength $data_in] delay_ns=$io_delay hold=false_path"
 INPUT_DELAY_APPLIED nports=32 delay_ns=1.000 hold=false_path
 # write_checkpoint -force [file join $outdir post_synth.dcp]
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1461.598 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1470.836 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 INFO: [Common 17-1381] The checkpoint 'D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/post_synth.dcp' has been generated.
 # report_utilization    -file [file join $outdir util_synth.rpt]
@@ -820,56 +821,56 @@ INFO: [DRC 23-27] Running DRC with 4 threads
 INFO: [Project 1-461] DRC finished with 0 Errors
 INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
 
-Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.917 . Memory (MB): peak = 1510.062 ; gain = 43.145
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1518.031 ; gain = 42.242
 
 Starting Cache Timing Information Task
-Ending Cache Timing Information Task | Checksum: d3ed691a
+Ending Cache Timing Information Task | Checksum: fe37a015
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1510.062 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1518.031 ; gain = 0.000
 
 Starting Logic Optimization Task
 
 Phase 1 Retarget
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
 INFO: [Opt 31-49] Retargeted 0 cell(s).
-Phase 1 Retarget | Checksum: f52d98ad
+Phase 1 Retarget | Checksum: da6e2079
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.248 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.225 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-389] Phase Retarget created 1 cells and removed 9 cells
 
 Phase 2 Constant propagation
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Phase 2 Constant propagation | Checksum: 6f166895
+Phase 2 Constant propagation | Checksum: a4f98730
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.364 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.329 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-389] Phase Constant propagation created 29 cells and removed 43 cells
 
 Phase 3 Sweep
-Phase 3 Sweep | Checksum: 134828f06
+Phase 3 Sweep | Checksum: 119555fa0
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.489 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.437 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
 
 Phase 4 BUFG optimization
 INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common MMCM/DPLL/XPLL driver.
 INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common driver.
 INFO: [Opt 31-1092] Phase BUFG optimization transformed 0 BUFG(s) to MBUFG(s).
-Phase 4 BUFG optimization | Checksum: 134828f06
+Phase 4 BUFG optimization | Checksum: 119555fa0
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.525 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.466 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
 
 Phase 5 Shift Register Optimization
 INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
-Phase 5 Shift Register Optimization | Checksum: 134828f06
+Phase 5 Shift Register Optimization | Checksum: 119555fa0
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.595 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.519 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
 
 Phase 6 Post Processing Netlist
-Phase 6 Post Processing Netlist | Checksum: 134828f06
+Phase 6 Post Processing Netlist | Checksum: 119555fa0
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.619 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.536 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
 Opt_design Change Summary
 =========================
@@ -890,31 +891,31 @@ Opt_design Change Summary
 
 Starting Connectivity Check Task
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Ending Logic Optimization Task | Checksum: bd1f5c3f
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 817e18ee
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.827 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.727 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Starting Power Optimization Task
 INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
-Ending Power Optimization Task | Checksum: bd1f5c3f
+Ending Power Optimization Task | Checksum: 817e18ee
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.019 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Starting Final Cleanup Task
-Ending Final Cleanup Task | Checksum: bd1f5c3f
+Ending Final Cleanup Task | Checksum: 817e18ee
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Starting Netlist Obfuscation Task
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Ending Netlist Obfuscation Task | Checksum: bd1f5c3f
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 817e18ee
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1666.242 ; gain = 0.000
 INFO: [Common 17-83] Releasing license: Implementation
 19 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 opt_design completed successfully
-opt_design: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1656.566 ; gain = 189.648
+opt_design: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1666.242 ; gain = 190.453
 INFO: [Common 17-600] The following parameters have non-default value.
 general.maxThreads
 # place_design
@@ -935,43 +936,43 @@ INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 
 Phase 1 Placer Initialization
 
 Phase 1.1 Placer Initialization Netlist Sorting
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1666.242 ; gain = 0.000
 Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 16b4c522
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.012 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: f28ba7cc
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 3d4c1eed
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.858 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.899 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 1.3 Build Placer Netlist Model
-Phase 1.3 Build Placer Netlist Model | Checksum: 1a692dc19
+Phase 1.3 Build Placer Netlist Model | Checksum: ec3bbb53
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 1.4 Constrain Clocks/Macros
-Phase 1.4 Constrain Clocks/Macros | Checksum: 1a692dc19
+Phase 1.4 Constrain Clocks/Macros | Checksum: ec3bbb53
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Phase 1 Placer Initialization | Checksum: 1a692dc19
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: ec3bbb53
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 2 Global Placement
 
 Phase 2.1 Floorplanning
-Phase 2.1 Floorplanning | Checksum: 18fe65a11
+Phase 2.1 Floorplanning | Checksum: cdf1e30e
 
-Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 2.2 Global Placement Core
 
 Phase 2.2.1 Physical Synthesis In Placer
-INFO: [Physopt 32-1018] Found 18 candidate LUT instances to create LUTNM shape
-INFO: [Physopt 32-775] End 1 Pass. Optimized 10 nets or cells. Created 3 new cells, deleted 7 existing cells and moved 0 existing cell
+INFO: [Physopt 32-1018] Found 17 candidate LUT instances to create LUTNM shape
+INFO: [Physopt 32-775] End 1 Pass. Optimized 8 nets or cells. Created 2 new cells, deleted 6 existing cells and moved 0 existing cell
 INFO: [Physopt 32-65] No nets found for high-fanout optimization.
 INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
 INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
@@ -984,7 +985,7 @@ INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found i
 INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
 INFO: [Physopt 32-949] No candidate nets found for HD net replication
 INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Summary of Physical Synthesis Optimizations
 ============================================
@@ -993,76 +994,76 @@ Summary of Physical Synthesis Optimizations
 -----------------------------------------------------------------------------------------------------------------------------------------------------------
 |  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
 -----------------------------------------------------------------------------------------------------------------------------------------------------------
-|  LUT Combining                                    |            3  |              7  |                    10  |           0  |           1  |  00:00:00  |
+|  LUT Combining                                    |            2  |              6  |                     8  |           0  |           1  |  00:00:00  |
 |  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
 |  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
 |  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
 |  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
 |  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
 |  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
-|  Total                                            |            3  |              7  |                    10  |           0  |           7  |  00:00:00  |
+|  Total                                            |            2  |              6  |                     8  |           0  |           7  |  00:00:00  |
 -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-Phase 2.2.1 Physical Synthesis In Placer | Checksum: 17def8363
+Phase 2.2.1 Physical Synthesis In Placer | Checksum: d6c65838
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:12 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Phase 2.2 Global Placement Core | Checksum: 159821677
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:12 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Phase 2.2 Global Placement Core | Checksum: 8158d73c
 
-Time (s): cpu = 00:00:20 ; elapsed = 00:00:12 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Phase 2 Global Placement | Checksum: 159821677
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:12 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 8158d73c
 
-Time (s): cpu = 00:00:20 ; elapsed = 00:00:12 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:12 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3 Detail Placement
 
 Phase 3.1 Commit Multi Column Macros
-Phase 3.1 Commit Multi Column Macros | Checksum: 15c690e8e
+Phase 3.1 Commit Multi Column Macros | Checksum: 917bb1b3
 
-Time (s): cpu = 00:00:20 ; elapsed = 00:00:12 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:12 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.2 Commit Most Macros & LUTRAMs
-Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 1cf11ecb7
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: de4d2113
 
-Time (s): cpu = 00:00:21 ; elapsed = 00:00:13 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:13 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.3 Area Swap Optimization
-Phase 3.3 Area Swap Optimization | Checksum: 26c66f1de
+Phase 3.3 Area Swap Optimization | Checksum: 14615ca53
 
-Time (s): cpu = 00:00:21 ; elapsed = 00:00:13 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:13 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.4 Pipeline Register Optimization
-Phase 3.4 Pipeline Register Optimization | Checksum: 216749ee6
+Phase 3.4 Pipeline Register Optimization | Checksum: cf1cec54
 
-Time (s): cpu = 00:00:22 ; elapsed = 00:00:13 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:13 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.5 Fast Optimization
-Phase 3.5 Fast Optimization | Checksum: 20ee1d627
+Phase 3.5 Fast Optimization | Checksum: 121e503ae
 
-Time (s): cpu = 00:00:25 ; elapsed = 00:00:18 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:19 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.6 Small Shape Detail Placement
-Phase 3.6 Small Shape Detail Placement | Checksum: 1f24bce61
+Phase 3.6 Small Shape Detail Placement | Checksum: 24e1c29cf
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:20 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:20 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.7 Re-assign LUT pins
-Phase 3.7 Re-assign LUT pins | Checksum: 2cc2788db
+Phase 3.7 Re-assign LUT pins | Checksum: 236b48eda
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:20 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:20 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.8 Pipeline Register Optimization
-Phase 3.8 Pipeline Register Optimization | Checksum: 1f53eb9d4
+Phase 3.8 Pipeline Register Optimization | Checksum: 221e5cba7
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:20 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:20 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 3.9 Fast Optimization
-Phase 3.9 Fast Optimization | Checksum: 20366a359
+Phase 3.9 Fast Optimization | Checksum: 8d0d9c00
 
-Time (s): cpu = 00:00:37 ; elapsed = 00:00:31 . Memory (MB): peak = 1656.566 ; gain = 0.000
-Phase 3 Detail Placement | Checksum: 20366a359
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:33 . Memory (MB): peak = 1666.242 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 8d0d9c00
 
-Time (s): cpu = 00:00:37 ; elapsed = 00:00:31 . Memory (MB): peak = 1656.566 ; gain = 0.000
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:33 . Memory (MB): peak = 1666.242 ; gain = 0.000
 
 Phase 4 Post Placement Optimization and Clean-Up
 
@@ -1070,181 +1071,152 @@ Phase 4.1 Post Commit Optimization
 INFO: [Timing 38-35] Done setting XDC timing constraints.
 
 Phase 4.1.1 Post Placement Optimization
-Post Placement Optimization Initialization | Checksum: 2239fbdc5
+Post Placement Optimization Initialization | Checksum: ebcce432
 
 Phase 4.1.1.1 BUFG Insertion
 INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
-Phase 4.1.1.1 BUFG Insertion | Checksum: 2239fbdc5
+Phase 4.1.1.1 BUFG Insertion | Checksum: ebcce432
 
-Time (s): cpu = 00:00:39 ; elapsed = 00:00:32 . Memory (MB): peak = 1666.262 ; gain = 9.695
-INFO: [Place 30-746] Post Placement Timing Summary WNS=-2.844. For the most accurate timing information please run report_timing.
-Phase 4.1.1 Post Placement Optimization | Checksum: 2650a10a4
+Time (s): cpu = 00:00:39 ; elapsed = 00:00:34 . Memory (MB): peak = 1676.023 ; gain = 9.781
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-3.034. For the most accurate timing information please run report_timing.
+Phase 4.1.1 Post Placement Optimization | Checksum: 12352befc
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
-Phase 4.1 Post Commit Optimization | Checksum: 2650a10a4
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
+Phase 4.1 Post Commit Optimization | Checksum: 12352befc
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
 
 Phase 4.2 Post Placement Cleanup
-Phase 4.2 Post Placement Cleanup | Checksum: 2650a10a4
+Phase 4.2 Post Placement Cleanup | Checksum: 12352befc
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
 
 Phase 4.3 Placer Reporting
-Phase 4.3 Placer Reporting | Checksum: 2650a10a4
+Phase 4.3 Placer Reporting | Checksum: 12352befc
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
 
 Phase 4.4 Final Placement Cleanup
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1666.262 ; gain = 0.000
-Phase 4.4 Final Placement Cleanup | Checksum: 29652404e
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1676.023 ; gain = 0.000
+Phase 4.4 Final Placement Cleanup | Checksum: 11dfe8528
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
-Phase 4 Post Placement Optimization and Clean-Up | Checksum: 29652404e
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 11dfe8528
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
-Ending Placer Task | Checksum: 1ec750b83
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
+Ending Placer Task | Checksum: fd8886c8
 
-Time (s): cpu = 00:01:04 ; elapsed = 00:01:00 . Memory (MB): peak = 1666.262 ; gain = 9.695
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:59 . Memory (MB): peak = 1676.023 ; gain = 9.781
 INFO: [Common 17-83] Releasing license: Implementation
 27 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 place_design completed successfully
-place_design: Time (s): cpu = 00:01:07 ; elapsed = 00:01:01 . Memory (MB): peak = 1666.262 ; gain = 9.695
+place_design: Time (s): cpu = 00:01:05 ; elapsed = 00:01:01 . Memory (MB): peak = 1676.023 ; gain = 9.781
 INFO: [Common 17-600] The following parameters have non-default value.
 general.maxThreads
 # phys_opt_design
 Command: phys_opt_design
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1681.625 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1691.395 ; gain = 0.000
 
 Starting Physical Synthesis Task
 
 Phase 1 Physical Synthesis Initialization
 INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 4 CPUs
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.809 | TNS=-109.737 |
-Phase 1 Physical Synthesis Initialization | Checksum: 13e5c2fc6
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.027 | TNS=-109.296 |
+Phase 1 Physical Synthesis Initialization | Checksum: 1d474e925
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1681.648 ; gain = 0.023
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.809 | TNS=-109.737 |
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1691.418 ; gain = 0.023
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.027 | TNS=-109.296 |
 
 Phase 2 DSP Register Optimization
 INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
 INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
-Phase 2 DSP Register Optimization | Checksum: 13e5c2fc6
+Phase 2 DSP Register Optimization | Checksum: 1d474e925
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1681.648 ; gain = 0.023
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1691.418 ; gain = 0.023
 
 Phase 3 Critical Path Optimization
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.809 | TNS=-109.737 |
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.027 | TNS=-109.296 |
 INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-81] Processed net u_mul/b1[2]. Replicated 2 times.
-INFO: [Physopt 32-735] Processed net u_mul/b1[2]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.808 | TNS=-109.720 |
+INFO: [Physopt 32-81] Processed net u_mul/b1[11]. Replicated 3 times.
+INFO: [Physopt 32-735] Processed net u_mul/b1[11]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.018 | TNS=-109.173 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[6]. Replicated 4 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[6]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-3.004 | TNS=-108.991 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[14]. Replicated 3 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[14]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.985 | TNS=-108.744 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[1]. Replicated 2 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[1]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.975 | TNS=-108.610 |
 INFO: [Physopt 32-81] Processed net u_mul/a1[2]. Replicated 2 times.
 INFO: [Physopt 32-735] Processed net u_mul/a1[2]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.803 | TNS=-109.331 |
-INFO: [Physopt 32-81] Processed net u_mul/b1[2]. Replicated 1 times.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.974 | TNS=-107.429 |
+INFO: [Physopt 32-81] Processed net u_mul/b1[2]. Replicated 3 times.
 INFO: [Physopt 32-735] Processed net u_mul/b1[2]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.802 | TNS=-109.314 |
-INFO: [Physopt 32-572] Net u_mul/b1[2] was not replicated.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.973 | TNS=-107.413 |
+INFO: [Physopt 32-572] Net u_mul/a1[1] was not replicated.
 Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-662] Processed net u_mul/b1[2].  Did not re-place instance u_mul/b1_reg[2]
-INFO: [Physopt 32-702] Processed net u_mul/b1[2]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/a1[1].  Did not re-place instance u_mul/a1_reg[1]
+INFO: [Physopt 32-81] Processed net u_mul/a1[1]. Replicated 3 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[1]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.965 | TNS=-107.281 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[3]. Replicated 3 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[3]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.964 | TNS=-107.262 |
+INFO: [Physopt 32-572] Net u_mul/b1[2]_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net u_mul/b1[2]_repN.  Did not re-place instance u_mul/b1_reg[2]_replica
+INFO: [Physopt 32-702] Processed net u_mul/b1[2]_repN. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[39]_i_1_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_1_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_1_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[23]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_3_n_0.  Did not re-place instance u_mul/m_lo[23]_i_3
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_3_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_11_n_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[23]_i_11_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_26_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_22_n_0.  Did not re-place instance u_mul/m_lo[23]_i_22
-INFO: [Physopt 32-572] Net u_mul/m_lo[23]_i_22_n_0 was not replicated.
-Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_22_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[19]_i_21_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[15]_i_20_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[11]_i_19_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_27_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[11]_i_23_n_0.  Did not re-place instance u_mul/m_lo[11]_i_23
-INFO: [Physopt 32-572] Net u_mul/m_lo[11]_i_23_n_0 was not replicated.
-Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_23_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/b1[2].  Did not re-place instance u_mul/b1_reg[2]
-INFO: [Physopt 32-702] Processed net u_mul/b1[2]. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_3_n_0.  Did not re-place instance u_mul/m_lo[23]_i_3
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_3_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_11_n_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_26_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_22_n_0.  Did not re-place instance u_mul/m_lo[23]_i_22
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_22_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_27_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[11]_i_23_n_0.  Did not re-place instance u_mul/m_lo[11]_i_23
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_23_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.802 | TNS=-109.314 |
-Phase 3 Critical Path Optimization | Checksum: 13e5c2fc6
-
-Time (s): cpu = 00:00:10 ; elapsed = 00:00:05 . Memory (MB): peak = 1690.738 ; gain = 9.113
-
-Phase 4 Critical Path Optimization
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.802 | TNS=-109.314 |
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-81] Processed net u_mul/b1[2]. Replicated 1 times.
-INFO: [Physopt 32-735] Processed net u_mul/b1[2]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.799 | TNS=-109.263 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN. Replicated 2 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.794 | TNS=-109.397 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN_2. Replicated 1 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN_2. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.793 | TNS=-109.361 |
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[27]_i_3_n_0.  Did not re-place instance u_mul/m_lo[27]_i_3
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[27]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_11_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_11_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[27]_i_27_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[27]_i_23_n_0.  Did not re-place instance u_mul/m_lo[27]_i_23
+INFO: [Physopt 32-710] Processed net u_mul/m_lo[27]_i_27_n_0. Critical path length was reduced through logic transformation on cell u_mul/m_lo[27]_i_27_comp.
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[27]_i_23_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.944 | TNS=-107.002 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[2]. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[2]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.941 | TNS=-106.331 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[5]. Replicated 4 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[5]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.940 | TNS=-106.322 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[3]_repN. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[3]_repN. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.928 | TNS=-106.090 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[7]. Replicated 4 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[7]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.919 | TNS=-106.009 |
+INFO: [Physopt 32-81] Processed net u_mul/b1[8]. Replicated 3 times.
+INFO: [Physopt 32-735] Processed net u_mul/b1[8]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.909 | TNS=-105.755 |
 INFO: [Physopt 32-572] Net u_mul/a1[2]_repN_2 was not replicated.
 Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
 INFO: [Physopt 32-662] Processed net u_mul/a1[2]_repN_2.  Did not re-place instance u_mul/a1_reg[2]_replica_2
-INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN_2. Replicated 1 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN_2. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.787 | TNS=-108.812 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[3]. Replicated 2 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[3]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.786 | TNS=-108.795 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN_5. Replicated 1 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN_5. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.785 | TNS=-109.035 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[1]. Replicated 1 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[1]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.783 | TNS=-109.001 |
-INFO: [Physopt 32-81] Processed net u_mul/a1[11]. Replicated 3 times.
-INFO: [Physopt 32-735] Processed net u_mul/a1[11]. Optimization improves timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.783 | TNS=-109.001 |
-INFO: [Physopt 32-572] Net u_mul/a1[2]_repN_6 was not replicated.
+INFO: [Physopt 32-572] Net u_mul/a1[2]_repN_2 was not replicated.
 Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-662] Processed net u_mul/a1[2]_repN_6.  Did not re-place instance u_mul/a1_reg[2]_replica_6
-INFO: [Physopt 32-572] Net u_mul/a1[2]_repN_6 was not replicated.
-Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-702] Processed net u_mul/a1[2]_repN_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[39]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[23]_i_1_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_3_n_0.  Did not re-place instance u_mul/m_lo[23]_i_3
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_3_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_11_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/a1[2]_repN_2. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[23]_i_11_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_26_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_22_n_0.  Did not re-place instance u_mul/m_lo[23]_i_22
-INFO: [Physopt 32-572] Net u_mul/m_lo[23]_i_22_n_0 was not replicated.
-Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_22_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_25_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_21_n_0.  Did not re-place instance u_mul/m_lo[23]_i_21
+INFO: [Physopt 32-710] Processed net u_mul/m_lo[23]_i_25_n_0. Critical path length was reduced through logic transformation on cell u_mul/m_lo[23]_i_25_comp.
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[23]_i_21_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.906 | TNS=-105.460 |
+INFO: [Physopt 32-81] Processed net u_mul/a1[6]_repN. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[6]_repN. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.906 | TNS=-105.460 |
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[27]_i_28_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.898 | TNS=-105.356 |
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_40_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[19]_i_21_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[15]_i_20_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[11]_i_19_n_0. Optimizations did not improve timing on the net.
@@ -1255,25 +1227,114 @@ Resolution: phys_opt_design can be forced to replicate a net driver using the op
 INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_22_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/a1[2]_repN_6.  Did not re-place instance u_mul/a1_reg[2]_replica_6
-INFO: [Physopt 32-702] Processed net u_mul/a1[2]_repN_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_3_n_0.  Did not re-place instance u_mul/m_lo[23]_i_3
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_3_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_11_n_6. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_26_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-662] Processed net u_mul/m_lo[23]_i_22_n_0.  Did not re-place instance u_mul/m_lo[23]_i_22
-INFO: [Physopt 32-702] Processed net u_mul/m_lo[23]_i_22_n_0. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/a1[2]_repN_2.  Did not re-place instance u_mul/a1_reg[2]_replica_2
+INFO: [Physopt 32-702] Processed net u_mul/a1[2]_repN_2. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[27]_i_3_n_0.  Did not re-place instance u_mul/m_lo[27]_i_3
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[27]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_11_n_6. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[27]_i_27_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.888 | TNS=-105.214 |
+INFO: [Physopt 32-663] Processed net u_mul/a1[6]_repN_4.  Re-placed instance u_mul/a1_reg[6]_replica_4
+INFO: [Physopt 32-735] Processed net u_mul/a1[6]_repN_4. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.885 | TNS=-105.215 |
+INFO: [Physopt 32-662] Processed net u_mul/b1[11].  Did not re-place instance u_mul/b1_reg[11]
+INFO: [Physopt 32-702] Processed net u_mul/b1[11]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[27]_i_5_n_0.  Did not re-place instance u_mul/m_lo[27]_i_5
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[27]_i_5_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.884 | TNS=-105.174 |
+INFO: [Physopt 32-662] Processed net u_mul/a1[6]_repN_4.  Did not re-place instance u_mul/a1_reg[6]_replica_4
+INFO: [Physopt 32-702] Processed net u_mul/a1[6]_repN_4. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_2_n_0.  Did not re-place instance u_mul/m_lo[31]_i_2
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_11_n_5. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_27_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_23_n_0.  Did not re-place instance u_mul/m_lo[31]_i_23
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_23_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_40_n_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[15]_i_29_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[15]_i_25_n_0.  Did not re-place instance u_mul/m_lo[15]_i_25
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[15]_i_25_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.876 | TNS=-105.002 |
+INFO: [Physopt 32-662] Processed net u_mul/b1[8]_repN.  Did not re-place instance u_mul/b1_reg[8]_replica
+INFO: [Physopt 32-702] Processed net u_mul/b1[8]_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_4_n_0.  Did not re-place instance u_mul/m_lo[31]_i_4
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[31]_i_4_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.872 | TNS=-104.966 |
+INFO: [Physopt 32-663] Processed net u_mul/a1[18].  Re-placed instance u_mul/a1_reg[18]
+INFO: [Physopt 32-735] Processed net u_mul/a1[18]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.868 | TNS=-104.930 |
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[15]_i_25_n_0.  Did not re-place instance u_mul/m_lo[15]_i_25
+INFO: [Physopt 32-735] Processed net u_mul/m_lo[15]_i_25_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.861 | TNS=-104.839 |
 INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_26_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-662] Processed net u_mul/m_lo[11]_i_22_n_0.  Did not re-place instance u_mul/m_lo[11]_i_22
 INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_22_n_0. Optimizations did not improve timing on the net.
 INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.783 | TNS=-109.001 |
-Phase 4 Critical Path Optimization | Checksum: 13e5c2fc6
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.861 | TNS=-104.839 |
+Phase 3 Critical Path Optimization | Checksum: 1d474e925
 
-Time (s): cpu = 00:00:22 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.738 ; gain = 9.113
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.014 . Memory (MB): peak = 1690.738 ; gain = 0.000
-INFO: [Physopt 32-603] Post Physical Optimization Timing Summary | WNS=-2.783 | TNS=-109.001 |
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:16 . Memory (MB): peak = 1700.512 ; gain = 9.117
+
+Phase 4 Critical Path Optimization
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.861 | TNS=-104.839 |
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN_2. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.858 | TNS=-105.010 |
+INFO: [Physopt 32-572] Net u_mul/a1[2]_repN_3 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net u_mul/a1[2]_repN_3.  Did not re-place instance u_mul/a1_reg[2]_replica_3
+INFO: [Physopt 32-81] Processed net u_mul/a1[2]_repN_3. Replicated 2 times.
+INFO: [Physopt 32-735] Processed net u_mul/a1[2]_repN_3. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.847 | TNS=-104.015 |
+INFO: [Physopt 32-572] Net u_mul/b1[2]_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net u_mul/b1[2]_repN.  Did not re-place instance u_mul/b1_reg[2]_replica
+INFO: [Physopt 32-702] Processed net u_mul/b1[2]_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[39]_i_1_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_1_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_1_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_2_n_0.  Did not re-place instance u_mul/m_lo[31]_i_2
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_11_n_5. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_11_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_27_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_23_n_0.  Did not re-place instance u_mul/m_lo[31]_i_23
+INFO: [Physopt 32-572] Net u_mul/m_lo[31]_i_23_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_23_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_40_n_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[31]_i_40_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[27]_i_40_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[19]_i_21_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[15]_i_20_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[11]_i_19_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_25_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[11]_i_21_n_0.  Did not re-place instance u_mul/m_lo[11]_i_21
+INFO: [Physopt 32-572] Net u_mul/m_lo[11]_i_21_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_21_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[40]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/b1[2]_repN.  Did not re-place instance u_mul/b1_reg[2]_replica
+INFO: [Physopt 32-702] Processed net u_mul/b1[2]_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_2_n_0.  Did not re-place instance u_mul/m_lo[31]_i_2
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_11_n_5. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_27_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[31]_i_23_n_0.  Did not re-place instance u_mul/m_lo[31]_i_23
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[31]_i_23_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[35]_i_40_n_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_25_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net u_mul/m_lo[11]_i_21_n_0.  Did not re-place instance u_mul/m_lo[11]_i_21
+INFO: [Physopt 32-702] Processed net u_mul/m_lo[11]_i_21_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net u_mul/m_lo_reg[40]_i_1_n_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-2.847 | TNS=-104.015 |
+Phase 4 Critical Path Optimization | Checksum: 1d474e925
+
+Time (s): cpu = 00:00:35 ; elapsed = 00:00:19 . Memory (MB): peak = 1700.516 ; gain = 9.121
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 1700.516 ; gain = 0.000
+INFO: [Physopt 32-603] Post Physical Optimization Timing Summary | WNS=-2.847 | TNS=-104.015 |
 
 Summary of Physical Synthesis Optimizations
 ============================================
@@ -1283,19 +1344,19 @@ Summary of Physical Synthesis Optimizations
 |  Optimization   |  WNS Gain (ns)  |  TNS Gain (ns)  |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 |  DSP Register   |          0.000  |          0.000  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
-|  Critical Path  |          0.026  |          0.736  |           17  |              0  |                    11  |           0  |           2  |  00:00:10  |
-|  Total          |          0.026  |          0.736  |           17  |              0  |                    11  |           0  |           3  |  00:00:10  |
+|  Critical Path  |          0.180  |          5.281  |           40  |              0  |                    26  |           0  |           2  |  00:00:17  |
+|  Total          |          0.180  |          5.281  |           40  |              0  |                    26  |           0  |           3  |  00:00:17  |
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1690.738 ; gain = 0.000
-Ending Physical Synthesis Task | Checksum: 13e5c2fc6
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1700.516 ; gain = 0.000
+Ending Physical Synthesis Task | Checksum: 1d474e925
 
-Time (s): cpu = 00:00:22 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.738 ; gain = 9.113
+Time (s): cpu = 00:00:35 ; elapsed = 00:00:19 . Memory (MB): peak = 1700.516 ; gain = 9.121
 INFO: [Common 17-83] Releasing license: Implementation
-128 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+187 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 phys_opt_design completed successfully
-phys_opt_design: Time (s): cpu = 00:00:23 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.738 ; gain = 24.477
+phys_opt_design: Time (s): cpu = 00:00:37 ; elapsed = 00:00:20 . Memory (MB): peak = 1700.516 ; gain = 24.492
 INFO: [Common 17-600] The following parameters have non-default value.
 general.maxThreads
 # route_design
@@ -1313,67 +1374,67 @@ INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more in
 
 Starting Routing Task
 INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 4 CPUs
-Checksum: PlaceDB: fd59712b ConstDB: 0 ShapeSum: f823c2f0 RouteDB: 0
+Checksum: PlaceDB: 5b12035d ConstDB: 0 ShapeSum: d5927fc8 RouteDB: 0
 
 Phase 1 Build RT Design
-WARNING: [Route 35-198] Port "s_axis_tdata[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[7]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[7]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[0]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[0]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tdata[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "s_axis_tdata[0]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[0]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[0]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[0]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "cfg_N[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_N[8]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[8]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_N[7]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[7]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_N[9]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[9]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "cfg_N[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_N[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tlast" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tlast". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "s_axis_tvalid" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tvalid". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "start" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "start". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "m_axis_tready" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "m_axis_tready". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-WARNING: [Route 35-198] Port "s_axis_tlast" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tlast". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_iters[0]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_iters[0]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_iters[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_iters[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "cfg_iters[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "cfg_iters[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[7]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[7]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "s_axis_tdata[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "s_axis_tdata[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
 WARNING: [Route 35-198] Port "rst_n" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rst_n". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
-Phase 1 Build RT Design | Checksum: 11259c2b8
+Phase 1 Build RT Design | Checksum: 353b16a7
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:00:59 . Memory (MB): peak = 1785.273 ; gain = 67.145
-Post Restoration Checksum: NetGraph: 89617eb1 NumContArr: 88f84407 Constraints: 0 Timing: 0
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:56 . Memory (MB): peak = 1785.695 ; gain = 56.824
+Post Restoration Checksum: NetGraph: 23b74b4 NumContArr: 32ffa1f3 Constraints: 0 Timing: 0
 
 Phase 2 Router Initialization
 
 Phase 2.1 Create Timer
-Phase 2.1 Create Timer | Checksum: 11259c2b8
+Phase 2.1 Create Timer | Checksum: 353b16a7
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:00:59 . Memory (MB): peak = 1806.230 ; gain = 88.102
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:56 . Memory (MB): peak = 1810.551 ; gain = 81.680
 
 Phase 2.2 Fix Topology Constraints
-Phase 2.2 Fix Topology Constraints | Checksum: 11259c2b8
+Phase 2.2 Fix Topology Constraints | Checksum: 353b16a7
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:00:59 . Memory (MB): peak = 1806.230 ; gain = 88.102
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:56 . Memory (MB): peak = 1810.551 ; gain = 81.680
 
 Phase 2.3 Pre Route Cleanup
-Phase 2.3 Pre Route Cleanup | Checksum: 11259c2b8
+Phase 2.3 Pre Route Cleanup | Checksum: 353b16a7
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:00:59 . Memory (MB): peak = 1806.230 ; gain = 88.102
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:56 . Memory (MB): peak = 1810.551 ; gain = 81.680
  Number of Nodes with overlaps = 0
 
 Phase 2.4 Update Timing
-Phase 2.4 Update Timing | Checksum: 232403ac9
+Phase 2.4 Update Timing | Checksum: 1efef4aae
 
-Time (s): cpu = 00:01:01 ; elapsed = 00:01:01 . Memory (MB): peak = 1806.230 ; gain = 88.102
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.814 | TNS=-110.600| WHS=-0.168 | THS=-26.634|
+Time (s): cpu = 00:01:01 ; elapsed = 00:00:57 . Memory (MB): peak = 1810.551 ; gain = 81.680
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-2.868 | TNS=-105.052| WHS=-0.201 | THS=-32.002|
 
-Phase 2 Router Initialization | Checksum: 27048a184
+Phase 2 Router Initialization | Checksum: 1456889b6
 
-Time (s): cpu = 00:01:01 ; elapsed = 00:01:01 . Memory (MB): peak = 1806.230 ; gain = 88.102
+Time (s): cpu = 00:01:02 ; elapsed = 00:00:58 . Memory (MB): peak = 1810.551 ; gain = 81.680
 
 Router Utilization Summary
   Global Vertical Routing Utilization    = 0 %
@@ -1381,147 +1442,108 @@ Router Utilization Summary
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
-  Number of Failed Nets               = 1814
+  Number of Failed Nets               = 1843
     (Failed Nets is the sum of unrouted and partially routed nets)
-  Number of Unrouted Nets             = 1814
+  Number of Unrouted Nets             = 1843
   Number of Partially Routed Nets     = 0
   Number of Node Overlaps             = 0
 
 
 Phase 3 Initial Routing
-Phase 3 Initial Routing | Checksum: ba0a5f9f
+Phase 3 Initial Routing | Checksum: e61f8f4b
 
-Time (s): cpu = 00:01:03 ; elapsed = 00:01:02 . Memory (MB): peak = 1807.289 ; gain = 89.160
+Time (s): cpu = 00:01:03 ; elapsed = 00:00:58 . Memory (MB): peak = 1811.051 ; gain = 82.180
 
 Phase 4 Rip-up And Reroute
 
 Phase 4.1 Global Iteration 0
- Number of Nodes with overlaps = 1111
- Number of Nodes with overlaps = 610
- Number of Nodes with overlaps = 409
- Number of Nodes with overlaps = 211
- Number of Nodes with overlaps = 118
- Number of Nodes with overlaps = 70
- Number of Nodes with overlaps = 38
- Number of Nodes with overlaps = 13
- Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 1097
+ Number of Nodes with overlaps = 587
+ Number of Nodes with overlaps = 282
+ Number of Nodes with overlaps = 174
+ Number of Nodes with overlaps = 99
+ Number of Nodes with overlaps = 63
+ Number of Nodes with overlaps = 27
+ Number of Nodes with overlaps = 7
  Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 4
  Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.663 | TNS=-134.789| WHS=N/A    | THS=N/A    |
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.653 | TNS=-136.052| WHS=N/A    | THS=N/A    |
 
-Phase 4.1 Global Iteration 0 | Checksum: 195e82bb5
+Phase 4.1 Global Iteration 0 | Checksum: e8660428
 
-Time (s): cpu = 00:01:30 ; elapsed = 00:01:17 . Memory (MB): peak = 1808.371 ; gain = 90.242
+Time (s): cpu = 00:01:28 ; elapsed = 00:01:11 . Memory (MB): peak = 1815.094 ; gain = 86.223
 
 Phase 4.2 Global Iteration 1
- Number of Nodes with overlaps = 216
- Number of Nodes with overlaps = 228
- Number of Nodes with overlaps = 151
- Number of Nodes with overlaps = 92
- Number of Nodes with overlaps = 60
- Number of Nodes with overlaps = 27
- Number of Nodes with overlaps = 19
- Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 450
+ Number of Nodes with overlaps = 226
+ Number of Nodes with overlaps = 107
+ Number of Nodes with overlaps = 75
+ Number of Nodes with overlaps = 41
+ Number of Nodes with overlaps = 20
  Number of Nodes with overlaps = 13
- Number of Nodes with overlaps = 6
- Number of Nodes with overlaps = 2
- Number of Nodes with overlaps = 1
- Number of Nodes with overlaps = 1
- Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.573 | TNS=-128.956| WHS=N/A    | THS=N/A    |
-
-Phase 4.2 Global Iteration 1 | Checksum: 197e8214a
-
-Time (s): cpu = 00:01:47 ; elapsed = 00:01:28 . Memory (MB): peak = 1808.371 ; gain = 90.242
-
-Phase 4.3 Global Iteration 2
- Number of Nodes with overlaps = 469
- Number of Nodes with overlaps = 302
- Number of Nodes with overlaps = 176
- Number of Nodes with overlaps = 69
- Number of Nodes with overlaps = 31
- Number of Nodes with overlaps = 11
- Number of Nodes with overlaps = 12
- Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 24
+ Number of Nodes with overlaps = 13
  Number of Nodes with overlaps = 7
- Number of Nodes with overlaps = 2
- Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
  Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.469 | TNS=-128.299| WHS=N/A    | THS=N/A    |
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.649 | TNS=-132.383| WHS=N/A    | THS=N/A    |
 
-Phase 4.3 Global Iteration 2 | Checksum: 1b4f6f76a
+Phase 4.2 Global Iteration 1 | Checksum: 178a7940f
 
-Time (s): cpu = 00:02:05 ; elapsed = 00:01:39 . Memory (MB): peak = 1808.383 ; gain = 90.254
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:24 . Memory (MB): peak = 1815.094 ; gain = 86.223
+Phase 4 Rip-up And Reroute | Checksum: 178a7940f
 
-Phase 4.4 Global Iteration 3
- Number of Nodes with overlaps = 398
- Number of Nodes with overlaps = 214
- Number of Nodes with overlaps = 166
- Number of Nodes with overlaps = 71
- Number of Nodes with overlaps = 28
- Number of Nodes with overlaps = 14
- Number of Nodes with overlaps = 6
- Number of Nodes with overlaps = 8
- Number of Nodes with overlaps = 5
- Number of Nodes with overlaps = 4
- Number of Nodes with overlaps = 4
- Number of Nodes with overlaps = 5
- Number of Nodes with overlaps = 4
- Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.787 | TNS=-134.276| WHS=N/A    | THS=N/A    |
-
-Phase 4.4 Global Iteration 3 | Checksum: e22b9e29
-
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
-Phase 4 Rip-up And Reroute | Checksum: e22b9e29
-
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:24 . Memory (MB): peak = 1815.094 ; gain = 86.223
 
 Phase 5 Delay and Skew Optimization
 
 Phase 5.1 Delay CleanUp
 
 Phase 5.1.1 Update Timing
-Phase 5.1.1 Update Timing | Checksum: ef73bb15
+Phase 5.1.1 Update Timing | Checksum: 14042df46
 
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.354 | TNS=-120.834| WHS=N/A    | THS=N/A    |
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:24 . Memory (MB): peak = 1815.094 ; gain = 86.223
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.534 | TNS=-124.587| WHS=N/A    | THS=N/A    |
 
  Number of Nodes with overlaps = 0
-Phase 5.1 Delay CleanUp | Checksum: 107f04668
+Phase 5.1 Delay CleanUp | Checksum: 1800ce855
 
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 5.2 Clock Skew Optimization
-Phase 5.2 Clock Skew Optimization | Checksum: 107f04668
+Phase 5.2 Clock Skew Optimization | Checksum: 1800ce855
 
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
-Phase 5 Delay and Skew Optimization | Checksum: 107f04668
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
+Phase 5 Delay and Skew Optimization | Checksum: 1800ce855
 
-Time (s): cpu = 00:02:26 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 6 Post Hold Fix
 
 Phase 6.1 Hold Fix Iter
 
 Phase 6.1.1 Update Timing
-Phase 6.1.1 Update Timing | Checksum: d779d5ac
+Phase 6.1.1 Update Timing | Checksum: 1621d0bee
 
-Time (s): cpu = 00:02:27 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.350 | TNS=-119.498| WHS=0.081  | THS=0.000  |
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.531 | TNS=-124.978| WHS=0.036  | THS=0.000  |
 
-Phase 6.1 Hold Fix Iter | Checksum: d779d5ac
+Phase 6.1 Hold Fix Iter | Checksum: f29897a7
 
-Time (s): cpu = 00:02:27 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
-Phase 6 Post Hold Fix | Checksum: d779d5ac
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
+Phase 6 Post Hold Fix | Checksum: f29897a7
 
-Time (s): cpu = 00:02:27 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:24 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 7 Route finalize
 
 Router Utilization Summary
-  Global Vertical Routing Utilization    = 0.382417 %
-  Global Horizontal Routing Utilization  = 0.50955 %
+  Global Vertical Routing Utilization    = 0.359532 %
+  Global Horizontal Routing Utilization  = 0.492732 %
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
@@ -1532,10 +1554,10 @@ Router Utilization Summary
   Number of Node Overlaps             = 0
 
 Congestion Report
-North Dir 1x1 Area, Max Cong = 40.5405%, No Congested Regions.
-South Dir 1x1 Area, Max Cong = 71.1712%, No Congested Regions.
-East Dir 1x1 Area, Max Cong = 63.2353%, No Congested Regions.
-West Dir 1x1 Area, Max Cong = 47.0588%, No Congested Regions.
+North Dir 1x1 Area, Max Cong = 33.3333%, No Congested Regions.
+South Dir 1x1 Area, Max Cong = 57.6577%, No Congested Regions.
+East Dir 1x1 Area, Max Cong = 73.5294%, No Congested Regions.
+West Dir 1x1 Area, Max Cong = 38.2353%, No Congested Regions.
 
 ------------------------------
 Reporting congestion hotspots
@@ -1557,49 +1579,49 @@ Direction: West
 Congested clusters found at Level 0
 Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 0
 
-Phase 7 Route finalize | Checksum: a593c195
+Phase 7 Route finalize | Checksum: 13a98835d
 
-Time (s): cpu = 00:02:27 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:25 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 8 Verifying routed nets
 
  Verification completed successfully
-Phase 8 Verifying routed nets | Checksum: a593c195
+Phase 8 Verifying routed nets | Checksum: 13a98835d
 
-Time (s): cpu = 00:02:27 ; elapsed = 00:01:53 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:25 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 9 Depositing Routes
-Phase 9 Depositing Routes | Checksum: 17d1716a1
+Phase 9 Depositing Routes | Checksum: e3616828
 
-Time (s): cpu = 00:02:28 ; elapsed = 00:01:54 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:49 ; elapsed = 00:01:25 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Phase 10 Post Router Timing
-INFO: [Route 35-57] Estimated Timing Summary | WNS=-3.350 | TNS=-119.498| WHS=0.081  | THS=0.000  |
+INFO: [Route 35-57] Estimated Timing Summary | WNS=-3.531 | TNS=-124.978| WHS=0.036  | THS=0.000  |
 
 WARNING: [Route 35-328] Router estimated timing not met.
 Resolution: For a complete and accurate timing signoff, report_timing_summary must be run after route_design. Alternatively, route_design can be run with the -timing_summary option to enable a complete timing signoff at the end of route_design.
-Phase 10 Post Router Timing | Checksum: 17d1716a1
+Phase 10 Post Router Timing | Checksum: e3616828
 
-Time (s): cpu = 00:02:28 ; elapsed = 00:01:54 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:49 ; elapsed = 00:01:25 . Memory (MB): peak = 1816.137 ; gain = 87.266
 INFO: [Route 35-16] Router Completed Successfully
 
-Time (s): cpu = 00:02:28 ; elapsed = 00:01:54 . Memory (MB): peak = 1811.344 ; gain = 93.215
+Time (s): cpu = 00:01:49 ; elapsed = 00:01:25 . Memory (MB): peak = 1816.137 ; gain = 87.266
 
 Routing Is Done.
 INFO: [Common 17-83] Releasing license: Implementation
-18 Infos, 27 Warnings, 0 Critical Warnings and 0 Errors encountered.
+16 Infos, 27 Warnings, 0 Critical Warnings and 0 Errors encountered.
 route_design completed successfully
-route_design: Time (s): cpu = 00:02:31 ; elapsed = 00:01:55 . Memory (MB): peak = 1811.344 ; gain = 120.605
+route_design: Time (s): cpu = 00:01:52 ; elapsed = 00:01:26 . Memory (MB): peak = 1816.137 ; gain = 115.621
 INFO: [Common 17-600] The following parameters have non-default value.
 general.maxThreads
 # write_checkpoint -force [file join $outdir post_route.dcp]
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1811.344 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1816.137 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.503 . Memory (MB): peak = 1820.594 ; gain = 9.250
+Write XDEF Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.490 . Memory (MB): peak = 1823.262 ; gain = 7.125
 INFO: [Common 17-1381] The checkpoint 'D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/iexp_nodsp/post_route.dcp' has been generated.
 # report_utilization                 -file [file join $outdir util_route.rpt]
 # report_utilization -hierarchical   -file [file join $outdir util_route_hier.rpt]
@@ -1702,6 +1724,6 @@ WARNING: [Vivado 12-975] No timing paths matched 'get_timing_paths -setup -from 
 #     exit 1
 # }
 # puts "SYNTH_DONE wns=$wns whs=$whs int_wns=[expr {[llength $sp_int]>0 ? [get_property SLACK $sp_int] : {n/a}}] input_delay_missing=$nmiss"
-SYNTH_DONE wns=-3.351 whs=0.081 int_wns=-3.351 input_delay_missing=0
+SYNTH_DONE wns=-3.531 whs=0.036 int_wns=-3.531 input_delay_missing=0
 # write_verilog -force -mode funcsim [file join $outdir softmax_top_funcsim.v]
-INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 22:02:14 2026...
+INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 10:58:42 2026...

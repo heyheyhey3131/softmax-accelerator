@@ -1,0 +1,59 @@
+{
+ "variant": "v2_full_mask",
+ "generics": [
+  "EN_DIRECT_LUT=1",
+  "EN_ONLINE=2",
+  "USE_SEED_LUT=1",
+  "EN_MASK=1"
+ ],
+ "period_ns": 5.0,
+ "part": "xc7z020clg400-1",
+ "max_dsp": -1,
+ "io_delay_ns": 1.0,
+ "vivado_version": "2019.2",
+ "vivado_build": "2708876",
+ "started": "2026-12-07 11:05:32",
+ "finished": "2026-12-07 11:09:47",
+ "rc": 0,
+ "inputs": {
+  "rtl": {
+   "softmax_exp_iexp.v": "6ee894d9e16e000d4b50a27c1b7c121340e15d7662e1db49e06453dea1d3aa72",
+   "softmax_exp_lut.v": "fc2db990e91931eb6bf34e74a5ea90b85dbe8dfb6ca18248819a21fed58e266d",
+   "softmax_exp_lut_rom.v": "9e4b6d06533ab2007c473e2aa423c0472e1aaa313c26e18dcb87d5335dfb14aa",
+   "softmax_exp_pla.v": "1f54d49efe3fed20338dd2a2d275b10b67b7601989c0152f108dc7f2195cc61a",
+   "softmax_exp_unit.v": "e9f39015cc4858c9bf327a507ae2293241846c4cdc0946e738fd1700189ae5c6",
+   "softmax_in_buf.v": "fd4afc8de9fd2b7b380060655020c1c75a85145213e97869d189306c00caffbd",
+   "softmax_max.v": "eed6aec5ef8eb6b1cbc11863f38c88e07fbbbcc4b029d1770124f9f6afaa96d3",
+   "softmax_mul25.v": "c3c77d189aebe61d948dd85ebc6eac5221fc02fe57e8d6f15a2f562072a26db8",
+   "softmax_nat_rom.v": "4bdbbf85152dc1a255fc87ad1ebc54216e7dbd75bf3f20fa5f6515e0c4d007bc",
+   "softmax_online_acc.v": "4e6561bdba59598c2aaad673b721d9161aac0d010288d61fc3d9a277b632128d",
+   "softmax_online_nat.v": "299144e983830d2eaae959a45ed075f8330964052019cab49e5f592e048fa32e",
+   "softmax_out_fifo.v": "e0e5237945ae8a369e9cc6e888f42f757e125c4f6b2b11ff5c09d4406767541e",
+   "softmax_pla_rom.v": "8fe493fea9345c25becb56a2cfbcc84759d567b8660bce1e29eae8ce22d0e528",
+   "softmax_recip.v": "8eac55a5f7832db93e59e03c06ff13d4b940ffd59976265ee7f014326abc826d",
+   "softmax_recip_seed_rom.v": "015052d66fb9d11ec00a2fbb1658045436a65ab7e3ed540f79468d856d252137",
+   "softmax_requant.v": "7d6580faf460eef59efacedd8ab098fab5427e54472efbb8a9d34c5d2876be80",
+   "softmax_sub_clamp.v": "a72b8fa4b654348079bcf11fc992368a10b0eacb157b896b70e6cb8331eb2dca",
+   "softmax_top.v": "39e9549f18674950be1dbb3ecd7697df34c130e6dc84e2369221276e750f523e",
+   "softmax_top1.v": "ba217d484ff5c307a17fae6c60696b24a9b3cadb49b40d5688d657137f700f5c"
+  },
+  "rtl_digest": "6cd96e354343d0915b616bf3925ea299e3d4588071259df9f0063545f62f2618",
+  "synth_tcl": "adbb8188c6bcf59c5dc58cf578670e7d22c98ea62f42e67d5ff834be6da6379b"
+ },
+ "inputs_unchanged": true,
+ "outputs": {
+  "post_synth.dcp": "1e5c6a904b6b10c9908785b3a53b1f145fe85180af7aefe43d4dcb14ee9d6dd9",
+  "post_route.dcp": "f4044f622a14fdc72730b3cebcc461355305ea6b06fd4c537d3e08e6d86f2eab",
+  "softmax_top_funcsim.v": "46bc1d0bd1c1d37b38401e4f51602f72c2934f876d6dab450c9b6a0a122734a3",
+  "summary.txt": "d9fc21f352f8478cfcd0155a81f596d3d9aa0d2aaef381a330a1b9cb68e6a53d",
+  "constraints.xdc": "59fc1db345efe59bd6291b68228f7d74abd2794c904f89f1e16d4e61e7ef947c",
+  "timing_route.rpt": "4369075f9fb73d9a87bdfd64f437740303315cfc96a71e26e5e84d28adf198ae",
+  "timing_paths_reg2reg.rpt": "bc0941ec46f8b6c5c12a0c6f776cdbc50e969d31d42c1b7c7d4f3ea5a2fc9728",
+  "util_route.rpt": "67a4f12dec25baf6d2a8aae70ae57c33bba108f11e075cb1ac4b5f83dbda0060",
+  "util_route_hier.rpt": "94495291bcc74aae5dbdc7ab80dc3753fbf71017833ba296418d5f1ebae1b8fb",
+  "check_timing.rpt": "bb84866feda1e64b3d2794ed8eea94f01437335a7c0f3a75dc9cefbb5480b892",
+  "route_status.rpt": "cf9aa505f6ab109197343aa621259e6e42accfd5606464d4af8ce046c5af9ae8",
+  "power.rpt": "d3b32e1b9a0908e63270ed75b5d4a4b151ae67e8f4ff2a70821fb81cfecbd9f0",
+  "vivado.log": "5a614efe58a770ed7601ccaf3f2590d8e42fad2b8561d656a5104ef62b0742f7"
+ }
+}

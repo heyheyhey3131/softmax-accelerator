@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 21:58:23 2026
+| Date         : Mon Dec  7 10:53:55 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/pla_h0p5_nodsp/timing_synth.rpt
 | Design       : softmax_top
@@ -332,8 +332,8 @@ Sources:            { clk }
 
 Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
 Min Period        n/a     FDSE/C       n/a            1.000         5.000       4.000                FSM_onehot_state_reg[0]/C
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            1.250         2.500       1.250                u_in_buf/mem_reg_128_191_3_5/RAMC/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            1.250         2.500       1.250                u_in_buf/mem_reg_128_191_3_5/RAMC/CLK
+Low Pulse Width   Slow    RAMD64E/CLK  n/a            1.250         2.500       1.250                u_in_buf/mem_reg_128_191_3_5/RAMA/CLK
+High Pulse Width  Slow    RAMD64E/CLK  n/a            1.250         2.500       1.250                u_in_buf/mem_reg_128_191_3_5/RAMA/CLK
 
 
 

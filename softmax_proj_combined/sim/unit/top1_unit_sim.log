@@ -1,0 +1,19 @@
+# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_top1_unit --nolog -R -testplusarg "STIM=top1_unit.stim"
+# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\unit
+
+****** xsim v2019.2 (64-bit)
+  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_top1_unit/xsim_script.tcl
+# xsim {snap_top1_unit} -testplusarg STIM=top1_unit.stim -autoloadwcfg -runall
+Vivado Simulator 2019.2
+Time resolution is 1 ps
+run -all
+INFO top1 unit: tie-broken frames=2832, changed elements=37950
+SUMMARY top1_frames=4000 top1_elems=143851 top1_errs=0 argmax_errs=0 proto_errs=0
+RESULT: PASS
+$finish called at time : 1085357500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_top1.v" Line 124
+exit
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 10:29:02 2026...

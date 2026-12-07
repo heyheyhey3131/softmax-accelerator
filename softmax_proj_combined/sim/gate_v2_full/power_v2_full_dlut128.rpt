@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Sun Dec  6 22:42:59 2026
+| Date             : Mon Dec  7 11:42:40 2026
 | Host             : ILFONVTE running 64-bit major release  (build 9200)
 | Command          : report_power -file {D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_full\power_v2_full_dlut128.rpt}
 | Design           : softmax_top
@@ -54,14 +54,14 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.020 |        3 |       --- |             --- |
 | Slice Logic              |     0.002 |     2125 |       --- |             --- |
-|   LUT as Logic           |     0.001 |      984 |     53200 |            1.85 |
+|   LUT as Logic           |     0.001 |      980 |     53200 |            1.84 |
 |   LUT as Distributed RAM |    <0.001 |       56 |     17400 |            0.32 |
 |   CARRY4                 |    <0.001 |       73 |     13300 |            0.55 |
 |   Register               |    <0.001 |      782 |    106400 |            0.73 |
 |   F7/F8 Muxes            |    <0.001 |       21 |     53200 |            0.04 |
 |   LUT as Shift Register  |    <0.001 |        4 |     17400 |            0.02 |
 |   Others                 |     0.000 |       26 |       --- |             --- |
-| Signals                  |     0.002 |     1654 |       --- |             --- |
+| Signals                  |     0.002 |     1652 |       --- |             --- |
 | Block RAM                |    <0.001 |        1 |       140 |            0.71 |
 | DSPs                     |    <0.001 |        3 |       220 |            1.36 |
 | Static Power             |     0.103 |          |           |                 |

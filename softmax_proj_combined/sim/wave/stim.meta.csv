@@ -1,3 +1,3 @@
-id,kind,len,cfgn,mode,hcode,iters,flags,seed_lut
-0,wave,8,8,0,3,4,0,0
-1,wave,8,8,1,1,3,2,0
+id,kind,len,cfgn,mode,hcode,iters,flags,seed_lut,top1,t1_nfix,t1_umode
+0,wave,8,8,0,3,4,0,0,0,0,0
+1,wave,8,8,1,1,3,2,0,0,0,0

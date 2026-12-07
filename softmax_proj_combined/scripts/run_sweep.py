@@ -9,6 +9,7 @@ run_sweep.py —— 设计空间实验：h / iters 扫描表（含 v2 直查 LUT
 import argparse
 import csv
 import os
+import re
 import sys
 import time
 
@@ -155,10 +156,16 @@ def rtl_keypoints(n_trials):
     if not xsim_build(wd, "tb_softmax_top", srcs, "snap_top"):
         log("RTL keypoint build FAILED")
         return None
+    for stale in ("sim.log", "rtl_out.txt"):
+        if os.path.exists(os.path.join(wd, stale)):
+            os.remove(os.path.join(wd, stale))
     rc, sec, lp = xsim_run(wd, "snap_top", ["STIM=stim.txt", "OUT=rtl_out.txt"], "sim.log")
-    tb_pass = (rc == 0) and ("RESULT: PASS" in read_text(lp))
+    txt = read_text(lp) if os.path.exists(lp) else ""
+    m = re.search(r"^SUMMARY vectors=(\d+) ", txt, re.M)
+    tb_pass = (rc == 0) and bool(re.search(r"^RESULT: PASS", txt, re.M)) \
+        and not re.search(r"^(ERROR|MISMATCH)", txt, re.M) and bool(m) and int(m.group(1)) == w.count
     if not tb_pass:
-        log("RTL keypoint simulation FAILED (rc=%d)" % rc)
+        log("RTL keypoint simulation FAILED (rc=%d, TB vectors=%s, expected %d)" % (rc, m.group(1) if m else "?", w.count))
         return None
     rtl = {}
     with open(os.path.join(wd, "rtl_out.txt"), "r", encoding="ascii", errors="replace") as f:
@@ -166,6 +173,9 @@ def rtl_keypoints(n_trials):
             t = line.split()
             if t:
                 rtl[int(t[0])] = [int(v, 16) for v in t[1:]]
+    if len(rtl) != w.count:
+        log("RTL keypoint dump incomplete: %d of %d frames" % (len(rtl), w.count))
+        return None
     res = []
     for n, dist, cfg, first, cnt, q in plan:
         out_rtl = np.array([rtl[first + i] for i in range(cnt)], dtype=np.int64)
@@ -239,14 +249,16 @@ def main():
         tab.append([route_name(mode, hcode), it, seg_s, ROM_BITS[(mode, hcode)],
                     "%.5f" % r128["max_abs"], "%.5f" % r128["p99"], "%.5f" % mx, "%.2f" % (mx / LSB),
                     "%.5f" % p99, "%.5f" % mean, "%.2f%%" % (100 * t1),
-                    "是" if (mx <= LSB and (mode, hcode) != (0, 2)) else ("随机集内满足/反例超标" if (mode, hcode) == (0, 2) else "否"),
+                    "是" if (mx <= LSB and (mode, hcode) != (0, 2)) else ("扫描集内满足/定向反例超标" if (mode, hcode) == (0, 2) else "否"),
                     s.get("lut", "-"), s.get("ff", "-"), s.get("dsp", "-")])
         pts_rom.append((ROM_BITS[(mode, hcode)], mx, route_name(mode, hcode)))
         if s.get("lut"):
             bstr = ", %s BRAM" % s["bram_tile"] if float(s.get("bram_tile") or 0) > 0 else ""
             pts_lut.append((int(s["lut"]), mx, "%s\n(%s LUT, %s DSP%s)" % (route_name(mode, hcode), s["lut"], s["dsp"], bstr)))
-    md.append(md_table(["路线", "NR iters", "段数/表项", "ROM(bit)", "MAX(N=128,uni)", "P99(N=128,uni)", "MAX 全局最坏",
-                        "折合 LSB", "P99 全局最坏", "mean 全局最坏", "并列感知 top-1", "全域 MAX≤1 LSB", "LUT", "FF", "DSP"], tab))
+    md.append(md_table(["路线", "NR iters", "段数/表项", "ROM(bit)", "MAX(N=128,uni)", "P99(N=128,uni)", "MAX 扫描集最坏",
+                        "折合 LSB", "P99 扫描集最坏", "mean 扫描集最坏", "并列感知 top-1", "扫描集 MAX≤1 LSB", "LUT", "FF", "DSP"], tab))
+    md.append("“扫描集”指本节的固定种子随机向量 + 边界向量；它是有限样本，不代表全部合法输入"
+              "（`h=0.25` 即在扫描集内达标、在 6.5 的定向反例上超标）。\n")
     md.append("LUT/FF/DSP 为该路线独立综合（%s @200 MHz）后的整机资源，取自 results/synth_summary.csv。\n" % part_label)
 
     # ---------------------------------------------------------------- table B: iters sweep
@@ -406,8 +418,9 @@ def main():
         plt.close(fig)
 
     log("tables -> results/sweep_summary.md ; figures -> report/figs/fig_*.png")
-    if not a.no_rtl and (not kp or any(not r["bit_exact"] or not r["same_metrics"] for r in kp)):
-        log("RTL keypoint check failed")
+    n_kp = 2 * len(DISTS) * len(KEYPOINTS)
+    if not a.no_rtl and (not kp or len(kp) != n_kp or any(not r["bit_exact"] or not r["same_metrics"] for r in kp)):
+        log("RTL keypoint check failed (%s of %d groups)" % (len(kp) if kp else 0, n_kp))
         sys.exit(1)
 
 

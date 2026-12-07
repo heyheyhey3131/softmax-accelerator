@@ -9,6 +9,8 @@ gen_vectors.py —— 由 golden_model.py / golden_ext.py / golden_v2.py 生成�
     <len 个期望输出字节(hex)>
 注意：硬件 cfg_mode 为 2-bit（0=PLA, 1=i-exp, 2=Direct LUT, 3=online）；
 meta.csv 额外记录逻辑 mode（4=online_nat）与 seed_lut（0/1），供 Python 独立复核与分组统计。
+EN_TOP1=1 构建的期望输出取自 golden_top1.py（top1=1），meta.csv 同时记录被并列裁决改动的
+元素数 t1_nfix 与裁决模式 t1_umode（1=抬高最大项，0=压低并列项/无改动）。
 """
 import os
 
@@ -16,6 +18,7 @@ import numpy as np
 
 from common import SIM_DIR  # noqa: F401
 import golden_model as gm
+import golden_top1 as gt1
 import golden_v2 as g2
 import softmax_ref as ref
 
@@ -32,21 +35,24 @@ class StimWriter:
         self.path = path
         self.f = open(path, "w", encoding="ascii", newline="\n")
         self.m = open(os.path.splitext(path)[0] + ".meta.csv", "w", encoding="ascii", newline="\n")
-        self.m.write("id,kind,len,cfgn,mode,hcode,iters,flags,seed_lut\n")
+        self.m.write("id,kind,len,cfgn,mode,hcode,iters,flags,seed_lut,top1,t1_nfix,t1_umode\n")
         self.next_id = first_id
         self.count = 0
 
-    def add(self, kind, vec, mode, hcode, iters, flags=0, cfgn=None, use_seed_lut=False, mask=None):
+    def add(self, kind, vec, mode, hcode, iters, flags=0, cfgn=None, use_seed_lut=False, mask=None, top1=False):
         vec = np.asarray(vec, dtype=np.int64)
         n = len(vec)
         if cfgn is None:
             cfgn = n
+        m_arr = None
         if mask is not None:
             m_arr = np.asarray(mask, dtype=np.int64)
             flags = int(flags) | 8
+        if top1:
+            t = gt1.top1_trace(vec, mode, hcode, iters, use_seed_lut=use_seed_lut, mask=m_arr)
+        elif m_arr is not None:
             t = ref.masked_trace(vec, m_arr, mode=mode, hcode=hcode, iters=iters, use_seed_lut=use_seed_lut)
         else:
-            m_arr = None
             t = ref.softmax_trace(vec, mode, hcode, iters, use_seed_lut=use_seed_lut)
         hw_mode = 3 if mode == ref.MODE_ONLINE_NAT else mode
         self.f.write("%d %d %d %d %d %d %d %d %d %d\n" %
@@ -55,8 +61,9 @@ class StimWriter:
         self.f.write(" ".join("%02x" % int(v) for v in t["out"]) + "\n")
         if m_arr is not None:
             self.f.write(" ".join("%02x" % (1 if int(v) else 0) for v in m_arr) + "\n")
-        self.m.write("%d,%s,%d,%d,%d,%d,%d,%d,%d\n" %
-                     (self.next_id, kind, n, cfgn, mode, hcode, iters, flags, 1 if use_seed_lut else 0))
+        self.m.write("%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n" %
+                     (self.next_id, kind, n, cfgn, mode, hcode, iters, flags, 1 if use_seed_lut else 0,
+                      1 if top1 else 0, t["n_fix"] if top1 else 0, t["u_mode"] if top1 else 0))
         self.next_id += 1
         self.count += 1
 
@@ -65,19 +72,19 @@ class StimWriter:
         self.m.close()
 
 
-def add_cfg_block(w, rng, n, cfg, n_uniform, n_attn, stalled_boundary=False, use_seed_lut=False):
+def add_cfg_block(w, rng, n, cfg, n_uniform, n_attn, stalled_boundary=False, use_seed_lut=False, top1=False):
     mode, hcode, iters = cfg
     for name, v in ref.boundary_vectors(n):
-        w.add(name, v, mode, hcode, iters, 0, use_seed_lut=use_seed_lut)
+        w.add(name, v, mode, hcode, iters, 0, use_seed_lut=use_seed_lut, top1=top1)
     if stalled_boundary:
         for name, v in ref.boundary_vectors(n):
-            w.add(name, v, mode, hcode, iters, 3, use_seed_lut=use_seed_lut)
+            w.add(name, v, mode, hcode, iters, 3, use_seed_lut=use_seed_lut, top1=top1)
     for t in range(n_uniform):
         w.add("uniform", ref.random_vector(rng, n, "uniform"), mode, hcode, iters, STALL_PATTERN[t % 16],
-              use_seed_lut=use_seed_lut)
+              use_seed_lut=use_seed_lut, top1=top1)
     for t in range(n_attn):
         w.add("attn", ref.random_vector(rng, n, "attn"), mode, hcode, iters, STALL_PATTERN[(t + 8) % 16],
-              use_seed_lut=use_seed_lut)
+              use_seed_lut=use_seed_lut, top1=top1)
 
 
 def gen_main_group(path, n, trials_default, trials_other, first_id):
@@ -316,6 +323,153 @@ def gen_v2_mask_group(path, trials, first_id):
             w.add("mask_" + name, v, mode, 3, 2, 0, use_seed_lut=True, mask=m_half)
     w.close()
     return w.count
+
+
+# ----------------------------------------------------------------------------- strict top-1 (EN_TOP1=1)
+def add_top1_adversarial(w, mode, hcode, iters_list, use_seed_lut):
+    """Tie-collapse rows of golden_top1 + the v2 adversarial rows, every NR setting, once with stalls."""
+    for name, v in gt1.top1_adversarial_vectors() + g2.adversarial_vectors():
+        for it in iters_list:
+            w.add(name, v, mode, hcode, it, 0, use_seed_lut=use_seed_lut, top1=True)
+        w.add(name, v, mode, hcode, iters_list[-1], 3, use_seed_lut=use_seed_lut, top1=True)
+
+
+def add_near_tie(w, rng, n, cfg, count, use_seed_lut, kind="neartie"):
+    mode, hcode, iters = cfg
+    for t in range(count):
+        v = gt1.near_tie_vector(rng, n, 1 + t % 3)
+        if t % 8 == 5:
+            v = np.sort(v)                      # maximum arrives last
+        w.add(kind, v, mode, hcode, iters, STALL_PATTERN[t % 16], use_seed_lut=use_seed_lut, top1=True)
+
+
+def gen_top1_route_group(path, mode, seed_id, trials, first_id):
+    """EN_TOP1=1 on a single-route v2 build (Direct LUT or natural-base online, seed-LUT NR)."""
+    rng = np.random.default_rng([BASE_SEED, seed_id])
+    w = StimWriter(path, first_id)
+    add_top1_adversarial(w, mode, 3, (1, 2), True)
+    for n in V2_N_LIST:
+        for it in (1, 2):
+            tr = trials if it == 2 else max(20, trials // 2)
+            add_cfg_block(w, rng, n, (mode, 3, it), tr, tr, stalled_boundary=True, use_seed_lut=True, top1=True)
+            add_near_tie(w, rng, n, (mode, 3, it), tr, True)
+    for n in (1, 2, 3, 13, 100, 152, 236, 255):
+        for t in range(8):
+            w.add("len%d_neartie" % n, gt1.near_tie_vector(rng, n, 1 + t % 3), mode, 3, (1, 2)[t & 1],
+                  (0, 3)[t & 1], use_seed_lut=True, top1=True)
+    w.close()
+    return w.count
+
+
+def gen_top1_direct_group(path, trials, first_id):
+    return gen_top1_route_group(path, ref.MODE_DLUT, 20271, trials, first_id)
+
+
+def gen_top1_online_nat_group(path, trials, first_id):
+    return gen_top1_route_group(path, ref.MODE_ONLINE_NAT, 20272, trials, first_id)
+
+
+def gen_top1_full_mask_group(path, trials, first_id):
+    """EN_TOP1=1 on the v2 four-mode build with Attention Mask: runtime mode switching, masks that hide
+    the overall maximum, masked elements in front of the valid maximum, all-masked rows."""
+    rng = np.random.default_rng([BASE_SEED, 20273])
+    w = StimWriter(path, first_id)
+    cfgs = [(ref.MODE_PLA, 3, 2), (ref.MODE_IEXP, 1, 2), (ref.MODE_DLUT, 3, 1), (ref.MODE_DLUT, 3, 2),
+            (ref.MODE_ONLINE_NAT, 3, 1), (ref.MODE_ONLINE_NAT, 3, 2)]
+    for name, v in gt1.top1_adversarial_vectors():
+        n = len(v)
+        for mode, hc, it in ((ref.MODE_PLA, 3, 2), (ref.MODE_IEXP, 1, 2), (ref.MODE_DLUT, 3, 2),
+                             (ref.MODE_ONLINE_NAT, 3, 2)):
+            w.add(name, v, mode, hc, it, 0, use_seed_lut=True, top1=True)
+        m_hide = np.ones(n, dtype=np.int64); m_hide[int(np.argmax(v))] = 0      # hide the first maximum
+        m_alt = np.array([(i % 3) != 1 for i in range(n)], dtype=np.int64)
+        for mode in (ref.MODE_DLUT, ref.MODE_ONLINE_NAT):
+            w.add("mask_" + name, v, mode, 3, 2, 0, use_seed_lut=True, mask=m_hide, top1=True)
+            w.add("mask_" + name, v, mode, 3, 2, 3, use_seed_lut=True, mask=m_alt, top1=True)
+    n_rand = max(12, trials // 4)
+    for cfg in cfgs:
+        mode, hc, it = cfg
+        for n in V2_N_LIST:
+            w.add("mask_allzero", gt1.near_tie_vector(rng, n, 2), mode, hc, it, 0, use_seed_lut=True,
+                  mask=np.zeros(n, dtype=np.int64), top1=True)
+            v_hi = gt1.near_tie_vector(rng, n, 1)
+            m_hi = np.ones(n, dtype=np.int64)
+            v_hi[0] = 127; m_hi[0] = 0                  # masked value above every valid element
+            w.add("mask_hi_masked", v_hi, mode, hc, it, 0, use_seed_lut=True, mask=m_hi, top1=True)
+            for t in range(n_rand):
+                p_valid = (0.3, 0.6, 0.95)[t % 3]
+                mr = (rng.random(n) < p_valid).astype(np.int64)
+                if t % 2:
+                    v = gt1.near_tie_vector(rng, n, 1 + t % 3)
+                    kind = "mask_neartie"
+                else:
+                    v = ref.random_vector(rng, n, ("uniform", "attn")[(t // 2) & 1])
+                    kind = "mask_rand"
+                w.add(kind, v, mode, hc, it, STALL_PATTERN[t % 16], use_seed_lut=True, mask=mr, top1=True)
+            add_near_tie(w, rng, n, cfg, n_rand, True)
+    lens = [1, 8, 16, 49, 64, 128, 152, 236, 256]
+    for t in range(trials):
+        n = int(lens[rng.integers(0, len(lens))])
+        cfg = cfgs[int(rng.integers(0, len(cfgs)))]
+        v = gt1.near_tie_vector(rng, n, int(rng.integers(1, 4))) if t % 2 else ref.random_vector(rng, n, "attn")
+        w.add("mixed_neartie" if t % 2 else "mixed_attn", v, *cfg, flags=int(rng.integers(0, 4)),
+              use_seed_lut=True, top1=True)
+    w.close()
+    return w.count
+
+
+def gen_top1_legacy_group(path, trials, first_id):
+    """EN_TOP1=1 on the legacy build (PLA all h + i-exp + base-2 online, LOD NR incl. iters = 0..7):
+    strict top-1 must hold for every exp route and for any reciprocal accuracy."""
+    rng = np.random.default_rng([BASE_SEED, 20274])
+    w = StimWriter(path, first_id)
+    for name, v in gt1.top1_adversarial_vectors() + g2.adversarial_vectors():
+        for cfg in ((0, 3, 4), (0, 2, 4), (0, 1, 4), (0, 0, 4), (1, 1, 4), (3, 1, 4)):
+            w.add(name, v, *cfg, flags=0, top1=True)
+        w.add(name, v, 0, 3, 4, 3, top1=True)
+    for n in N_LIST:
+        add_cfg_block(w, rng, n, DEFAULT_CFG, trials, trials, stalled_boundary=True, top1=True)
+        add_near_tie(w, rng, n, DEFAULT_CFG, trials, False)
+        for cfg in ((0, 2, 4), (0, 1, 4), (0, 0, 4), (1, 1, 4), (3, 1, 4), (0, 3, 3), (0, 3, 2)):
+            add_cfg_block(w, rng, n, cfg, trials // 8, trials // 8, top1=True)
+            add_near_tie(w, rng, n, cfg, trials // 4, False)
+        for it in (0, 1, 5, 6, 7):
+            for mode, hc in ((0, 3), (1, 1), (3, 1)):
+                add_near_tie(w, rng, n, (mode, hc, it), max(4, trials // 40), False, kind="neartie_iters%d" % it)
+    w.close()
+    return w.count
+
+
+def gen_top1_unit(path, frames=4000):
+    """Unit stimulus for softmax_requant + softmax_top1 on arbitrary products (not only softmax rows).
+    Record: n m_idx en / n products (hex, 50 bit) / n expected codes (hex)."""
+    rng = np.random.default_rng([BASE_SEED, 4310])
+    cnt = 0
+    with open(path, "w", encoding="ascii", newline="\n") as f:
+        for t in range(frames):
+            n = int(rng.integers(1, 257)) if t % 5 == 0 else int(rng.integers(1, 24))
+            style = t % 4
+            if style == 0:                       # arbitrary, non-monotonic codes
+                p = rng.integers(0, 1 << int(rng.integers(30, 42)), n)
+            elif style == 1:                     # codes crowded around one small level
+                k = int(rng.integers(0, 12))
+                p = (k << 32) + rng.integers(0, 3 << 32, n)
+            elif style == 2:                     # softmax-like: e_q * r + 2^31
+                e = np.sort(rng.integers(0, 131072, n))
+                p = gt1.products(e[rng.permutation(n)], int(rng.integers(1, (1 << 24) + 1)))
+            else:                                # saturation and the 255 / 256 boundary
+                p = (int(rng.integers(250, 260)) << 32) + rng.integers(-(1 << 33), 1 << 33, n)
+            p = np.asarray(p, dtype=np.int64)
+            m_idx = int(rng.integers(0, n))
+            if style in (1, 2) and t % 3:        # make m the true maximum, as in the datapath
+                m_idx = int(np.argmax(p))
+            en = 0 if t % 17 == 3 else 1
+            out, _ = gt1.top1_fix_p(p, m_idx if en else None)
+            f.write("%d %d %d\n" % (n, m_idx, en))
+            f.write(" ".join("%013x" % int(v) for v in p) + "\n")
+            f.write(" ".join("%02x" % int(v) for v in out) + "\n")
+            cnt += 1
+    return cnt
 
 
 def gen_exp_unit(path):

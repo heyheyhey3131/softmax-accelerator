@@ -7,9 +7,15 @@ run_synth.py —— 一条命令跑 Vivado 综合 + 实现（OOC），分列接�
   python scripts/run_synth.py --all           # 全部变体（含 Fmax 探索、禁 DSP、v2 250MHz 验证）
   python scripts/run_synth.py --only v2_direct_seed2,v2_online_nat
   python scripts/run_synth.py --collect       # 不跑工具，只重新汇总 syn/*/ 的报告
+
+每个变体在 syn/<variant>/build_manifest.json 记录：综合读入的全部 rtl/*.v 与 synth.tcl 的 SHA-256
+（启动 Vivado 前采集、结束后复核未变）、generics/器件/约束、vivado.log 工具头中的真实版本与 build 号、
+以及 post_synth/post_route DCP、功能网表与各报告的 SHA-256。
+频率口径：只对全部检查通过（MET）的变体给出“保证频率”（= 约束频率）；违例变体不给任何 Fmax。
 """
 import argparse
 import csv
+import json
 import os
 import re
 import sys
@@ -17,10 +23,14 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import FPGA_PART, RES_DIR, ROOT, SYN_DIR, VIVADO_VER, md_table, part_family, read_text, run_cmd, tool
+from common import (FPGA_PART, RES_DIR, ROOT, RTL_DIR, SYN_DIR, digest_of, log_tool_version, md_table, part_family,
+                    read_text, run_cmd, sha256_dir, sha256_file, tool, vivado_version)
 
 PART = FPGA_PART
 IO_DELAY_FRAC = 0.2
+MANIFEST_OUTPUTS = ("post_synth.dcp", "post_route.dcp", "softmax_top_funcsim.v", "summary.txt", "constraints.xdc",
+                    "timing_route.rpt", "timing_paths_reg2reg.rpt", "util_route.rpt", "util_route_hier.rpt",
+                    "check_timing.rpt", "route_status.rpt", "power.rpt", "vivado.log")
 
 # name -> (period_ns, generics, max_dsp, description)
 VARIANTS = {
@@ -54,6 +64,15 @@ VARIANTS = {
                            "v2 直查两遍版 250 MHz 验证（4.0 ns）"),
     "v2_online_nat_p4p0": (4.0, ["FIX_MODE=3", "EN_ONLINE=2", "USE_SEED_LUT=1"], -1,
                            "v2 自然底单遍版 250 MHz 验证（4.0 ns）"),
+    # ---- 严格 top-1 保持构建（EN_TOP1=1：先导元素 + softmax_top1 并列裁决级）
+    "v2_direct_top1":     (5.0, ["FIX_MODE=2", "USE_SEED_LUT=1", "EN_TOP1=1"], -1,
+                           "v2 直查两遍版 + 严格 top-1 并列裁决（EN_TOP1=1）"),
+    "v2_online_nat_top1": (5.0, ["FIX_MODE=3", "EN_ONLINE=2", "USE_SEED_LUT=1", "EN_TOP1=1"], -1,
+                           "v2 自然底单遍版 + 严格 top-1 并列裁决（EN_TOP1=1）"),
+    "full_top1":          (5.0, ["EN_TOP1=1"], -1,
+                           "基线主设计 + 严格 top-1 并列裁决（EN_TOP1=1）"),
+    "v2_full_mask_top1":  (5.0, ["EN_DIRECT_LUT=1", "EN_ONLINE=2", "USE_SEED_LUT=1", "EN_MASK=1", "EN_TOP1=1"], -1,
+                           "v2 全可配置版 + Attention Mask + 严格 top-1 并列裁决"),
 }
 
 START_STAGGER_S = 25
@@ -62,7 +81,8 @@ _last_start = [0.0]
 
 DEFAULT_SET = ["full", "pla_h1", "pla_h0p5", "pla_h0p25", "pla_h0p125", "iexp",
                "v2_direct_seed2", "v2_direct_mask", "v2_online_nat", "v2_online_nat_mask",
-               "v2_full", "v2_full_mask"]
+               "v2_full", "v2_full_mask",
+               "v2_direct_top1", "v2_online_nat_top1", "full_top1", "v2_full_mask_top1"]
 MUST_MET = set(DEFAULT_SET + ["full_online"])
 
 
@@ -70,10 +90,35 @@ def log(msg):
     print("[synth %s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
+def synth_inputs():
+    """Everything scripts/synth.tcl reads: every rtl/*.v (it globs the directory) and the Tcl itself."""
+    rtl = sha256_dir(RTL_DIR, (".v",))
+    return dict(rtl=rtl, rtl_digest=digest_of(rtl),
+                synth_tcl=sha256_file(os.path.join(ROOT, "scripts", "synth.tcl")))
+
+
+def write_build_manifest(name, inputs, started, rc):
+    period, generics, max_dsp, _ = VARIANTS[name]
+    outdir = os.path.join(SYN_DIR, name)
+    ver, build = log_tool_version(os.path.join(outdir, "vivado.log"))
+    man = dict(variant=name, generics=generics, period_ns=period, part=PART, max_dsp=max_dsp,
+               io_delay_ns=round(IO_DELAY_FRAC * period, 3), vivado_version=ver, vivado_build=build,
+               started=started, finished=time.strftime("%Y-%m-%d %H:%M:%S"), rc=rc,
+               inputs=inputs, inputs_unchanged=(synth_inputs() == inputs),
+               outputs={f: sha256_file(os.path.join(outdir, f)) for f in MANIFEST_OUTPUTS
+                        if os.path.exists(os.path.join(outdir, f))})
+    with open(os.path.join(outdir, "build_manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(man, f, indent=1, ensure_ascii=False)
+    return man
+
+
 def run_variant(name):
     period, generics, max_dsp, _ = VARIANTS[name]
     outdir = os.path.join(SYN_DIR, name)
     os.makedirs(outdir, exist_ok=True)
+    stale = os.path.join(outdir, "build_manifest.json")
+    if os.path.exists(stale):
+        os.remove(stale)
     cmd = [tool("vivado"), "-mode", "batch", "-nojournal", "-log", os.path.join(outdir, "vivado.log"),
            "-source", os.path.join(ROOT, "scripts", "synth.tcl"),
            "-tclargs", outdir, str(period), PART, str(max_dsp), "%.3f" % (IO_DELAY_FRAC * period)] + generics
@@ -85,6 +130,8 @@ def run_variant(name):
             _last_start[0] = time.time()
         if os.path.exists(os.path.join(outdir, "summary.txt")):
             os.remove(os.path.join(outdir, "summary.txt"))
+        inputs = synth_inputs()
+        started = time.strftime("%Y-%m-%d %H:%M:%S")
         rc, sec = run_cmd(cmd, outdir, os.path.join(outdir, "run_stdout.log"))
         vl = read_text(os.path.join(outdir, "vivado.log")) if os.path.exists(os.path.join(outdir, "vivado.log")) else ""
         if re.search(r"Designutils 20-1307", vl) or re.search(r"^ERROR:", vl, re.M):
@@ -96,6 +143,11 @@ def run_variant(name):
             miss = kv.get("input_delay_missing")
             if miss is None or miss != "0":
                 log("%-18s input_delay_missing=%s (must be 0)" % (name, miss))
+                rc = 1
+        if rc == 0 and os.path.exists(sp):
+            man = write_build_manifest(name, inputs, started, rc)
+            if not man["inputs_unchanged"]:
+                log("%-18s RTL / synth.tcl changed while Vivado was running" % name)
                 rc = 1
         log("%-18s finished rc=%d in %.0fs%s" % (name, rc, sec, "" if attempt == 1 else " (retry)"))
         if rc == 0 and os.path.exists(sp):
@@ -145,22 +197,18 @@ def collect(name):
     # Internal reg-to-reg timing (separated from OOC I/O boundary)
     if "int_wns_ns" in kv:
         r["int_wns_ns"] = float(kv["int_wns_ns"])
-        r["int_fmax_mhz"] = (1000.0 / (r["period_ns"] - r["int_wns_ns"])) if r["int_wns_ns"] >= 0 else ""
         r["int_logic_levels"] = kv.get("int_logic_levels", "")
         r["int_from"] = kv.get("int_startpoint", "")
         r["int_to"] = kv.get("int_endpoint", "")
         r["int_datapath_delay"] = kv.get("int_datapath_delay", "")
     else:
         r["int_wns_ns"] = ""
-        r["int_fmax_mhz"] = ""
         r["int_logic_levels"] = ""
         r["int_from"] = ""
         r["int_to"] = ""
         r["int_datapath_delay"] = ""
     r["in2reg_wns_ns"] = float(kv["in2reg_wns_ns"]) if "in2reg_wns_ns" in kv else ""
     r["reg2out_wns_ns"] = float(kv["reg2out_wns_ns"]) if "reg2out_wns_ns" in kv else ""
-    r["fmax_mhz"] = (1000.0 / (r["period_ns"] - r["wns_ns"])) if r["wns_ns"] >= 0 else ""
-    r["fmax_met_mhz"] = (1000.0 / r["period_ns"]) if r["wns_ns"] >= 0 else ""
     u = read_text(os.path.join(outdir, "util_route.rpt"))
     num = r"\|\s*([\d,]+)\s*\|"
     r["lut"] = grab(r"\|\s*Slice LUTs\s*" + num, u, int)
@@ -197,43 +245,73 @@ def collect(name):
     r["constraint_ok"] = (r["in_delay_missing"] == "0" and r["out_delay_missing"] == 0
                           and r["crit_warnings"] == 0 and r["errors"] == 0
                           and "Designutils 20-1307" not in vl)
-    r["ok"] = (r["wns_ns"] >= 0 and r["whs_ns"] >= 0 and r["errors"] == 0 and r["constraint_ok"])
+    rs = read_text(os.path.join(outdir, "route_status.rpt")) if os.path.exists(os.path.join(outdir, "route_status.rpt")) else ""
+    r["route_errors"] = grab(r"# of nets with routing errors\.*\s*:\s*(\d+)", rs, int, -1)
+    r["ok"] = (r["wns_ns"] >= 0 and r["whs_ns"] >= 0 and r["fail_endpoints"] == 0 and r["errors"] == 0
+               and r["constraint_ok"] and r["route_errors"] == 0)
+    # Frequency is reported for MET variants only: the guaranteed value is the constraint itself.
+    # The internal reg-to-reg figure is an estimate from the slack of that run, never a guarantee;
+    # a violated variant gets no Fmax of any kind (the OOC I/O budget scales with the period).
+    r["fmax_met_mhz"] = (1000.0 / r["period_ns"]) if r["ok"] else ""
+    r["int_fmax_est_mhz"] = (1000.0 / (r["period_ns"] - r["int_wns_ns"])) if (r["ok"] and r["int_wns_ns"] != "") else ""
+    # provenance: tool banner of this run + hashes recorded by run_variant()
+    r["vivado_ver"], r["vivado_build"] = log_tool_version(os.path.join(outdir, "vivado.log"))
+    mp = os.path.join(outdir, "build_manifest.json")
+    man = {}
+    if os.path.exists(mp):
+        with open(mp, "r", encoding="utf-8") as f:
+            man = json.load(f)
+    outs = man.get("outputs", {})
+    r["built_at"] = man.get("finished", "")
+    r["rtl_digest"] = man.get("inputs", {}).get("rtl_digest", "")
+    r["dcp_sha256"] = outs.get("post_route.dcp", "")
+    r["netlist_sha256"] = outs.get("softmax_top_funcsim.v", "")
+    r["manifest_ok"] = bool(man) and man.get("inputs_unchanged") is True and all(
+        os.path.exists(os.path.join(outdir, f)) and sha256_file(os.path.join(outdir, f)) == h
+        for f, h in outs.items()) and "post_route.dcp" in outs and "softmax_top_funcsim.v" in outs
     return r
+
 
 
 def write_summary(rows):
     os.makedirs(RES_DIR, exist_ok=True)
     keys = ["variant", "desc", "part", "generics", "max_dsp", "period_ns",
-            "wns_ns", "whs_ns", "int_wns_ns", "int_fmax_mhz", "int_logic_levels", "int_datapath_delay",
+            "wns_ns", "whs_ns", "int_wns_ns", "int_logic_levels", "int_datapath_delay",
             "int_from", "int_to", "in2reg_wns_ns", "reg2out_wns_ns",
             "fail_endpoints", "out_fail_endpoints", "int_fail_endpoints", "in2reg_fail_endpoints", "non_out_fail_endpoints",
-            "fmax_mhz", "fmax_met_mhz", "lut", "lut_logic", "lut_mem", "ff", "dsp", "bram_tile", "f7", "f8", "carry4", "slice",
+            "fmax_met_mhz", "int_fmax_est_mhz", "lut", "lut_logic", "lut_mem", "ff", "dsp", "bram_tile", "f7", "f8",
+            "carry4", "slice",
             "p_total_w", "p_dynamic_w", "p_static_w", "p_confidence", "wns_logic_levels", "wns_from", "wns_to",
-            "crit_warnings", "errors", "in_delay_missing", "out_delay_missing", "constraint_ok", "ok"]
+            "crit_warnings", "errors", "route_errors", "in_delay_missing", "out_delay_missing", "constraint_ok", "ok",
+            "vivado_ver", "vivado_build", "built_at", "rtl_digest", "dcp_sha256", "netlist_sha256", "manifest_ok"]
     with open(os.path.join(RES_DIR, "synth_summary.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         wr.writeheader()
         for r in rows:
             wr.writerow(r)
     part_used = rows[0].get("part", PART) if rows else PART
+    tools = sorted({"%s (SW Build %s)" % (r.get("vivado_ver"), r.get("vivado_build")) for r in rows if "wns_ns" in r})
 
     def f_opt(v, fmt="%.3f"):
         return "—" if v == "" or v is None else fmt % float(v)
 
     md = ["# 综合/实现汇总（自动生成：scripts/run_synth.py）\n",
-          "器件 `%s`（%s），Vivado %s，out-of-context（OOC）综合 + 布局布线。"
+          "器件 `%s`（%s），Vivado %s（版本与 build 号取自各变体 `vivado.log` 的工具头），out-of-context（OOC）综合 + 布局布线。"
           "非时钟输入建立时间与全部输出的外部延迟预算 = 时钟周期的 %d%%；输入 hold 设 `set_false_path -hold` 仅作 OOC 阶段豁免（系统集成至共享时钟树后须重签 I/O Hold）。"
-          "下表将 **OOC 全接口 WNS** 与 **布线后片内 `reg-to-reg` WNS** 分列，并拆分总违例端点与非输出违例端点；"
-          "严格遵循 P0-2 口径：因外部 I/O 预算随周期按 20%% 联动，**不对任何违例变体用 `1/(T-WNS)` 外推 Fmax**，仅对时序收敛（MET）变体给出实测通过频点与片内估算值。\n"
-          % (part_used, part_family(part_used), VIVADO_VER, int(100 * IO_DELAY_FRAC)),
-          md_table(["变体", "约束(ns)", "通过频点(MHz)", "OOC WNS(ns)", "WHS(ns)", "片内 reg2reg WNS(ns)", "片内估算 Fmax(MHz)",
+          "下表将 **OOC 全接口 WNS** 与 **布线后片内 `reg-to-reg` WNS** 分列，并拆分总违例端点与非输出违例端点。"
+          "频率口径：**保证频率只对时序收敛（MET）变体给出，且就是该变体的约束频率**；"
+          "“片内裕量折算”是 `1000/(T−片内WNS)` 的估算值，仅供参考、不是保证频率；"
+          "因外部 I/O 预算随周期按 20%% 联动，**违例（VIOLATED）变体不给出任何 Fmax**。\n"
+          % (part_used, part_family(part_used), " / ".join(tools), int(100 * IO_DELAY_FRAC)),
+          md_table(["变体", "约束(ns)", "保证频率(MHz，仅 MET)", "OOC WNS(ns)", "WHS(ns)", "片内 reg2reg WNS(ns)",
+                    "片内裕量折算(MHz，估算非保证)",
                     "违例端点(总/非输出)", "输入delay缺失", "LUT", "其中LUTRAM", "FF", "DSP", "BRAM",
                     "总功耗(W)", "动态(W)", "时序"],
                    [[r["variant"], r.get("period_ns"),
-                     f_opt(r.get("fmax_met_mhz") if r["ok"] else "", "%.1f"),
+                     f_opt(r.get("fmax_met_mhz"), "%.1f"),
                      "%+.3f" % r["wns_ns"], "%+.3f" % r["whs_ns"],
                      f_opt(r.get("int_wns_ns"), "%+.3f"),
-                     f_opt(r.get("int_fmax_mhz") if r["ok"] else "", "%.1f"),
+                     f_opt(r.get("int_fmax_est_mhz"), "%.1f"),
                      "%d / %d" % (r["fail_endpoints"], r["non_out_fail_endpoints"]),
                      r.get("in_delay_missing", "n/a"),
                      r["lut"], r["lut_mem"], r["ff"], r["dsp"], r["bram_tile"],
@@ -263,7 +341,9 @@ def main():
             sys.exit("unknown variant: " + n)
     rcs = {}
     if not a.collect:
-        log("part=%s vivado=%s running %s (%d parallel jobs)" % (PART, VIVADO_VER, names, a.jobs))
+        ver, build = vivado_version()
+        log("part=%s vivado=%s (SW Build %s, from `vivado -version`) running %s (%d parallel jobs)" % (
+            PART, ver, build, names, a.jobs))
         with ThreadPoolExecutor(max_workers=a.jobs) as ex:
             for name, rc, sec in ex.map(run_variant, names):
                 rcs[name] = rc
@@ -284,14 +364,26 @@ def main():
     if bad_rc:
         log("FAILED variants (non-zero rc or input-delay check): %s" % bad_rc)
         bad = True
-    unconstrained = [r["variant"] for r in rows if r["variant"] in names and not r.get("constraint_ok")]
-    if unconstrained and not a.collect:
-        log("FAILED variants (input/output delay or CRITICAL WARNING): %s" % unconstrained)
+    sel = [r for r in rows if r["variant"] in names and "wns_ns" in r]
+    unconstrained = [r["variant"] for r in sel if not r.get("constraint_ok")]
+    if unconstrained:
+        log("FAILED variants (input/output delay, ERROR or CRITICAL WARNING): %s" % unconstrained)
         bad = True
-    slack_bad = [r["variant"] for r in rows if r["variant"] in names and r["variant"] in MUST_MET
-                 and "wns_ns" in r and (r["wns_ns"] < 0 or r["whs_ns"] < 0 or int(r["fail_endpoints"]) > 0)]
-    if slack_bad and not a.collect:
+    slack_bad = [r["variant"] for r in sel if r["variant"] in MUST_MET and not r["ok"]]
+    if slack_bad:
         log("FAILED variants (must-meet timing): %s" % slack_bad)
+        bad = True
+    no_manifest = [r["variant"] for r in sel if not r["manifest_ok"]]
+    if no_manifest:
+        log("FAILED variants (build_manifest.json missing or not matching the files in syn/): %s" % no_manifest)
+        bad = True
+    tools = sorted({(r["vivado_ver"], r["vivado_build"], r.get("part")) for r in sel})
+    if len(tools) != 1 or tools[0][0] is None:
+        log("FAILED: tool banner / part not unique across variants: %s" % tools)
+        bad = True
+    digests = sorted({r["rtl_digest"] for r in sel})
+    if len(digests) != 1:
+        log("FAILED: variants were built from different RTL snapshots: %s" % digests)
         bad = True
     log("summary -> results/synth_summary.md")
     sys.exit(1 if bad else 0)

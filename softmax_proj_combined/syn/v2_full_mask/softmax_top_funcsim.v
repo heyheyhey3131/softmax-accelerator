@@ -1,7 +1,7 @@
 // Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-// Date        : Sun Dec  6 22:15:02 2026
+// Date        : Mon Dec  7 11:09:46 2026
 // Host        : ILFONVTE running 64-bit major release  (build 9200)
 // Command     : write_verilog -force -mode funcsim
 //               D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_full_mask/softmax_top_funcsim.v
@@ -22,6 +22,8 @@ module softmax_exp_iexp
     vld_5,
     vld_6,
     vld_7,
+    vld_o,
+    iexp_e,
     zero_1,
     zero_2,
     zero_3,
@@ -30,19 +32,8 @@ module softmax_exp_iexp
     zero_6,
     zero_7,
     zero_8,
-    \mode_full_q_reg[1] ,
-    \mode_full_q_reg[1]_0 ,
-    \mode_full_q_reg[1]_1 ,
-    \mode_full_q_reg[1]_2 ,
-    \acc_reg[19] ,
-    \acc_reg[23] ,
-    \acc_reg[24] ,
-    p_2_out,
-    mv0,
-    acc0,
     \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ,
     \ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ,
-    \mode_full_q_reg[1]_3 ,
     last_o_reg_0,
     clk,
     last_10,
@@ -58,40 +49,9 @@ module softmax_exp_iexp
     zero_6_reg_0,
     zero_7_reg_0,
     zero_8_reg_0,
-    out,
-    \c1_reg[0] ,
-    \c1_reg[16] ,
-    \acc_reg[0] ,
-    dlut_last,
-    pla_last,
-    nat_e_last,
-    \acc_reg[0]_0 ,
-    dlut_vld,
-    pla_vld,
-    nat_e_vld,
-    DOPADOP,
-    \c1_reg[16]_0 ,
-    DOADO,
-    \c1_reg[15] ,
-    \c1_reg[14] ,
-    \c1_reg[13] ,
-    \c1_reg[12] ,
-    \c1_reg[11] ,
-    \c1_reg[10] ,
-    \c1_reg[9] ,
-    \c1_reg[8] ,
-    \c1_reg[7] ,
-    \c1_reg[6] ,
-    \c1_reg[5] ,
-    \c1_reg[4] ,
-    \c1_reg[3] ,
-    \c1_reg[2] ,
-    \c1_reg[1] ,
-    \c1_reg[0]_0 ,
     CO,
     \mv_reg[3] ,
     \ml_reg[3] ,
-    \c1_reg[16]_1 ,
     \rem_1_reg[10]_0 ,
     \rem_2_reg[8]_0 ,
     \z_3_reg[4]_0 ,
@@ -109,6 +69,8 @@ module softmax_exp_iexp
   output vld_5;
   output vld_6;
   output vld_7;
+  output vld_o;
+  output [16:0]iexp_e;
   output zero_1;
   output zero_2;
   output zero_3;
@@ -117,19 +79,8 @@ module softmax_exp_iexp
   output zero_6;
   output zero_7;
   output zero_8;
-  output [3:0]\mode_full_q_reg[1] ;
-  output [3:0]\mode_full_q_reg[1]_0 ;
-  output [3:0]\mode_full_q_reg[1]_1 ;
-  output [3:0]\mode_full_q_reg[1]_2 ;
-  output [3:0]\acc_reg[19] ;
-  output [3:0]\acc_reg[23] ;
-  output [0:0]\acc_reg[24] ;
-  output [0:0]p_2_out;
-  output mv0;
-  output acc0;
   output \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   output \ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
-  output [16:0]\mode_full_q_reg[1]_3 ;
   input last_o_reg_0;
   input clk;
   input last_10;
@@ -145,40 +96,9 @@ module softmax_exp_iexp
   input zero_6_reg_0;
   input zero_7_reg_0;
   input zero_8_reg_0;
-  input [24:0]out;
-  input [1:0]\c1_reg[0] ;
-  input [16:0]\c1_reg[16] ;
-  input \acc_reg[0] ;
-  input dlut_last;
-  input pla_last;
-  input nat_e_last;
-  input [1:0]\acc_reg[0]_0 ;
-  input dlut_vld;
-  input pla_vld;
-  input nat_e_vld;
-  input [0:0]DOPADOP;
-  input \c1_reg[16]_0 ;
-  input [15:0]DOADO;
-  input \c1_reg[15] ;
-  input \c1_reg[14] ;
-  input \c1_reg[13] ;
-  input \c1_reg[12] ;
-  input \c1_reg[11] ;
-  input \c1_reg[10] ;
-  input \c1_reg[9] ;
-  input \c1_reg[8] ;
-  input \c1_reg[7] ;
-  input \c1_reg[6] ;
-  input \c1_reg[5] ;
-  input \c1_reg[4] ;
-  input \c1_reg[3] ;
-  input \c1_reg[2] ;
-  input \c1_reg[1] ;
-  input \c1_reg[0]_0 ;
   input [0:0]CO;
   input \mv_reg[3] ;
   input \ml_reg[3] ;
-  input [16:0]\c1_reg[16]_1 ;
   input [6:0]\rem_1_reg[10]_0 ;
   input [0:0]\rem_2_reg[8]_0 ;
   input [0:0]\z_3_reg[4]_0 ;
@@ -190,79 +110,9 @@ module softmax_exp_iexp
 
   wire [0:0]CO;
   wire [0:0]D;
-  wire [15:0]DOADO;
-  wire [0:0]DOPADOP;
   wire [0:0]E;
-  wire acc0;
-  wire \acc[0]_i_10_n_0 ;
-  wire \acc[0]_i_11_n_0 ;
-  wire \acc[0]_i_8_n_0 ;
-  wire \acc[0]_i_9_n_0 ;
-  wire \acc[12]_i_6_n_0 ;
-  wire \acc[12]_i_7_n_0 ;
-  wire \acc[12]_i_8_n_0 ;
-  wire \acc[12]_i_9_n_0 ;
-  wire \acc[16]_i_3_n_0 ;
-  wire \acc[4]_i_6_n_0 ;
-  wire \acc[4]_i_7_n_0 ;
-  wire \acc[4]_i_8_n_0 ;
-  wire \acc[4]_i_9_n_0 ;
-  wire \acc[8]_i_6_n_0 ;
-  wire \acc[8]_i_7_n_0 ;
-  wire \acc[8]_i_8_n_0 ;
-  wire \acc[8]_i_9_n_0 ;
-  wire \acc_reg[0] ;
-  wire [1:0]\acc_reg[0]_0 ;
-  wire \acc_reg[0]_i_2_n_0 ;
-  wire \acc_reg[12]_i_1_n_0 ;
-  wire \acc_reg[16]_i_1_n_0 ;
-  wire [3:0]\acc_reg[19] ;
-  wire \acc_reg[20]_i_1_n_0 ;
-  wire [3:0]\acc_reg[23] ;
-  wire [0:0]\acc_reg[24] ;
-  wire \acc_reg[4]_i_1_n_0 ;
-  wire \acc_reg[8]_i_1_n_0 ;
-  wire \c1[0]_i_2_n_0 ;
-  wire \c1[10]_i_2_n_0 ;
-  wire \c1[11]_i_2_n_0 ;
-  wire \c1[12]_i_2_n_0 ;
-  wire \c1[13]_i_2_n_0 ;
-  wire \c1[14]_i_2_n_0 ;
-  wire \c1[15]_i_2_n_0 ;
-  wire \c1[16]_i_2_n_0 ;
-  wire \c1[1]_i_2_n_0 ;
-  wire \c1[2]_i_2_n_0 ;
-  wire \c1[3]_i_2_n_0 ;
-  wire \c1[4]_i_2_n_0 ;
-  wire \c1[5]_i_2_n_0 ;
-  wire \c1[6]_i_2_n_0 ;
-  wire \c1[7]_i_2_n_0 ;
-  wire \c1[8]_i_2_n_0 ;
-  wire \c1[9]_i_2_n_0 ;
-  wire [1:0]\c1_reg[0] ;
-  wire \c1_reg[0]_0 ;
-  wire \c1_reg[10] ;
-  wire \c1_reg[11] ;
-  wire \c1_reg[12] ;
-  wire \c1_reg[13] ;
-  wire \c1_reg[14] ;
-  wire \c1_reg[15] ;
-  wire [16:0]\c1_reg[16] ;
-  wire \c1_reg[16]_0 ;
-  wire [16:0]\c1_reg[16]_1 ;
-  wire \c1_reg[1] ;
-  wire \c1_reg[2] ;
-  wire \c1_reg[3] ;
-  wire \c1_reg[4] ;
-  wire \c1_reg[5] ;
-  wire \c1_reg[6] ;
-  wire \c1_reg[7] ;
-  wire \c1_reg[8] ;
-  wire \c1_reg[9] ;
   wire clk;
   wire [9:9]d3;
-  wire dlut_last;
-  wire dlut_vld;
   wire \e_q[14]_i_1_n_0 ;
   wire \e_q[15]_i_1__0_n_0 ;
   wire \e_q[16]_i_1_n_0 ;
@@ -311,8 +161,6 @@ module softmax_exp_iexp
   wire \hl_4_reg[8]_i_1_n_3 ;
   wire [16:0]iexp_e;
   wire iexp_last;
-  wire iexp_vld;
-  wire [16:0]in;
   wire [16:16]l_7;
   wire \l_7[11]_i_2_n_0 ;
   wire \l_7[11]_i_3_n_0 ;
@@ -379,17 +227,8 @@ module softmax_exp_iexp
   wire \ls_8[9]_i_1_n_0 ;
   wire \ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   wire \ml_reg[3] ;
-  wire [3:0]\mode_full_q_reg[1] ;
-  wire [3:0]\mode_full_q_reg[1]_0 ;
-  wire [3:0]\mode_full_q_reg[1]_1 ;
-  wire [3:0]\mode_full_q_reg[1]_2 ;
-  wire [16:0]\mode_full_q_reg[1]_3 ;
-  wire mv0;
   wire \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   wire \mv_reg[3] ;
-  wire nat_e_last;
-  wire nat_e_vld;
-  wire [24:0]out;
   wire ovf_8;
   wire ovf_80;
   wire ovf_82;
@@ -399,9 +238,6 @@ module softmax_exp_iexp
   wire ovf_8_i_7_n_0;
   wire [16:0]p_0_in;
   wire [14:0]p_1_in;
-  wire [0:0]p_2_out;
-  wire pla_last;
-  wire pla_vld;
   wire \rem_1[3]_i_1_n_0 ;
   wire [6:0]\rem_1_reg[10]_0 ;
   wire \rem_1_reg_n_0_[10] ;
@@ -593,6 +429,7 @@ module softmax_exp_iexp
   wire vld_7;
   wire vld_8;
   wire vld_i00_out;
+  wire vld_o;
   wire [1:1]z_1;
   wire [3:0]z_2;
   wire \z_2[0]_i_1_n_0 ;
@@ -625,14 +462,6 @@ module softmax_exp_iexp
   wire zero_8;
   wire zero_8_reg_0;
   wire [1:0]zf_8;
-  wire [2:0]\NLW_acc_reg[0]_i_2_CO_UNCONNECTED ;
-  wire [2:0]\NLW_acc_reg[12]_i_1_CO_UNCONNECTED ;
-  wire [2:0]\NLW_acc_reg[16]_i_1_CO_UNCONNECTED ;
-  wire [2:0]\NLW_acc_reg[20]_i_1_CO_UNCONNECTED ;
-  wire [3:0]\NLW_acc_reg[24]_i_1_CO_UNCONNECTED ;
-  wire [3:1]\NLW_acc_reg[24]_i_1_O_UNCONNECTED ;
-  wire [2:0]\NLW_acc_reg[4]_i_1_CO_UNCONNECTED ;
-  wire [2:0]\NLW_acc_reg[8]_i_1_CO_UNCONNECTED ;
   wire [2:0]\NLW_hl_4_reg[3]_i_1_CO_UNCONNECTED ;
   wire [2:0]\NLW_hl_4_reg[7]_i_1_CO_UNCONNECTED ;
   wire [3:1]\NLW_hl_4_reg[8]_i_1_CO_UNCONNECTED ;
@@ -670,683 +499,6 @@ module softmax_exp_iexp
   wire [3:1]\NLW_u_3_reg[8]_i_1_O_UNCONNECTED ;
 
   assign pwropt = vld_8;
-  LUT6 #(
-    .INIT(64'hAAAAAAA288888880)) 
-    \acc[0]_i_1 
-       (.I0(\acc_reg[0]_0 [1]),
-        .I1(\acc_reg[0] ),
-        .I2(iexp_vld),
-        .I3(dlut_vld),
-        .I4(pla_vld),
-        .I5(nat_e_vld),
-        .O(acc0));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[0]_i_10 
-       (.I0(\c1[1]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [1]),
-        .I4(out[1]),
-        .O(\acc[0]_i_10_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[0]_i_11 
-       (.I0(\c1[0]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [0]),
-        .I4(out[0]),
-        .O(\acc[0]_i_11_n_0 ));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[0]_i_4 
-       (.I0(\c1[3]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [3]),
-        .O(in[3]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[0]_i_5 
-       (.I0(\c1[2]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [2]),
-        .O(in[2]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[0]_i_6 
-       (.I0(\c1[1]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [1]),
-        .O(in[1]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[0]_i_7 
-       (.I0(\c1[0]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [0]),
-        .O(in[0]));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[0]_i_8 
-       (.I0(\c1[3]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [3]),
-        .I4(out[3]),
-        .O(\acc[0]_i_8_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[0]_i_9 
-       (.I0(\c1[2]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [2]),
-        .I4(out[2]),
-        .O(\acc[0]_i_9_n_0 ));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[12]_i_2 
-       (.I0(\c1[15]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [15]),
-        .O(in[15]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[12]_i_3 
-       (.I0(\c1[14]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [14]),
-        .O(in[14]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[12]_i_4 
-       (.I0(\c1[13]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [13]),
-        .O(in[13]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[12]_i_5 
-       (.I0(\c1[12]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [12]),
-        .O(in[12]));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[12]_i_6 
-       (.I0(\c1[15]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [15]),
-        .I4(out[15]),
-        .O(\acc[12]_i_6_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[12]_i_7 
-       (.I0(\c1[14]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [14]),
-        .I4(out[14]),
-        .O(\acc[12]_i_7_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[12]_i_8 
-       (.I0(\c1[13]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [13]),
-        .I4(out[13]),
-        .O(\acc[12]_i_8_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[12]_i_9 
-       (.I0(\c1[12]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [12]),
-        .I4(out[12]),
-        .O(\acc[12]_i_9_n_0 ));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[16]_i_2 
-       (.I0(\c1[16]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [16]),
-        .O(in[16]));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[16]_i_3 
-       (.I0(\c1[16]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [16]),
-        .I4(out[16]),
-        .O(\acc[16]_i_3_n_0 ));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[4]_i_2 
-       (.I0(\c1[7]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [7]),
-        .O(in[7]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[4]_i_3 
-       (.I0(\c1[6]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [6]),
-        .O(in[6]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[4]_i_4 
-       (.I0(\c1[5]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [5]),
-        .O(in[5]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[4]_i_5 
-       (.I0(\c1[4]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [4]),
-        .O(in[4]));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[4]_i_6 
-       (.I0(\c1[7]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [7]),
-        .I4(out[7]),
-        .O(\acc[4]_i_6_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[4]_i_7 
-       (.I0(\c1[6]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [6]),
-        .I4(out[6]),
-        .O(\acc[4]_i_7_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[4]_i_8 
-       (.I0(\c1[5]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [5]),
-        .I4(out[5]),
-        .O(\acc[4]_i_8_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[4]_i_9 
-       (.I0(\c1[4]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [4]),
-        .I4(out[4]),
-        .O(\acc[4]_i_9_n_0 ));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[8]_i_2 
-       (.I0(\c1[11]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [11]),
-        .O(in[11]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[8]_i_3 
-       (.I0(\c1[10]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [10]),
-        .O(in[10]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[8]_i_4 
-       (.I0(\c1[9]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [9]),
-        .O(in[9]));
-  LUT4 #(
-    .INIT(16'hEA2A)) 
-    \acc[8]_i_5 
-       (.I0(\c1[8]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [8]),
-        .O(in[8]));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[8]_i_6 
-       (.I0(\c1[11]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [11]),
-        .I4(out[11]),
-        .O(\acc[8]_i_6_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[8]_i_7 
-       (.I0(\c1[10]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [10]),
-        .I4(out[10]),
-        .O(\acc[8]_i_7_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[8]_i_8 
-       (.I0(\c1[9]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [9]),
-        .I4(out[9]),
-        .O(\acc[8]_i_8_n_0 ));
-  LUT5 #(
-    .INIT(32'h15D5EA2A)) 
-    \acc[8]_i_9 
-       (.I0(\c1[8]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [8]),
-        .I4(out[8]),
-        .O(\acc[8]_i_9_n_0 ));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[0]_i_2 
-       (.CI(1'b0),
-        .CO({\acc_reg[0]_i_2_n_0 ,\NLW_acc_reg[0]_i_2_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI(in[3:0]),
-        .O(\mode_full_q_reg[1] ),
-        .S({\acc[0]_i_8_n_0 ,\acc[0]_i_9_n_0 ,\acc[0]_i_10_n_0 ,\acc[0]_i_11_n_0 }));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[12]_i_1 
-       (.CI(\acc_reg[8]_i_1_n_0 ),
-        .CO({\acc_reg[12]_i_1_n_0 ,\NLW_acc_reg[12]_i_1_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI(in[15:12]),
-        .O(\mode_full_q_reg[1]_2 ),
-        .S({\acc[12]_i_6_n_0 ,\acc[12]_i_7_n_0 ,\acc[12]_i_8_n_0 ,\acc[12]_i_9_n_0 }));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[16]_i_1 
-       (.CI(\acc_reg[12]_i_1_n_0 ),
-        .CO({\acc_reg[16]_i_1_n_0 ,\NLW_acc_reg[16]_i_1_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI({1'b0,1'b0,1'b0,in[16]}),
-        .O(\acc_reg[19] ),
-        .S({out[19:17],\acc[16]_i_3_n_0 }));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[20]_i_1 
-       (.CI(\acc_reg[16]_i_1_n_0 ),
-        .CO({\acc_reg[20]_i_1_n_0 ,\NLW_acc_reg[20]_i_1_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI({1'b0,1'b0,1'b0,1'b0}),
-        .O(\acc_reg[23] ),
-        .S(out[23:20]));
-  CARRY4 \acc_reg[24]_i_1 
-       (.CI(\acc_reg[20]_i_1_n_0 ),
-        .CO(\NLW_acc_reg[24]_i_1_CO_UNCONNECTED [3:0]),
-        .CYINIT(1'b0),
-        .DI({1'b0,1'b0,1'b0,1'b0}),
-        .O({\NLW_acc_reg[24]_i_1_O_UNCONNECTED [3:1],\acc_reg[24] }),
-        .S({1'b0,1'b0,1'b0,out[24]}));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[4]_i_1 
-       (.CI(\acc_reg[0]_i_2_n_0 ),
-        .CO({\acc_reg[4]_i_1_n_0 ,\NLW_acc_reg[4]_i_1_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI(in[7:4]),
-        .O(\mode_full_q_reg[1]_0 ),
-        .S({\acc[4]_i_6_n_0 ,\acc[4]_i_7_n_0 ,\acc[4]_i_8_n_0 ,\acc[4]_i_9_n_0 }));
-  (* OPT_MODIFIED = "SWEEP" *) 
-  CARRY4 \acc_reg[8]_i_1 
-       (.CI(\acc_reg[4]_i_1_n_0 ),
-        .CO({\acc_reg[8]_i_1_n_0 ,\NLW_acc_reg[8]_i_1_CO_UNCONNECTED [2:0]}),
-        .CYINIT(1'b0),
-        .DI(in[11:8]),
-        .O(\mode_full_q_reg[1]_1 ),
-        .S({\acc[8]_i_6_n_0 ,\acc[8]_i_7_n_0 ,\acc[8]_i_8_n_0 ,\acc[8]_i_9_n_0 }));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[0]_i_1 
-       (.I0(\c1[0]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [0]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [0]),
-        .O(\mode_full_q_reg[1]_3 [0]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[0]_i_2 
-       (.I0(iexp_e[0]),
-        .I1(iexp_vld),
-        .I2(DOADO[0]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[0]_0 ),
-        .O(\c1[0]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[10]_i_1 
-       (.I0(\c1[10]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [10]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [10]),
-        .O(\mode_full_q_reg[1]_3 [10]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[10]_i_2 
-       (.I0(iexp_e[10]),
-        .I1(iexp_vld),
-        .I2(DOADO[10]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[10] ),
-        .O(\c1[10]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[11]_i_1 
-       (.I0(\c1[11]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [11]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [11]),
-        .O(\mode_full_q_reg[1]_3 [11]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[11]_i_2 
-       (.I0(iexp_e[11]),
-        .I1(iexp_vld),
-        .I2(DOADO[11]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[11] ),
-        .O(\c1[11]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[12]_i_1 
-       (.I0(\c1[12]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [12]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [12]),
-        .O(\mode_full_q_reg[1]_3 [12]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[12]_i_2 
-       (.I0(iexp_e[12]),
-        .I1(iexp_vld),
-        .I2(DOADO[12]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[12] ),
-        .O(\c1[12]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[13]_i_1 
-       (.I0(\c1[13]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [13]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [13]),
-        .O(\mode_full_q_reg[1]_3 [13]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[13]_i_2 
-       (.I0(iexp_e[13]),
-        .I1(iexp_vld),
-        .I2(DOADO[13]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[13] ),
-        .O(\c1[13]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[14]_i_1 
-       (.I0(\c1[14]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [14]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [14]),
-        .O(\mode_full_q_reg[1]_3 [14]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[14]_i_2 
-       (.I0(iexp_e[14]),
-        .I1(iexp_vld),
-        .I2(DOADO[14]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[14] ),
-        .O(\c1[14]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[15]_i_1 
-       (.I0(\c1[15]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [15]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [15]),
-        .O(\mode_full_q_reg[1]_3 [15]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[15]_i_2 
-       (.I0(iexp_e[15]),
-        .I1(iexp_vld),
-        .I2(DOADO[15]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[15] ),
-        .O(\c1[15]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[16]_i_1 
-       (.I0(\c1[16]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [16]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [16]),
-        .O(\mode_full_q_reg[1]_3 [16]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[16]_i_2 
-       (.I0(iexp_e[16]),
-        .I1(iexp_vld),
-        .I2(DOPADOP),
-        .I3(dlut_vld),
-        .I4(\c1_reg[16]_0 ),
-        .O(\c1[16]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[1]_i_1 
-       (.I0(\c1[1]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [1]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [1]),
-        .O(\mode_full_q_reg[1]_3 [1]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[1]_i_2 
-       (.I0(iexp_e[1]),
-        .I1(iexp_vld),
-        .I2(DOADO[1]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[1] ),
-        .O(\c1[1]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[2]_i_1 
-       (.I0(\c1[2]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [2]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [2]),
-        .O(\mode_full_q_reg[1]_3 [2]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[2]_i_2 
-       (.I0(iexp_e[2]),
-        .I1(iexp_vld),
-        .I2(DOADO[2]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[2] ),
-        .O(\c1[2]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[3]_i_1 
-       (.I0(\c1[3]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [3]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [3]),
-        .O(\mode_full_q_reg[1]_3 [3]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[3]_i_2 
-       (.I0(iexp_e[3]),
-        .I1(iexp_vld),
-        .I2(DOADO[3]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[3] ),
-        .O(\c1[3]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[4]_i_1 
-       (.I0(\c1[4]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [4]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [4]),
-        .O(\mode_full_q_reg[1]_3 [4]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[4]_i_2 
-       (.I0(iexp_e[4]),
-        .I1(iexp_vld),
-        .I2(DOADO[4]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[4] ),
-        .O(\c1[4]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[5]_i_1 
-       (.I0(\c1[5]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [5]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [5]),
-        .O(\mode_full_q_reg[1]_3 [5]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[5]_i_2 
-       (.I0(iexp_e[5]),
-        .I1(iexp_vld),
-        .I2(DOADO[5]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[5] ),
-        .O(\c1[5]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[6]_i_1 
-       (.I0(\c1[6]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [6]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [6]),
-        .O(\mode_full_q_reg[1]_3 [6]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[6]_i_2 
-       (.I0(iexp_e[6]),
-        .I1(iexp_vld),
-        .I2(DOADO[6]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[6] ),
-        .O(\c1[6]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[7]_i_1 
-       (.I0(\c1[7]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [7]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [7]),
-        .O(\mode_full_q_reg[1]_3 [7]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[7]_i_2 
-       (.I0(iexp_e[7]),
-        .I1(iexp_vld),
-        .I2(DOADO[7]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[7] ),
-        .O(\c1[7]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[8]_i_1 
-       (.I0(\c1[8]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [8]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [8]),
-        .O(\mode_full_q_reg[1]_3 [8]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[8]_i_2 
-       (.I0(iexp_e[8]),
-        .I1(iexp_vld),
-        .I2(DOADO[8]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[8] ),
-        .O(\c1[8]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'hEA2AFFFFEA2A0000)) 
-    \c1[9]_i_1 
-       (.I0(\c1[9]_i_2_n_0 ),
-        .I1(\c1_reg[0] [1]),
-        .I2(\c1_reg[0] [0]),
-        .I3(\c1_reg[16] [9]),
-        .I4(\acc_reg[0]_0 [0]),
-        .I5(\c1_reg[16]_1 [9]),
-        .O(\mode_full_q_reg[1]_3 [9]));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
-    \c1[9]_i_2 
-       (.I0(iexp_e[9]),
-        .I1(iexp_vld),
-        .I2(DOADO[9]),
-        .I3(dlut_vld),
-        .I4(\c1_reg[9] ),
-        .O(\c1[9]_i_2_n_0 ));
   LUT6 #(
     .INIT(64'hAFA0CFCFAFA0C0C0)) 
     \e_q[0]_i_1 
@@ -1631,14 +783,14 @@ module softmax_exp_iexp
         .D(p_1_in[9]),
         .Q(iexp_e[9]),
         .R(\e_q[14]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair15" *) 
+  (* SOFT_HLUTNM = "soft_lutpair14" *) 
   LUT2 #(
     .INIT(4'h2)) 
     \hh_4[2]_i_1 
        (.I0(uh[1]),
         .I1(uh[0]),
         .O(\hh_4[2]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair15" *) 
+  (* SOFT_HLUTNM = "soft_lutpair14" *) 
   LUT3 #(
     .INIT(8'h28)) 
     \hh_4[3]_i_1 
@@ -2342,7 +1494,7 @@ module softmax_exp_iexp
         .I2(\u_3_reg_n_0_[1] ),
         .I3(\u_3_reg_n_0_[3] ),
         .O(ll_40[4]));
-  (* SOFT_HLUTNM = "soft_lutpair5" *) 
+  (* SOFT_HLUTNM = "soft_lutpair2" *) 
   LUT5 #(
     .INIT(32'h47784888)) 
     \ll_4[5]_i_1 
@@ -2352,7 +1504,7 @@ module softmax_exp_iexp
         .I3(\u_3_reg_n_0_[3] ),
         .I4(\u_3_reg_n_0_[1] ),
         .O(ll_40[5]));
-  (* SOFT_HLUTNM = "soft_lutpair5" *) 
+  (* SOFT_HLUTNM = "soft_lutpair3" *) 
   LUT5 #(
     .INIT(32'hA7F0B030)) 
     \ll_4[6]_i_1 
@@ -2362,7 +1514,7 @@ module softmax_exp_iexp
         .I3(\u_3_reg_n_0_[4] ),
         .I4(\u_3_reg_n_0_[1] ),
         .O(ll_40[6]));
-  (* SOFT_HLUTNM = "soft_lutpair6" *) 
+  (* SOFT_HLUTNM = "soft_lutpair3" *) 
   LUT5 #(
     .INIT(32'hEE440888)) 
     \ll_4[7]_i_1 
@@ -2382,7 +1534,7 @@ module softmax_exp_iexp
         .I3(\u_3_reg_n_0_[1] ),
         .I4(\u_3_reg_n_0_[3] ),
         .O(ll_40[8]));
-  (* SOFT_HLUTNM = "soft_lutpair6" *) 
+  (* SOFT_HLUTNM = "soft_lutpair2" *) 
   LUT5 #(
     .INIT(32'hFF800000)) 
     \ll_4[9]_i_1 
@@ -2599,7 +1751,6 @@ module softmax_exp_iexp
         .I2(l_7__0[4]),
         .I3(z_7[4]),
         .O(\ls_8[4]_i_2_n_0 ));
-  (* \PinAttr:I4:HOLD_DETOUR  = "153" *) 
   LUT6 #(
     .INIT(64'h0000000030BB3088)) 
     \ls_8[5]_i_1 
@@ -2751,16 +1902,6 @@ module softmax_exp_iexp
         .D(\ls_8[9]_i_1_n_0 ),
         .Q(ls_8[9]),
         .R(1'b0));
-  LUT6 #(
-    .INIT(64'hAAAAAAA288888880)) 
-    \ml_reg[1]_srl2___g_exp.u_exp_g_iexp.u_iexp_last_2_reg_r_i_1 
-       (.I0(mv0),
-        .I1(\acc_reg[0] ),
-        .I2(iexp_last),
-        .I3(dlut_last),
-        .I4(pla_last),
-        .I5(nat_e_last),
-        .O(p_2_out));
   (* SOFT_HLUTNM = "soft_lutpair16" *) 
   LUT2 #(
     .INIT(4'h8)) 
@@ -2768,16 +1909,6 @@ module softmax_exp_iexp
        (.I0(\ml_reg[3] ),
         .I1(last_3_reg_r_n_0),
         .O(\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ));
-  LUT6 #(
-    .INIT(64'hAAAAAAA288888880)) 
-    \mv_reg[1]_srl2___g_exp.u_exp_g_iexp.u_iexp_last_2_reg_r_i_1 
-       (.I0(\acc_reg[0]_0 [0]),
-        .I1(\acc_reg[0] ),
-        .I2(iexp_vld),
-        .I3(dlut_vld),
-        .I4(pla_vld),
-        .I5(nat_e_vld),
-        .O(mv0));
   (* SOFT_HLUTNM = "soft_lutpair16" *) 
   LUT2 #(
     .INIT(4'h8)) 
@@ -2913,7 +2044,7 @@ module softmax_exp_iexp
         .I1(\rem_2[6]_i_2_n_0 ),
         .I2(\rem_2[7]_i_2_n_0 ),
         .O(\rem_2[2]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair3" *) 
+  (* SOFT_HLUTNM = "soft_lutpair1" *) 
   LUT4 #(
     .INIT(16'h01FE)) 
     \rem_2[3]_i_1 
@@ -2922,7 +2053,7 @@ module softmax_exp_iexp
         .I2(\rem_2[6]_i_4_n_0 ),
         .I3(\rem_1_reg_n_0_[3] ),
         .O(\rem_2[3]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair3" *) 
+  (* SOFT_HLUTNM = "soft_lutpair1" *) 
   LUT5 #(
     .INIT(32'hF0F10F0E)) 
     \rem_2[4]_i_1 
@@ -4138,7 +3269,7 @@ module softmax_exp_iexp
        (.C(clk),
         .CE(1'b1),
         .D(vld_8),
-        .Q(iexp_vld),
+        .Q(vld_o),
         .R(last_o_reg_0));
   FDRE \z_1_reg[1] 
        (.C(clk),
@@ -4421,73 +3552,893 @@ endmodule
 module softmax_exp_lut
    (dlut_vld,
     dlut_last,
-    DOADO,
-    DOPADOP,
+    d9,
+    O,
+    \mode_full_q_reg[1] ,
+    \mode_full_q_reg[1]_0 ,
+    \mode_full_q_reg[1]_1 ,
+    \acc_reg[19] ,
+    \acc_reg[23] ,
+    \acc_reg[24] ,
     D,
     last_o_reg_0,
     clk,
     Q,
     S,
     \n_reg[12] ,
+    out,
     l1,
-    v1_reg_0,
     v1,
-    any_valid,
+    \c1_reg[16] ,
     d1_reg_0,
+    any_valid,
+    \c1_reg[16]_0 ,
+    \c1_reg[0] ,
+    vld_o,
+    iexp_e,
+    \c1_reg[1] ,
+    \c1_reg[2] ,
+    \c1_reg[3] ,
+    \c1_reg[4] ,
+    \c1_reg[5] ,
+    \c1_reg[6] ,
+    \c1_reg[7] ,
+    \c1_reg[8] ,
+    \c1_reg[9] ,
+    \c1_reg[10] ,
+    \c1_reg[11] ,
+    \c1_reg[12] ,
+    \c1_reg[13] ,
+    \c1_reg[14] ,
+    \c1_reg[15] ,
+    \c1_reg[16]_1 ,
+    \c1_reg[16]_2 ,
+    \c1_reg[16]_3 ,
     pwropt,
     pwropt_1);
   output dlut_vld;
   output dlut_last;
-  output [15:0]DOADO;
-  output [0:0]DOPADOP;
-  output [7:0]D;
+  output [7:0]d9;
+  output [3:0]O;
+  output [3:0]\mode_full_q_reg[1] ;
+  output [3:0]\mode_full_q_reg[1]_0 ;
+  output [3:0]\mode_full_q_reg[1]_1 ;
+  output [3:0]\acc_reg[19] ;
+  output [3:0]\acc_reg[23] ;
+  output [0:0]\acc_reg[24] ;
+  output [16:0]D;
   input last_o_reg_0;
   input clk;
   input [6:0]Q;
   input [3:0]S;
   input [3:0]\n_reg[12] ;
+  input [24:0]out;
   input l1;
-  input [1:0]v1_reg_0;
   input v1;
-  input any_valid;
+  input [1:0]\c1_reg[16] ;
   input [0:0]d1_reg_0;
+  input any_valid;
+  input [16:0]\c1_reg[16]_0 ;
+  input \c1_reg[0] ;
+  input vld_o;
+  input [16:0]iexp_e;
+  input \c1_reg[1] ;
+  input \c1_reg[2] ;
+  input \c1_reg[3] ;
+  input \c1_reg[4] ;
+  input \c1_reg[5] ;
+  input \c1_reg[6] ;
+  input \c1_reg[7] ;
+  input \c1_reg[8] ;
+  input \c1_reg[9] ;
+  input \c1_reg[10] ;
+  input \c1_reg[11] ;
+  input \c1_reg[12] ;
+  input \c1_reg[13] ;
+  input \c1_reg[14] ;
+  input \c1_reg[15] ;
+  input \c1_reg[16]_1 ;
+  input [0:0]\c1_reg[16]_2 ;
+  input [16:0]\c1_reg[16]_3 ;
   input pwropt;
   input pwropt_1;
 
-  wire [7:0]D;
-  wire [15:0]DOADO;
-  wire [0:0]DOPADOP;
+  wire [16:0]D;
+  wire [3:0]O;
   wire [6:0]Q;
   wire [3:0]S;
+  wire \acc[0]_i_10_n_0 ;
+  wire \acc[0]_i_11_n_0 ;
+  wire \acc[0]_i_8_n_0 ;
+  wire \acc[0]_i_9_n_0 ;
+  wire \acc[12]_i_6_n_0 ;
+  wire \acc[12]_i_7_n_0 ;
+  wire \acc[12]_i_8_n_0 ;
+  wire \acc[12]_i_9_n_0 ;
+  wire \acc[16]_i_3_n_0 ;
+  wire \acc[4]_i_6_n_0 ;
+  wire \acc[4]_i_7_n_0 ;
+  wire \acc[4]_i_8_n_0 ;
+  wire \acc[4]_i_9_n_0 ;
+  wire \acc[8]_i_6_n_0 ;
+  wire \acc[8]_i_7_n_0 ;
+  wire \acc[8]_i_8_n_0 ;
+  wire \acc[8]_i_9_n_0 ;
+  wire \acc_reg[0]_i_2_n_0 ;
+  wire \acc_reg[12]_i_1_n_0 ;
+  wire \acc_reg[16]_i_1_n_0 ;
+  wire [3:0]\acc_reg[19] ;
+  wire \acc_reg[20]_i_1_n_0 ;
+  wire [3:0]\acc_reg[23] ;
+  wire [0:0]\acc_reg[24] ;
+  wire \acc_reg[4]_i_1_n_0 ;
+  wire \acc_reg[8]_i_1_n_0 ;
   wire any_valid;
+  wire \c1[0]_i_2_n_0 ;
+  wire \c1[10]_i_2_n_0 ;
+  wire \c1[11]_i_2_n_0 ;
+  wire \c1[12]_i_2_n_0 ;
+  wire \c1[13]_i_2_n_0 ;
+  wire \c1[14]_i_2_n_0 ;
+  wire \c1[15]_i_2_n_0 ;
+  wire \c1[16]_i_2_n_0 ;
+  wire \c1[1]_i_2_n_0 ;
+  wire \c1[2]_i_2_n_0 ;
+  wire \c1[3]_i_2_n_0 ;
+  wire \c1[4]_i_2_n_0 ;
+  wire \c1[5]_i_2_n_0 ;
+  wire \c1[6]_i_2_n_0 ;
+  wire \c1[7]_i_2_n_0 ;
+  wire \c1[8]_i_2_n_0 ;
+  wire \c1[9]_i_2_n_0 ;
+  wire \c1_reg[0] ;
+  wire \c1_reg[10] ;
+  wire \c1_reg[11] ;
+  wire \c1_reg[12] ;
+  wire \c1_reg[13] ;
+  wire \c1_reg[14] ;
+  wire \c1_reg[15] ;
+  wire [1:0]\c1_reg[16] ;
+  wire [16:0]\c1_reg[16]_0 ;
+  wire \c1_reg[16]_1 ;
+  wire [0:0]\c1_reg[16]_2 ;
+  wire [16:0]\c1_reg[16]_3 ;
+  wire \c1_reg[1] ;
+  wire \c1_reg[2] ;
+  wire \c1_reg[3] ;
+  wire \c1_reg[4] ;
+  wire \c1_reg[5] ;
+  wire \c1_reg[6] ;
+  wire \c1_reg[7] ;
+  wire \c1_reg[8] ;
+  wire \c1_reg[9] ;
   wire clk;
   wire d1;
   wire [0:0]d1_reg_0;
   wire d1_reg_REGCEAREGCE_cooolgate_en_sig_1;
   wire d1_reg_i_3_n_0;
+  wire d1_reg_n_0;
+  wire d1_reg_n_1;
+  wire d1_reg_n_10;
+  wire d1_reg_n_11;
+  wire d1_reg_n_12;
+  wire d1_reg_n_13;
+  wire d1_reg_n_14;
+  wire d1_reg_n_15;
+  wire d1_reg_n_2;
+  wire d1_reg_n_3;
+  wire d1_reg_n_33;
+  wire d1_reg_n_4;
+  wire d1_reg_n_5;
+  wire d1_reg_n_6;
+  wire d1_reg_n_7;
+  wire d1_reg_n_8;
+  wire d1_reg_n_9;
+  wire [7:0]d9;
   wire d9_carry_n_0;
   wire dlut_last;
   wire dlut_vld;
+  wire [16:0]iexp_e;
+  wire [16:0]in;
   wire is_zero;
   wire l1;
   wire l1_0;
   wire l1_i_1_n_0;
   wire last_o_reg_0;
+  wire [3:0]\mode_full_q_reg[1] ;
+  wire [3:0]\mode_full_q_reg[1]_0 ;
+  wire [3:0]\mode_full_q_reg[1]_1 ;
   wire [3:0]\n_reg[12] ;
+  wire [24:0]out;
   wire pwropt;
   wire pwropt_1;
   wire v1;
   wire v1_0;
-  wire [1:0]v1_reg_0;
   wire vld_i0;
+  wire vld_o;
   wire zero1;
   wire zero1_i_1_n_0;
+  wire [2:0]\NLW_acc_reg[0]_i_2_CO_UNCONNECTED ;
+  wire [2:0]\NLW_acc_reg[12]_i_1_CO_UNCONNECTED ;
+  wire [2:0]\NLW_acc_reg[16]_i_1_CO_UNCONNECTED ;
+  wire [2:0]\NLW_acc_reg[20]_i_1_CO_UNCONNECTED ;
+  wire [3:0]\NLW_acc_reg[24]_i_1_CO_UNCONNECTED ;
+  wire [3:1]\NLW_acc_reg[24]_i_1_O_UNCONNECTED ;
+  wire [2:0]\NLW_acc_reg[4]_i_1_CO_UNCONNECTED ;
+  wire [2:0]\NLW_acc_reg[8]_i_1_CO_UNCONNECTED ;
   wire [15:0]NLW_d1_reg_DOBDO_UNCONNECTED;
   wire [1:1]NLW_d1_reg_DOPADOP_UNCONNECTED;
   wire [1:0]NLW_d1_reg_DOPBDOP_UNCONNECTED;
   wire [2:0]NLW_d9_carry_CO_UNCONNECTED;
   wire [3:0]NLW_d9_carry__0_CO_UNCONNECTED;
 
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[0]_i_10 
+       (.I0(\c1[1]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [1]),
+        .I4(out[1]),
+        .O(\acc[0]_i_10_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[0]_i_11 
+       (.I0(\c1[0]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [0]),
+        .I4(out[0]),
+        .O(\acc[0]_i_11_n_0 ));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[0]_i_4 
+       (.I0(\c1[3]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [3]),
+        .O(in[3]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[0]_i_5 
+       (.I0(\c1[2]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [2]),
+        .O(in[2]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[0]_i_6 
+       (.I0(\c1[1]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [1]),
+        .O(in[1]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[0]_i_7 
+       (.I0(\c1[0]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [0]),
+        .O(in[0]));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[0]_i_8 
+       (.I0(\c1[3]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [3]),
+        .I4(out[3]),
+        .O(\acc[0]_i_8_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[0]_i_9 
+       (.I0(\c1[2]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [2]),
+        .I4(out[2]),
+        .O(\acc[0]_i_9_n_0 ));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[12]_i_2 
+       (.I0(\c1[15]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [15]),
+        .O(in[15]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[12]_i_3 
+       (.I0(\c1[14]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [14]),
+        .O(in[14]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[12]_i_4 
+       (.I0(\c1[13]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [13]),
+        .O(in[13]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[12]_i_5 
+       (.I0(\c1[12]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [12]),
+        .O(in[12]));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[12]_i_6 
+       (.I0(\c1[15]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [15]),
+        .I4(out[15]),
+        .O(\acc[12]_i_6_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[12]_i_7 
+       (.I0(\c1[14]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [14]),
+        .I4(out[14]),
+        .O(\acc[12]_i_7_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[12]_i_8 
+       (.I0(\c1[13]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [13]),
+        .I4(out[13]),
+        .O(\acc[12]_i_8_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[12]_i_9 
+       (.I0(\c1[12]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [12]),
+        .I4(out[12]),
+        .O(\acc[12]_i_9_n_0 ));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[16]_i_2 
+       (.I0(\c1[16]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [16]),
+        .O(in[16]));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[16]_i_3 
+       (.I0(\c1[16]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [16]),
+        .I4(out[16]),
+        .O(\acc[16]_i_3_n_0 ));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[4]_i_2 
+       (.I0(\c1[7]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [7]),
+        .O(in[7]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[4]_i_3 
+       (.I0(\c1[6]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [6]),
+        .O(in[6]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[4]_i_4 
+       (.I0(\c1[5]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [5]),
+        .O(in[5]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[4]_i_5 
+       (.I0(\c1[4]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [4]),
+        .O(in[4]));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[4]_i_6 
+       (.I0(\c1[7]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [7]),
+        .I4(out[7]),
+        .O(\acc[4]_i_6_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[4]_i_7 
+       (.I0(\c1[6]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [6]),
+        .I4(out[6]),
+        .O(\acc[4]_i_7_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[4]_i_8 
+       (.I0(\c1[5]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [5]),
+        .I4(out[5]),
+        .O(\acc[4]_i_8_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[4]_i_9 
+       (.I0(\c1[4]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [4]),
+        .I4(out[4]),
+        .O(\acc[4]_i_9_n_0 ));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[8]_i_2 
+       (.I0(\c1[11]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [11]),
+        .O(in[11]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[8]_i_3 
+       (.I0(\c1[10]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [10]),
+        .O(in[10]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[8]_i_4 
+       (.I0(\c1[9]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [9]),
+        .O(in[9]));
+  LUT4 #(
+    .INIT(16'hEA2A)) 
+    \acc[8]_i_5 
+       (.I0(\c1[8]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [8]),
+        .O(in[8]));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[8]_i_6 
+       (.I0(\c1[11]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [11]),
+        .I4(out[11]),
+        .O(\acc[8]_i_6_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[8]_i_7 
+       (.I0(\c1[10]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [10]),
+        .I4(out[10]),
+        .O(\acc[8]_i_7_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[8]_i_8 
+       (.I0(\c1[9]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [9]),
+        .I4(out[9]),
+        .O(\acc[8]_i_8_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5EA2A)) 
+    \acc[8]_i_9 
+       (.I0(\c1[8]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [8]),
+        .I4(out[8]),
+        .O(\acc[8]_i_9_n_0 ));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[0]_i_2 
+       (.CI(1'b0),
+        .CO({\acc_reg[0]_i_2_n_0 ,\NLW_acc_reg[0]_i_2_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI(in[3:0]),
+        .O(O),
+        .S({\acc[0]_i_8_n_0 ,\acc[0]_i_9_n_0 ,\acc[0]_i_10_n_0 ,\acc[0]_i_11_n_0 }));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[12]_i_1 
+       (.CI(\acc_reg[8]_i_1_n_0 ),
+        .CO({\acc_reg[12]_i_1_n_0 ,\NLW_acc_reg[12]_i_1_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI(in[15:12]),
+        .O(\mode_full_q_reg[1]_1 ),
+        .S({\acc[12]_i_6_n_0 ,\acc[12]_i_7_n_0 ,\acc[12]_i_8_n_0 ,\acc[12]_i_9_n_0 }));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[16]_i_1 
+       (.CI(\acc_reg[12]_i_1_n_0 ),
+        .CO({\acc_reg[16]_i_1_n_0 ,\NLW_acc_reg[16]_i_1_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI({1'b0,1'b0,1'b0,in[16]}),
+        .O(\acc_reg[19] ),
+        .S({out[19:17],\acc[16]_i_3_n_0 }));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[20]_i_1 
+       (.CI(\acc_reg[16]_i_1_n_0 ),
+        .CO({\acc_reg[20]_i_1_n_0 ,\NLW_acc_reg[20]_i_1_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O(\acc_reg[23] ),
+        .S(out[23:20]));
+  CARRY4 \acc_reg[24]_i_1 
+       (.CI(\acc_reg[20]_i_1_n_0 ),
+        .CO(\NLW_acc_reg[24]_i_1_CO_UNCONNECTED [3:0]),
+        .CYINIT(1'b0),
+        .DI({1'b0,1'b0,1'b0,1'b0}),
+        .O({\NLW_acc_reg[24]_i_1_O_UNCONNECTED [3:1],\acc_reg[24] }),
+        .S({1'b0,1'b0,1'b0,out[24]}));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[4]_i_1 
+       (.CI(\acc_reg[0]_i_2_n_0 ),
+        .CO({\acc_reg[4]_i_1_n_0 ,\NLW_acc_reg[4]_i_1_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI(in[7:4]),
+        .O(\mode_full_q_reg[1] ),
+        .S({\acc[4]_i_6_n_0 ,\acc[4]_i_7_n_0 ,\acc[4]_i_8_n_0 ,\acc[4]_i_9_n_0 }));
+  (* OPT_MODIFIED = "SWEEP" *) 
+  CARRY4 \acc_reg[8]_i_1 
+       (.CI(\acc_reg[4]_i_1_n_0 ),
+        .CO({\acc_reg[8]_i_1_n_0 ,\NLW_acc_reg[8]_i_1_CO_UNCONNECTED [2:0]}),
+        .CYINIT(1'b0),
+        .DI(in[11:8]),
+        .O(\mode_full_q_reg[1]_0 ),
+        .S({\acc[8]_i_6_n_0 ,\acc[8]_i_7_n_0 ,\acc[8]_i_8_n_0 ,\acc[8]_i_9_n_0 }));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[0]_i_1 
+       (.I0(\c1[0]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [0]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [0]),
+        .O(D[0]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[0]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[0] ),
+        .I2(d1_reg_n_15),
+        .I3(vld_o),
+        .I4(iexp_e[0]),
+        .O(\c1[0]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[10]_i_1 
+       (.I0(\c1[10]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [10]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [10]),
+        .O(D[10]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[10]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[10] ),
+        .I2(d1_reg_n_5),
+        .I3(vld_o),
+        .I4(iexp_e[10]),
+        .O(\c1[10]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[11]_i_1 
+       (.I0(\c1[11]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [11]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [11]),
+        .O(D[11]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[11]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[11] ),
+        .I2(d1_reg_n_4),
+        .I3(vld_o),
+        .I4(iexp_e[11]),
+        .O(\c1[11]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[12]_i_1 
+       (.I0(\c1[12]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [12]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [12]),
+        .O(D[12]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[12]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[12] ),
+        .I2(d1_reg_n_3),
+        .I3(vld_o),
+        .I4(iexp_e[12]),
+        .O(\c1[12]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[13]_i_1 
+       (.I0(\c1[13]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [13]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [13]),
+        .O(D[13]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[13]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[13] ),
+        .I2(d1_reg_n_2),
+        .I3(vld_o),
+        .I4(iexp_e[13]),
+        .O(\c1[13]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[14]_i_1 
+       (.I0(\c1[14]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [14]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [14]),
+        .O(D[14]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[14]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[14] ),
+        .I2(d1_reg_n_1),
+        .I3(vld_o),
+        .I4(iexp_e[14]),
+        .O(\c1[14]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[15]_i_1 
+       (.I0(\c1[15]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [15]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [15]),
+        .O(D[15]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[15]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[15] ),
+        .I2(d1_reg_n_0),
+        .I3(vld_o),
+        .I4(iexp_e[15]),
+        .O(\c1[15]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[16]_i_1 
+       (.I0(\c1[16]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [16]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [16]),
+        .O(D[16]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[16]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[16]_1 ),
+        .I2(d1_reg_n_33),
+        .I3(vld_o),
+        .I4(iexp_e[16]),
+        .O(\c1[16]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[1]_i_1 
+       (.I0(\c1[1]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [1]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [1]),
+        .O(D[1]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[1]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[1] ),
+        .I2(d1_reg_n_14),
+        .I3(vld_o),
+        .I4(iexp_e[1]),
+        .O(\c1[1]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[2]_i_1 
+       (.I0(\c1[2]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [2]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [2]),
+        .O(D[2]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[2]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[2] ),
+        .I2(d1_reg_n_13),
+        .I3(vld_o),
+        .I4(iexp_e[2]),
+        .O(\c1[2]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[3]_i_1 
+       (.I0(\c1[3]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [3]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [3]),
+        .O(D[3]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[3]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[3] ),
+        .I2(d1_reg_n_12),
+        .I3(vld_o),
+        .I4(iexp_e[3]),
+        .O(\c1[3]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[4]_i_1 
+       (.I0(\c1[4]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [4]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [4]),
+        .O(D[4]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[4]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[4] ),
+        .I2(d1_reg_n_11),
+        .I3(vld_o),
+        .I4(iexp_e[4]),
+        .O(\c1[4]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[5]_i_1 
+       (.I0(\c1[5]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [5]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [5]),
+        .O(D[5]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[5]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[5] ),
+        .I2(d1_reg_n_10),
+        .I3(vld_o),
+        .I4(iexp_e[5]),
+        .O(\c1[5]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[6]_i_1 
+       (.I0(\c1[6]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [6]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [6]),
+        .O(D[6]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[6]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[6] ),
+        .I2(d1_reg_n_9),
+        .I3(vld_o),
+        .I4(iexp_e[6]),
+        .O(\c1[6]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[7]_i_1 
+       (.I0(\c1[7]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [7]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [7]),
+        .O(D[7]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[7]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[7] ),
+        .I2(d1_reg_n_8),
+        .I3(vld_o),
+        .I4(iexp_e[7]),
+        .O(\c1[7]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[8]_i_1 
+       (.I0(\c1[8]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [8]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [8]),
+        .O(D[8]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[8]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[8] ),
+        .I2(d1_reg_n_7),
+        .I3(vld_o),
+        .I4(iexp_e[8]),
+        .O(\c1[8]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hEA2AFFFFEA2A0000)) 
+    \c1[9]_i_1 
+       (.I0(\c1[9]_i_2_n_0 ),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
+        .I3(\c1_reg[16]_0 [9]),
+        .I4(\c1_reg[16]_2 ),
+        .I5(\c1_reg[16]_3 [9]),
+        .O(D[9]));
+  LUT5 #(
+    .INIT(32'hFFE400E4)) 
+    \c1[9]_i_2 
+       (.I0(dlut_vld),
+        .I1(\c1_reg[9] ),
+        .I2(d1_reg_n_6),
+        .I3(vld_o),
+        .I4(iexp_e[9]),
+        .O(\c1[9]_i_2_n_0 ));
   (* IS_CLOCK_GATED *) 
   (* \MEM.PORTA.DATA_BIT_LAYOUT  = "p1_d16" *) 
   (* METHODOLOGY_DRC_VIOS = "" *) 
@@ -4595,7 +4546,7 @@ module softmax_exp_lut
     .WRITE_WIDTH_A(18),
     .WRITE_WIDTH_B(0)) 
     d1_reg
-       (.ADDRARDADDR({1'b0,1'b0,1'b0,D[6:0],1'b0,1'b0,1'b0,1'b0}),
+       (.ADDRARDADDR({1'b0,1'b0,1'b0,d9[6:0],1'b0,1'b0,1'b0,1'b0}),
         .ADDRBWRADDR({1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1}),
         .CLKARDCLK(clk),
         .CLKBWRCLK(1'b0),
@@ -4603,9 +4554,9 @@ module softmax_exp_lut
         .DIBDI({1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1,1'b1}),
         .DIPADIP({1'b0,1'b1}),
         .DIPBDIP({1'b1,1'b1}),
-        .DOADO(DOADO),
+        .DOADO({d1_reg_n_0,d1_reg_n_1,d1_reg_n_2,d1_reg_n_3,d1_reg_n_4,d1_reg_n_5,d1_reg_n_6,d1_reg_n_7,d1_reg_n_8,d1_reg_n_9,d1_reg_n_10,d1_reg_n_11,d1_reg_n_12,d1_reg_n_13,d1_reg_n_14,d1_reg_n_15}),
         .DOBDO(NLW_d1_reg_DOBDO_UNCONNECTED[15:0]),
-        .DOPADOP({NLW_d1_reg_DOPADOP_UNCONNECTED[1],DOPADOP}),
+        .DOPADOP({NLW_d1_reg_DOPADOP_UNCONNECTED[1],d1_reg_n_33}),
         .DOPBDOP(NLW_d1_reg_DOPBDOP_UNCONNECTED[1:0]),
         .ENARDEN(d1),
         .ENBWREN(1'b0),
@@ -4619,41 +4570,42 @@ module softmax_exp_lut
         .WEBWE({1'b0,1'b0,1'b0,1'b0}));
   (* OPT_MODIFIED = "POST_PROCESS_NETLIST" *) 
   LUT6 #(
-    .INIT(64'hF7FFFFFF00000000)) 
+    .INIT(64'hBFFFFFFF00000000)) 
     d1_reg_REGCEAREGCE_cooolgate_en_gate_1_LOPT_REMAP
-       (.I0(v1),
-        .I1(v1_reg_0[1]),
-        .I2(v1_reg_0[0]),
+       (.I0(\c1_reg[16] [0]),
+        .I1(\c1_reg[16] [1]),
+        .I2(v1),
         .I3(pwropt_1),
         .I4(pwropt),
         .I5(v1_0),
         .O(d1_reg_REGCEAREGCE_cooolgate_en_sig_1));
   LUT4 #(
-    .INIT(16'h0040)) 
+    .INIT(16'h0008)) 
     d1_reg_i_1
-       (.I0(v1_reg_0[0]),
-        .I1(v1_reg_0[1]),
-        .I2(v1),
+       (.I0(v1),
+        .I1(\c1_reg[16] [1]),
+        .I2(\c1_reg[16] [0]),
         .I3(is_zero),
         .O(d1));
-  LUT5 #(
-    .INIT(32'hFFFF4FFF)) 
+  LUT6 #(
+    .INIT(64'hFFFFFFFFF8FFFFFF)) 
     d1_reg_i_2
-       (.I0(d1_reg_i_3_n_0),
-        .I1(D[6]),
-        .I2(any_valid),
+       (.I0(d9[6]),
+        .I1(d9[5]),
+        .I2(d9[7]),
         .I3(d1_reg_0),
-        .I4(D[7]),
+        .I4(any_valid),
+        .I5(d1_reg_i_3_n_0),
         .O(is_zero));
   LUT6 #(
-    .INIT(64'h000000007FFFFFFF)) 
+    .INIT(64'h8000000000000000)) 
     d1_reg_i_3
-       (.I0(D[0]),
-        .I1(D[1]),
-        .I2(D[3]),
-        .I3(D[2]),
-        .I4(D[4]),
-        .I5(D[5]),
+       (.I0(d9[1]),
+        .I1(d9[2]),
+        .I2(d9[6]),
+        .I3(d9[0]),
+        .I4(d9[4]),
+        .I5(d9[3]),
         .O(d1_reg_i_3_n_0));
   (* OPT_MODIFIED = "SWEEP" *) 
   CARRY4 d9_carry
@@ -4661,7 +4613,7 @@ module softmax_exp_lut
         .CO({d9_carry_n_0,NLW_d9_carry_CO_UNCONNECTED[2:0]}),
         .CYINIT(1'b1),
         .DI(Q[3:0]),
-        .O(D[3:0]),
+        .O(d9[3:0]),
         .S(S));
   (* OPT_MODIFIED = "SWEEP" *) 
   CARRY4 d9_carry__0
@@ -4669,16 +4621,16 @@ module softmax_exp_lut
         .CO(NLW_d9_carry__0_CO_UNCONNECTED[3:0]),
         .CYINIT(1'b0),
         .DI({1'b0,Q[6:4]}),
-        .O(D[7:4]),
+        .O(d9[7:4]),
         .S(\n_reg[12] ));
   (* SOFT_HLUTNM = "soft_lutpair0" *) 
   LUT4 #(
-    .INIT(16'h2000)) 
+    .INIT(16'h0080)) 
     l1_i_1
        (.I0(l1),
-        .I1(v1_reg_0[0]),
-        .I2(v1_reg_0[1]),
-        .I3(v1),
+        .I1(v1),
+        .I2(\c1_reg[16] [1]),
+        .I3(\c1_reg[16] [0]),
         .O(l1_i_1_n_0));
   FDRE l1_reg
        (.C(clk),
@@ -4694,11 +4646,11 @@ module softmax_exp_lut
         .R(last_o_reg_0));
   (* SOFT_HLUTNM = "soft_lutpair0" *) 
   LUT3 #(
-    .INIT(8'h08)) 
+    .INIT(8'h40)) 
     v1_i_1
-       (.I0(v1),
-        .I1(v1_reg_0[1]),
-        .I2(v1_reg_0[0]),
+       (.I0(\c1_reg[16] [0]),
+        .I1(\c1_reg[16] [1]),
+        .I2(v1),
         .O(vld_i0));
   FDRE v1_reg
        (.C(clk),
@@ -4713,12 +4665,12 @@ module softmax_exp_lut
         .Q(dlut_vld),
         .R(last_o_reg_0));
   LUT5 #(
-    .INIT(32'hFFBF0080)) 
+    .INIT(32'hEFFF2000)) 
     zero1_i_1
        (.I0(is_zero),
-        .I1(v1),
-        .I2(v1_reg_0[1]),
-        .I3(v1_reg_0[0]),
+        .I1(\c1_reg[16] [0]),
+        .I2(\c1_reg[16] [1]),
+        .I3(v1),
         .I4(zero1),
         .O(zero1_i_1_n_0));
   FDRE zero1_reg
@@ -4730,8 +4682,7 @@ module softmax_exp_lut
 endmodule
 
 module softmax_exp_pla
-   (pla_vld,
-    \e_q_reg[15]_0 ,
+   (\e_q_reg[15]_0 ,
     \e_q_reg[14]_0 ,
     \e_q_reg[13]_0 ,
     \e_q_reg[12]_0 ,
@@ -4749,28 +4700,33 @@ module softmax_exp_pla
     \e_q_reg[0]_0 ,
     zero_a,
     \e_q_reg[16]_0 ,
-    pla_last,
     E,
+    sel,
+    p_2_out,
+    mv0,
     last_o_reg_0,
     vld_i03_out,
     clk,
     zero_a_reg_0,
     last_a0,
     last_o_reg_1,
-    acc0,
     \FSM_onehot_state_reg[0] ,
     \FSM_onehot_state_reg[0]_0 ,
-    \FSM_onehot_state_reg[0]_1 ,
     iss_run,
+    \FSM_onehot_state_reg[0]_1 ,
     nat_e_last,
-    dlut_last,
+    \acc_reg[24] ,
     iexp_last,
+    dlut_last,
     \FSM_onehot_state_reg[0]_2 ,
+    \acc_reg[24]_0 ,
+    nat_e_vld,
+    vld_o,
+    dlut_vld,
     \w_b_reg[15]_0 ,
     \t_a_reg[8]_0 ,
     D,
     \idx_a_reg[6]_0 );
-  output pla_vld;
   output \e_q_reg[15]_0 ;
   output \e_q_reg[14]_0 ;
   output \e_q_reg[13]_0 ;
@@ -4789,23 +4745,29 @@ module softmax_exp_pla
   output \e_q_reg[0]_0 ;
   output zero_a;
   output \e_q_reg[16]_0 ;
-  output pla_last;
   output [0:0]E;
+  output sel;
+  output [0:0]p_2_out;
+  output mv0;
   input last_o_reg_0;
   input vld_i03_out;
   input clk;
   input zero_a_reg_0;
   input last_a0;
   input last_o_reg_1;
-  input acc0;
-  input [0:0]\FSM_onehot_state_reg[0] ;
-  input \FSM_onehot_state_reg[0]_0 ;
-  input \FSM_onehot_state_reg[0]_1 ;
+  input \FSM_onehot_state_reg[0] ;
+  input [0:0]\FSM_onehot_state_reg[0]_0 ;
   input iss_run;
+  input \FSM_onehot_state_reg[0]_1 ;
   input nat_e_last;
-  input dlut_last;
+  input \acc_reg[24] ;
   input iexp_last;
+  input dlut_last;
   input [1:0]\FSM_onehot_state_reg[0]_2 ;
+  input [1:0]\acc_reg[24]_0 ;
+  input nat_e_vld;
+  input vld_o;
+  input dlut_vld;
   input [1:0]\w_b_reg[15]_0 ;
   input [0:0]\t_a_reg[8]_0 ;
   input [3:0]D;
@@ -4815,11 +4777,12 @@ module softmax_exp_pla
   wire [3:0]D;
   wire [0:0]E;
   wire \FSM_onehot_state[6]_i_2_n_0 ;
-  wire [0:0]\FSM_onehot_state_reg[0] ;
-  wire \FSM_onehot_state_reg[0]_0 ;
+  wire \FSM_onehot_state_reg[0] ;
+  wire [0:0]\FSM_onehot_state_reg[0]_0 ;
   wire \FSM_onehot_state_reg[0]_1 ;
   wire [1:0]\FSM_onehot_state_reg[0]_2 ;
-  wire acc0;
+  wire \acc_reg[24] ;
+  wire [1:0]\acc_reg[24]_0 ;
   (* RTL_KEEP = "true" *) wire [15:0]b_b;
   wire \b_b[0]_i_2_n_0 ;
   wire \b_b[0]_i_3_n_0 ;
@@ -4899,6 +4862,7 @@ module softmax_exp_pla
   wire [15:0]b_c;
   wire clk;
   wire dlut_last;
+  wire dlut_vld;
   wire \e_q[15]_i_1_n_0 ;
   wire \e_q[15]_i_2_n_0 ;
   wire \e_q[15]_i_3_n_0 ;
@@ -4936,7 +4900,10 @@ module softmax_exp_pla
   wire last_o_reg_0;
   wire last_o_reg_1;
   wire m_d0;
+  wire mv0;
   wire nat_e_last;
+  wire nat_e_vld;
+  wire [0:0]p_2_out;
   wire pla_last;
   wire pla_vld;
   wire [15:0]rom_b;
@@ -4960,6 +4927,7 @@ module softmax_exp_pla
   wire s_e_reg_n_95;
   wire s_e_reg_n_96;
   wire s_e_reg_n_97;
+  wire sel;
   wire [8:5]t_a;
   wire [0:0]\t_a_reg[8]_0 ;
   (* RTL_KEEP = "true" *) wire [8:0]t_b;
@@ -4969,6 +4937,7 @@ module softmax_exp_pla
   wire vld_d;
   wire vld_e;
   wire vld_i03_out;
+  wire vld_o;
   (* RTL_KEEP = "true" *) wire [15:0]w_b;
   wire \w_b[0]_i_2_n_0 ;
   wire \w_b[0]_i_3_n_0 ;
@@ -5075,25 +5044,35 @@ module softmax_exp_pla
   wire [47:0]NLW_s_e_reg_PCOUT_UNCONNECTED;
 
   LUT6 #(
-    .INIT(64'hFFFFFFFFFFFFFFF4)) 
+    .INIT(64'hFFFFFFFFFFFFFFF2)) 
     \FSM_onehot_state[6]_i_1 
-       (.I0(\FSM_onehot_state[6]_i_2_n_0 ),
-        .I1(acc0),
+       (.I0(sel),
+        .I1(\FSM_onehot_state[6]_i_2_n_0 ),
         .I2(\FSM_onehot_state_reg[0] ),
         .I3(\FSM_onehot_state_reg[0]_0 ),
-        .I4(\FSM_onehot_state_reg[0]_1 ),
-        .I5(iss_run),
+        .I4(iss_run),
+        .I5(\FSM_onehot_state_reg[0]_1 ),
         .O(E));
   LUT6 #(
-    .INIT(64'h5555000300030003)) 
+    .INIT(64'h00010101FF010101)) 
     \FSM_onehot_state[6]_i_2 
-       (.I0(nat_e_last),
-        .I1(pla_last),
-        .I2(dlut_last),
-        .I3(iexp_last),
-        .I4(\FSM_onehot_state_reg[0]_2 [1]),
-        .I5(\FSM_onehot_state_reg[0]_2 [0]),
+       (.I0(pla_last),
+        .I1(dlut_last),
+        .I2(iexp_last),
+        .I3(\FSM_onehot_state_reg[0]_2 [1]),
+        .I4(\FSM_onehot_state_reg[0]_2 [0]),
+        .I5(nat_e_last),
         .O(\FSM_onehot_state[6]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hA8A8A8A8A8A8A808)) 
+    \acc[0]_i_1 
+       (.I0(\acc_reg[24]_0 [1]),
+        .I1(nat_e_vld),
+        .I2(\acc_reg[24] ),
+        .I3(pla_vld),
+        .I4(vld_o),
+        .I5(dlut_vld),
+        .O(sel));
   LUT6 #(
     .INIT(64'hB8BBBB8888888888)) 
     \b_b[0]_i_2 
@@ -6066,7 +6045,6 @@ module softmax_exp_pla
         .D(b_b[12]),
         .Q(b_c[12]),
         .R(1'b0));
-  (* \PinAttr:D:HOLD_DETOUR  = "177" *) 
   FDRE \b_c_reg[13] 
        (.C(clk),
         .CE(w_c0),
@@ -6492,6 +6470,26 @@ module softmax_exp_pla
         .D(last_e_reg_gate_n_0),
         .Q(pla_last),
         .R(last_o_reg_0));
+  LUT6 #(
+    .INIT(64'hA8A8A8A8A8A8A808)) 
+    \ml_reg[1]_srl2___g_exp.u_exp_g_iexp.u_iexp_last_2_reg_r_i_1 
+       (.I0(mv0),
+        .I1(nat_e_last),
+        .I2(\acc_reg[24] ),
+        .I3(iexp_last),
+        .I4(dlut_last),
+        .I5(pla_last),
+        .O(p_2_out));
+  LUT6 #(
+    .INIT(64'hA8A8A8A8A8A8A808)) 
+    \mv_reg[1]_srl2___g_exp.u_exp_g_iexp.u_iexp_last_2_reg_r_i_1 
+       (.I0(\acc_reg[24]_0 [0]),
+        .I1(nat_e_vld),
+        .I2(\acc_reg[24] ),
+        .I3(pla_vld),
+        .I4(vld_o),
+        .I5(dlut_vld),
+        .O(mv0));
   (* OPT_MODIFIED = "PROPCONST SWEEP" *) 
   DSP48E1 #(
     .ACASCREG(1),
@@ -7635,7 +7633,7 @@ module softmax_exp_pla
         .D(zero_a_reg_0),
         .Q(zero_a),
         .R(1'b0));
-  (* \PinAttr:I2:HOLD_DETOUR  = "187" *) 
+  (* \PinAttr:I2:HOLD_DETOUR  = "190" *) 
   (* SOFT_HLUTNM = "soft_lutpair40" *) 
   LUT3 #(
     .INIT(8'hB8)) 
@@ -7650,7 +7648,7 @@ module softmax_exp_pla
         .D(zero_b_i_1_n_0),
         .Q(zero_b),
         .R(1'b0));
-  (* \PinAttr:I0:HOLD_DETOUR  = "187" *) 
+  (* \PinAttr:I0:HOLD_DETOUR  = "190" *) 
   (* SOFT_HLUTNM = "soft_lutpair40" *) 
   LUT3 #(
     .INIT(8'hB8)) 
@@ -7702,39 +7700,38 @@ module softmax_exp_unit
     \mode_full_q_reg[1] ,
     \mode_full_q_reg[1]_0 ,
     \mode_full_q_reg[1]_1 ,
-    \mode_full_q_reg[1]_2 ,
     \acc_reg[19] ,
     \acc_reg[23] ,
     \acc_reg[24] ,
     E,
-    acc0,
+    sel,
     p_2_out,
     mv0,
     \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ,
     \ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ,
     D,
     clk,
-    zero_reg,
     Q,
     S,
     \n_reg[12] ,
-    d1_reg,
+    zero_reg,
     \u_reg[8] ,
     DI,
     \u_reg[11] ,
     out,
-    l1,
     vld_a_reg,
     v1,
+    l1,
     any_valid,
+    zero_reg_0,
     \c1_reg[16] ,
     \FSM_onehot_state_reg[0] ,
     \FSM_onehot_state_reg[0]_0 ,
-    \FSM_onehot_state_reg[0]_1 ,
     iss_run,
-    \acc_reg[0] ,
+    \FSM_onehot_state_reg[0]_1 ,
     nat_e_last,
-    \acc_reg[0]_0 ,
+    \acc_reg[24]_0 ,
+    \acc_reg[24]_1 ,
     nat_e_vld,
     \mv_reg[3] ,
     \ml_reg[3] ,
@@ -7743,43 +7740,42 @@ module softmax_exp_unit
     rst_n);
   output rst_n_0;
   output [0:0]CO;
-  output [0:0]O;
+  output [3:0]O;
   output [3:0]\mode_full_q_reg[1] ;
   output [3:0]\mode_full_q_reg[1]_0 ;
   output [3:0]\mode_full_q_reg[1]_1 ;
-  output [3:0]\mode_full_q_reg[1]_2 ;
   output [3:0]\acc_reg[19] ;
   output [3:0]\acc_reg[23] ;
   output [0:0]\acc_reg[24] ;
   output [0:0]E;
-  output acc0;
+  output sel;
   output [0:0]p_2_out;
   output mv0;
   output \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   output \ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   output [16:0]D;
   input clk;
-  input zero_reg;
   input [6:0]Q;
   input [3:0]S;
   input [3:0]\n_reg[12] ;
-  input [7:0]d1_reg;
+  input [7:0]zero_reg;
   input [3:0]\u_reg[8] ;
   input [0:0]DI;
   input [3:0]\u_reg[11] ;
   input [24:0]out;
-  input l1;
   input [1:0]vld_a_reg;
   input v1;
+  input l1;
   input any_valid;
+  input [0:0]zero_reg_0;
   input [16:0]\c1_reg[16] ;
-  input [0:0]\FSM_onehot_state_reg[0] ;
-  input \FSM_onehot_state_reg[0]_0 ;
-  input \FSM_onehot_state_reg[0]_1 ;
+  input \FSM_onehot_state_reg[0] ;
+  input [0:0]\FSM_onehot_state_reg[0]_0 ;
   input iss_run;
-  input \acc_reg[0] ;
+  input \FSM_onehot_state_reg[0]_1 ;
   input nat_e_last;
-  input [1:0]\acc_reg[0]_0 ;
+  input \acc_reg[24]_0 ;
+  input [1:0]\acc_reg[24]_1 ;
   input nat_e_vld;
   input \mv_reg[3] ;
   input \ml_reg[3] ;
@@ -7791,44 +7787,26 @@ module softmax_exp_unit
   wire [16:0]D;
   wire [0:0]DI;
   wire [0:0]E;
-  wire [0:0]\FSM_onehot_state_reg[0] ;
-  wire \FSM_onehot_state_reg[0]_0 ;
+  wire \FSM_onehot_state_reg[0] ;
+  wire [0:0]\FSM_onehot_state_reg[0]_0 ;
   wire \FSM_onehot_state_reg[0]_1 ;
-  wire [0:0]O;
+  wire [3:0]O;
   wire [6:0]Q;
   wire [3:0]S;
-  wire acc0;
-  wire \acc_reg[0] ;
-  wire [1:0]\acc_reg[0]_0 ;
   wire [3:0]\acc_reg[19] ;
   wire [3:0]\acc_reg[23] ;
   wire [0:0]\acc_reg[24] ;
+  wire \acc_reg[24]_0 ;
+  wire [1:0]\acc_reg[24]_1 ;
   wire any_valid;
   wire [16:0]\c1_reg[16] ;
   wire [16:0]\c1_reg[16]_0 ;
   wire clk;
-  wire [7:0]d1_reg;
   wire [7:0]d9;
   wire dlut_last;
   wire dlut_vld;
-  wire \g_dlut.u_dlut_n_10 ;
-  wire \g_dlut.u_dlut_n_11 ;
-  wire \g_dlut.u_dlut_n_12 ;
-  wire \g_dlut.u_dlut_n_13 ;
-  wire \g_dlut.u_dlut_n_14 ;
-  wire \g_dlut.u_dlut_n_15 ;
-  wire \g_dlut.u_dlut_n_16 ;
-  wire \g_dlut.u_dlut_n_17 ;
-  wire \g_dlut.u_dlut_n_18 ;
-  wire \g_dlut.u_dlut_n_2 ;
-  wire \g_dlut.u_dlut_n_3 ;
-  wire \g_dlut.u_dlut_n_4 ;
-  wire \g_dlut.u_dlut_n_5 ;
-  wire \g_dlut.u_dlut_n_6 ;
-  wire \g_dlut.u_dlut_n_7 ;
-  wire \g_dlut.u_dlut_n_8 ;
-  wire \g_dlut.u_dlut_n_9 ;
   wire \g_iexp.u_iexp_n_0 ;
+  wire \g_pla.u_pla_n_0 ;
   wire \g_pla.u_pla_n_1 ;
   wire \g_pla.u_pla_n_10 ;
   wire \g_pla.u_pla_n_11 ;
@@ -7836,8 +7814,7 @@ module softmax_exp_unit
   wire \g_pla.u_pla_n_13 ;
   wire \g_pla.u_pla_n_14 ;
   wire \g_pla.u_pla_n_15 ;
-  wire \g_pla.u_pla_n_16 ;
-  wire \g_pla.u_pla_n_18 ;
+  wire \g_pla.u_pla_n_17 ;
   wire \g_pla.u_pla_n_2 ;
   wire \g_pla.u_pla_n_3 ;
   wire \g_pla.u_pla_n_4 ;
@@ -7846,20 +7823,22 @@ module softmax_exp_unit
   wire \g_pla.u_pla_n_7 ;
   wire \g_pla.u_pla_n_8 ;
   wire \g_pla.u_pla_n_9 ;
+  wire \g_sub.u_sub_n_21 ;
   wire \g_sub.u_sub_n_22 ;
   wire \g_sub.u_sub_n_23 ;
   wire \g_sub.u_sub_n_24 ;
   wire \g_sub.u_sub_n_25 ;
   wire \g_sub.u_sub_n_26 ;
   wire \g_sub.u_sub_n_27 ;
-  wire \g_sub.u_sub_n_28 ;
-  wire \g_sub.u_sub_n_30 ;
-  wire \g_sub.u_sub_n_8 ;
+  wire \g_sub.u_sub_n_29 ;
+  wire \g_sub.u_sub_n_7 ;
   wire ge1b;
   wire hh_40;
   wire idx_a0;
   wire [6:0]idx_c;
+  wire [16:0]iexp_e;
   wire iexp_last;
+  wire iexp_vld;
   wire iss_run;
   wire l1;
   wire l_70;
@@ -7871,7 +7850,6 @@ module softmax_exp_unit
   wire [3:0]\mode_full_q_reg[1] ;
   wire [3:0]\mode_full_q_reg[1]_0 ;
   wire [3:0]\mode_full_q_reg[1]_1 ;
-  wire [3:0]\mode_full_q_reg[1]_2 ;
   wire mv0;
   wire \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ;
   wire \mv_reg[3] ;
@@ -7880,8 +7858,6 @@ module softmax_exp_unit
   wire nat_e_vld;
   wire [24:0]out;
   wire [0:0]p_2_out;
-  wire pla_last;
-  wire pla_vld;
   wire pwropt;
   wire rem_10;
   wire rem_20;
@@ -7889,6 +7865,7 @@ module softmax_exp_unit
   wire rst_n_0;
   wire sc_vld;
   wire sc_zero;
+  wire sel;
   wire sq_50;
   wire t1_60;
   wire [1:0]\t_a_reg[5] ;
@@ -7924,7 +7901,8 @@ module softmax_exp_unit
   wire zero_8;
   wire zero_8_i_1_n_0;
   wire zero_a;
-  wire zero_reg;
+  wire [7:0]zero_reg;
+  wire [0:0]zero_reg_0;
 
   LUT1 #(
     .INIT(2'h1)) 
@@ -7932,58 +7910,58 @@ module softmax_exp_unit
        (.I0(rst_n),
         .O(rst_n_0));
   softmax_exp_lut \g_dlut.u_dlut 
-       (.D(d9),
-        .DOADO({\g_dlut.u_dlut_n_2 ,\g_dlut.u_dlut_n_3 ,\g_dlut.u_dlut_n_4 ,\g_dlut.u_dlut_n_5 ,\g_dlut.u_dlut_n_6 ,\g_dlut.u_dlut_n_7 ,\g_dlut.u_dlut_n_8 ,\g_dlut.u_dlut_n_9 ,\g_dlut.u_dlut_n_10 ,\g_dlut.u_dlut_n_11 ,\g_dlut.u_dlut_n_12 ,\g_dlut.u_dlut_n_13 ,\g_dlut.u_dlut_n_14 ,\g_dlut.u_dlut_n_15 ,\g_dlut.u_dlut_n_16 ,\g_dlut.u_dlut_n_17 }),
-        .DOPADOP(\g_dlut.u_dlut_n_18 ),
+       (.D(D),
+        .O(O),
         .Q(Q),
         .S(S),
-        .any_valid(any_valid),
-        .clk(clk),
-        .d1_reg_0(d1_reg[7]),
-        .dlut_last(dlut_last),
-        .dlut_vld(dlut_vld),
-        .l1(l1),
-        .last_o_reg_0(rst_n_0),
-        .\n_reg[12] (\n_reg[12] ),
-        .pwropt(pwropt),
-        .pwropt_1(rst_n),
-        .v1(v1),
-        .v1_reg_0(vld_a_reg));
-  softmax_exp_iexp \g_iexp.u_iexp 
-       (.CO(\g_sub.u_sub_n_30 ),
-        .D(ge1b),
-        .DOADO({\g_dlut.u_dlut_n_2 ,\g_dlut.u_dlut_n_3 ,\g_dlut.u_dlut_n_4 ,\g_dlut.u_dlut_n_5 ,\g_dlut.u_dlut_n_6 ,\g_dlut.u_dlut_n_7 ,\g_dlut.u_dlut_n_8 ,\g_dlut.u_dlut_n_9 ,\g_dlut.u_dlut_n_10 ,\g_dlut.u_dlut_n_11 ,\g_dlut.u_dlut_n_12 ,\g_dlut.u_dlut_n_13 ,\g_dlut.u_dlut_n_14 ,\g_dlut.u_dlut_n_15 ,\g_dlut.u_dlut_n_16 ,\g_dlut.u_dlut_n_17 }),
-        .DOPADOP(\g_dlut.u_dlut_n_18 ),
-        .E(rem_10),
-        .acc0(acc0),
-        .\acc_reg[0] (\acc_reg[0] ),
-        .\acc_reg[0]_0 (\acc_reg[0]_0 ),
         .\acc_reg[19] (\acc_reg[19] ),
         .\acc_reg[23] (\acc_reg[23] ),
         .\acc_reg[24] (\acc_reg[24] ),
-        .\c1_reg[0] (vld_a_reg),
-        .\c1_reg[0]_0 (\g_pla.u_pla_n_16 ),
-        .\c1_reg[10] (\g_pla.u_pla_n_6 ),
-        .\c1_reg[11] (\g_pla.u_pla_n_5 ),
-        .\c1_reg[12] (\g_pla.u_pla_n_4 ),
-        .\c1_reg[13] (\g_pla.u_pla_n_3 ),
-        .\c1_reg[14] (\g_pla.u_pla_n_2 ),
-        .\c1_reg[15] (\g_pla.u_pla_n_1 ),
-        .\c1_reg[16] (\c1_reg[16] ),
-        .\c1_reg[16]_0 (\g_pla.u_pla_n_18 ),
-        .\c1_reg[16]_1 (\c1_reg[16]_0 ),
-        .\c1_reg[1] (\g_pla.u_pla_n_15 ),
-        .\c1_reg[2] (\g_pla.u_pla_n_14 ),
-        .\c1_reg[3] (\g_pla.u_pla_n_13 ),
-        .\c1_reg[4] (\g_pla.u_pla_n_12 ),
-        .\c1_reg[5] (\g_pla.u_pla_n_11 ),
-        .\c1_reg[6] (\g_pla.u_pla_n_10 ),
-        .\c1_reg[7] (\g_pla.u_pla_n_9 ),
-        .\c1_reg[8] (\g_pla.u_pla_n_8 ),
-        .\c1_reg[9] (\g_pla.u_pla_n_7 ),
+        .any_valid(any_valid),
+        .\c1_reg[0] (\g_pla.u_pla_n_15 ),
+        .\c1_reg[10] (\g_pla.u_pla_n_5 ),
+        .\c1_reg[11] (\g_pla.u_pla_n_4 ),
+        .\c1_reg[12] (\g_pla.u_pla_n_3 ),
+        .\c1_reg[13] (\g_pla.u_pla_n_2 ),
+        .\c1_reg[14] (\g_pla.u_pla_n_1 ),
+        .\c1_reg[15] (\g_pla.u_pla_n_0 ),
+        .\c1_reg[16] (vld_a_reg),
+        .\c1_reg[16]_0 (\c1_reg[16] ),
+        .\c1_reg[16]_1 (\g_pla.u_pla_n_17 ),
+        .\c1_reg[16]_2 (\acc_reg[24]_1 [0]),
+        .\c1_reg[16]_3 (\c1_reg[16]_0 ),
+        .\c1_reg[1] (\g_pla.u_pla_n_14 ),
+        .\c1_reg[2] (\g_pla.u_pla_n_13 ),
+        .\c1_reg[3] (\g_pla.u_pla_n_12 ),
+        .\c1_reg[4] (\g_pla.u_pla_n_11 ),
+        .\c1_reg[5] (\g_pla.u_pla_n_10 ),
+        .\c1_reg[6] (\g_pla.u_pla_n_9 ),
+        .\c1_reg[7] (\g_pla.u_pla_n_8 ),
+        .\c1_reg[8] (\g_pla.u_pla_n_7 ),
+        .\c1_reg[9] (\g_pla.u_pla_n_6 ),
         .clk(clk),
+        .d1_reg_0(zero_reg[7]),
+        .d9(d9),
         .dlut_last(dlut_last),
         .dlut_vld(dlut_vld),
+        .iexp_e(iexp_e),
+        .l1(l1),
+        .last_o_reg_0(rst_n_0),
+        .\mode_full_q_reg[1] (\mode_full_q_reg[1] ),
+        .\mode_full_q_reg[1]_0 (\mode_full_q_reg[1]_0 ),
+        .\mode_full_q_reg[1]_1 (\mode_full_q_reg[1]_1 ),
+        .\n_reg[12] (\n_reg[12] ),
+        .out(out),
+        .pwropt(pwropt),
+        .pwropt_1(rst_n),
+        .v1(v1),
+        .vld_o(iexp_vld));
+  softmax_exp_iexp \g_iexp.u_iexp 
+       (.CO(\g_sub.u_sub_n_29 ),
+        .D(ge1b),
+        .E(rem_10),
+        .clk(clk),
+        .iexp_e(iexp_e),
         .iexp_last(iexp_last),
         .last_10(last_10),
         .last_5_reg_r_0(\g_iexp.u_iexp_n_0 ),
@@ -7991,22 +7969,10 @@ module softmax_exp_unit
         .ls_80(ls_80),
         .\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ),
         .\ml_reg[3] (\ml_reg[3] ),
-        .\mode_full_q_reg[1] (\mode_full_q_reg[1] ),
-        .\mode_full_q_reg[1]_0 (\mode_full_q_reg[1]_0 ),
-        .\mode_full_q_reg[1]_1 (\mode_full_q_reg[1]_1 ),
-        .\mode_full_q_reg[1]_2 (\mode_full_q_reg[1]_2 ),
-        .\mode_full_q_reg[1]_3 (D),
-        .mv0(mv0),
         .\mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r ),
         .\mv_reg[3] (\mv_reg[3] ),
-        .nat_e_last(nat_e_last),
-        .nat_e_vld(nat_e_vld),
-        .out(out),
-        .p_2_out(p_2_out),
-        .pla_last(pla_last),
-        .pla_vld(pla_vld),
         .pwropt(pwropt),
-        .\rem_1_reg[10]_0 ({\g_sub.u_sub_n_22 ,\g_sub.u_sub_n_23 ,\g_sub.u_sub_n_24 ,\g_sub.u_sub_n_25 ,\g_sub.u_sub_n_26 ,\g_sub.u_sub_n_27 ,\g_sub.u_sub_n_28 }),
+        .\rem_1_reg[10]_0 ({\g_sub.u_sub_n_21 ,\g_sub.u_sub_n_22 ,\g_sub.u_sub_n_23 ,\g_sub.u_sub_n_24 ,\g_sub.u_sub_n_25 ,\g_sub.u_sub_n_26 ,\g_sub.u_sub_n_27 }),
         .\rem_2_reg[8]_0 (rem_20),
         .vld_1(vld_1),
         .vld_2(vld_2),
@@ -8016,6 +7982,7 @@ module softmax_exp_unit
         .vld_6(vld_6),
         .vld_7(vld_7),
         .vld_i00_out(vld_i00_out),
+        .vld_o(iexp_vld),
         .\z_3_reg[4]_0 (u_30),
         .\z_4_reg[4]_0 (hh_40),
         .\z_5_reg[4]_0 (sq_50),
@@ -8044,46 +8011,51 @@ module softmax_exp_unit
         .\FSM_onehot_state_reg[0]_0 (\FSM_onehot_state_reg[0]_0 ),
         .\FSM_onehot_state_reg[0]_1 (\FSM_onehot_state_reg[0]_1 ),
         .\FSM_onehot_state_reg[0]_2 (vld_a_reg),
-        .acc0(acc0),
+        .\acc_reg[24] (\acc_reg[24]_0 ),
+        .\acc_reg[24]_0 (\acc_reg[24]_1 ),
         .clk(clk),
         .dlut_last(dlut_last),
-        .\e_q_reg[0]_0 (\g_pla.u_pla_n_16 ),
-        .\e_q_reg[10]_0 (\g_pla.u_pla_n_6 ),
-        .\e_q_reg[11]_0 (\g_pla.u_pla_n_5 ),
-        .\e_q_reg[12]_0 (\g_pla.u_pla_n_4 ),
-        .\e_q_reg[13]_0 (\g_pla.u_pla_n_3 ),
-        .\e_q_reg[14]_0 (\g_pla.u_pla_n_2 ),
-        .\e_q_reg[15]_0 (\g_pla.u_pla_n_1 ),
-        .\e_q_reg[16]_0 (\g_pla.u_pla_n_18 ),
-        .\e_q_reg[1]_0 (\g_pla.u_pla_n_15 ),
-        .\e_q_reg[2]_0 (\g_pla.u_pla_n_14 ),
-        .\e_q_reg[3]_0 (\g_pla.u_pla_n_13 ),
-        .\e_q_reg[4]_0 (\g_pla.u_pla_n_12 ),
-        .\e_q_reg[5]_0 (\g_pla.u_pla_n_11 ),
-        .\e_q_reg[6]_0 (\g_pla.u_pla_n_10 ),
-        .\e_q_reg[7]_0 (\g_pla.u_pla_n_9 ),
-        .\e_q_reg[8]_0 (\g_pla.u_pla_n_8 ),
-        .\e_q_reg[9]_0 (\g_pla.u_pla_n_7 ),
+        .dlut_vld(dlut_vld),
+        .\e_q_reg[0]_0 (\g_pla.u_pla_n_15 ),
+        .\e_q_reg[10]_0 (\g_pla.u_pla_n_5 ),
+        .\e_q_reg[11]_0 (\g_pla.u_pla_n_4 ),
+        .\e_q_reg[12]_0 (\g_pla.u_pla_n_3 ),
+        .\e_q_reg[13]_0 (\g_pla.u_pla_n_2 ),
+        .\e_q_reg[14]_0 (\g_pla.u_pla_n_1 ),
+        .\e_q_reg[15]_0 (\g_pla.u_pla_n_0 ),
+        .\e_q_reg[16]_0 (\g_pla.u_pla_n_17 ),
+        .\e_q_reg[1]_0 (\g_pla.u_pla_n_14 ),
+        .\e_q_reg[2]_0 (\g_pla.u_pla_n_13 ),
+        .\e_q_reg[3]_0 (\g_pla.u_pla_n_12 ),
+        .\e_q_reg[4]_0 (\g_pla.u_pla_n_11 ),
+        .\e_q_reg[5]_0 (\g_pla.u_pla_n_10 ),
+        .\e_q_reg[6]_0 (\g_pla.u_pla_n_9 ),
+        .\e_q_reg[7]_0 (\g_pla.u_pla_n_8 ),
+        .\e_q_reg[8]_0 (\g_pla.u_pla_n_7 ),
+        .\e_q_reg[9]_0 (\g_pla.u_pla_n_6 ),
         .\idx_a_reg[6]_0 (idx_c),
         .iexp_last(iexp_last),
         .iss_run(iss_run),
         .last_a0(last_a0),
         .last_o_reg_0(rst_n_0),
         .last_o_reg_1(\g_iexp.u_iexp_n_0 ),
+        .mv0(mv0),
         .nat_e_last(nat_e_last),
-        .pla_last(pla_last),
-        .pla_vld(pla_vld),
+        .nat_e_vld(nat_e_vld),
+        .p_2_out(p_2_out),
+        .sel(sel),
         .\t_a_reg[8]_0 (idx_a0),
         .vld_i03_out(vld_i03_out),
+        .vld_o(iexp_vld),
         .\w_b_reg[15]_0 (\t_a_reg[5] ),
         .zero_a(zero_a),
-        .zero_a_reg_0(\g_sub.u_sub_n_8 ));
+        .zero_a_reg_0(\g_sub.u_sub_n_7 ));
   softmax_sub_clamp \g_sub.u_sub 
        (.CO(CO),
         .D(t_c),
         .DI(DI),
         .E(rem_10),
-        .O(O),
+        .any_valid(any_valid),
         .clk(clk),
         .\h_q_reg[1] (idx_c),
         .l1(l1),
@@ -8091,23 +8063,23 @@ module softmax_exp_unit
         .last_a0(last_a0),
         .last_o_reg_0(rst_n_0),
         .\mode_full_q_reg[0] (idx_a0),
-        .\n_reg[10]_0 ({\g_sub.u_sub_n_22 ,\g_sub.u_sub_n_23 ,\g_sub.u_sub_n_24 ,\g_sub.u_sub_n_25 ,\g_sub.u_sub_n_26 ,\g_sub.u_sub_n_27 ,\g_sub.u_sub_n_28 }),
+        .\n_reg[10]_0 ({\g_sub.u_sub_n_21 ,\g_sub.u_sub_n_22 ,\g_sub.u_sub_n_23 ,\g_sub.u_sub_n_24 ,\g_sub.u_sub_n_25 ,\g_sub.u_sub_n_26 ,\g_sub.u_sub_n_27 }),
         .\n_reg[12]_0 (ge1b),
-        .\n_reg[12]_1 (\g_sub.u_sub_n_30 ),
+        .\n_reg[12]_1 (\g_sub.u_sub_n_29 ),
         .\n_reg[12]_2 (d9),
         .sc_vld(sc_vld),
         .sc_zero(sc_zero),
         .\t_a_reg[5] (\t_a_reg[5] ),
-        .\u_reg[11]_0 (d1_reg[6:0]),
-        .\u_reg[11]_1 (\u_reg[11] ),
+        .\u_reg[11]_0 (\u_reg[11] ),
         .\u_reg[8]_0 (\u_reg[8] ),
         .v1(v1),
         .vld_a_reg(vld_a_reg),
         .vld_i00_out(vld_i00_out),
         .vld_i03_out(vld_i03_out),
         .zero_a(zero_a),
-        .zero_reg_0(\g_sub.u_sub_n_8 ),
-        .zero_reg_1(zero_reg));
+        .zero_reg_0(\g_sub.u_sub_n_7 ),
+        .zero_reg_1(zero_reg),
+        .zero_reg_2(zero_reg_0));
   LUT2 #(
     .INIT(4'h2)) 
     ovf_8_i_1
@@ -8126,7 +8098,6 @@ module softmax_exp_unit
        (.I0(vld_2),
         .I1(zero_2),
         .O(u_30));
-  (* \PinAttr:I1:HOLD_DETOUR  = "191" *) 
   LUT2 #(
     .INIT(4'h2)) 
     \z_4[4]_i_1 
@@ -8174,7 +8145,6 @@ module softmax_exp_unit
         .I1(vld_2),
         .I2(zero_3),
         .O(zero_3_i_1_n_0));
-  (* \PinAttr:I0:HOLD_DETOUR  = "191" *) 
   LUT3 #(
     .INIT(8'hB8)) 
     zero_4_i_1
@@ -8213,13 +8183,13 @@ module softmax_exp_unit
 endmodule
 
 module softmax_in_buf
-   (\rdata_reg[8]_0 ,
-    \rdata_reg[8]_1 ,
+   (\rdata_reg[6]_0 ,
     DI,
+    \rdata_reg[8]_0 ,
     E,
     ADDRBWRADDR,
     rom_addr,
-    \rdata_reg[6]_0 ,
+    \rdata_reg[6]_1 ,
     \rdata_reg[5]_0 ,
     \rdata_reg[3]_0 ,
     any_valid_reg,
@@ -8228,28 +8198,27 @@ module softmax_in_buf
     clk,
     s_axis_tdata,
     Q,
-    mem_reg_192_255_3_5_0,
+    mem_reg_192_255_6_8_0,
     s_axis_tuser,
     CO,
+    mem_reg_192_255_6_8_1,
     s_axis_tvalid,
-    mem_reg_192_255_3_5_1,
-    any_valid,
-    O,
     \rdata_reg[0]_0 ,
     \rdata_reg[0]_1 ,
     out_sel_q,
     rom_mf_q_reg,
+    any_valid,
     v1,
     out_m0_reg,
     out_m0,
     \u_reg[11] );
-  output \rdata_reg[8]_0 ;
-  output [8:0]\rdata_reg[8]_1 ;
+  output [0:0]\rdata_reg[6]_0 ;
   output [0:0]DI;
+  output [8:0]\rdata_reg[8]_0 ;
   output [0:0]E;
   output [7:0]ADDRBWRADDR;
   output [2:0]rom_addr;
-  output \rdata_reg[6]_0 ;
+  output \rdata_reg[6]_1 ;
   output \rdata_reg[5]_0 ;
   output \rdata_reg[3]_0 ;
   output any_valid_reg;
@@ -8258,17 +8227,16 @@ module softmax_in_buf
   input clk;
   input [7:0]s_axis_tdata;
   input [7:0]Q;
-  input [7:0]mem_reg_192_255_3_5_0;
+  input [7:0]mem_reg_192_255_6_8_0;
   input s_axis_tuser;
   input [0:0]CO;
+  input [2:0]mem_reg_192_255_6_8_1;
   input s_axis_tvalid;
-  input [2:0]mem_reg_192_255_3_5_1;
-  input any_valid;
-  input [0:0]O;
-  input \rdata_reg[0]_0 ;
-  input [0:0]\rdata_reg[0]_1 ;
+  input [0:0]\rdata_reg[0]_0 ;
+  input \rdata_reg[0]_1 ;
   input out_sel_q;
   input rom_mf_q_reg;
+  input any_valid;
   input v1;
   input [1:0]out_m0_reg;
   input out_m0;
@@ -8278,7 +8246,6 @@ module softmax_in_buf
   wire [0:0]CO;
   wire [0:0]DI;
   wire [0:0]E;
-  wire [0:0]O;
   wire [7:0]Q;
   wire any_valid;
   wire any_valid_reg;
@@ -8307,11 +8274,11 @@ module softmax_in_buf
   wire mem_reg_192_255_0_2_n_0;
   wire mem_reg_192_255_0_2_n_1;
   wire mem_reg_192_255_0_2_n_2;
-  wire [7:0]mem_reg_192_255_3_5_0;
-  wire [2:0]mem_reg_192_255_3_5_1;
   wire mem_reg_192_255_3_5_n_0;
   wire mem_reg_192_255_3_5_n_1;
   wire mem_reg_192_255_3_5_n_2;
+  wire [7:0]mem_reg_192_255_6_8_0;
+  wire [2:0]mem_reg_192_255_6_8_1;
   wire mem_reg_192_255_6_8_n_0;
   wire mem_reg_192_255_6_8_n_1;
   wire mem_reg_192_255_6_8_n_2;
@@ -8329,15 +8296,15 @@ module softmax_in_buf
   wire [1:0]out_m0_reg;
   wire out_sel_q;
   wire [8:0]rdata0;
-  wire \rdata_reg[0]_0 ;
-  wire [0:0]\rdata_reg[0]_1 ;
+  wire [0:0]\rdata_reg[0]_0 ;
+  wire \rdata_reg[0]_1 ;
   wire \rdata_reg[3]_0 ;
   wire [3:0]\rdata_reg[3]_1 ;
   wire \rdata_reg[5]_0 ;
-  wire \rdata_reg[6]_0 ;
+  wire [0:0]\rdata_reg[6]_0 ;
+  wire \rdata_reg[6]_1 ;
   wire [3:0]\rdata_reg[7]_0 ;
-  wire \rdata_reg[8]_0 ;
-  wire [8:0]\rdata_reg[8]_1 ;
+  wire [8:0]\rdata_reg[8]_0 ;
   wire [2:0]rom_addr;
   wire rom_mf_q_reg;
   wire [7:0]s_axis_tdata;
@@ -8345,7 +8312,6 @@ module softmax_in_buf
   wire s_axis_tvalid;
   wire [7:0]\u_reg[11] ;
   wire v1;
-  wire zero_reg_i_2_n_3;
   wire NLW_mem_reg_0_63_0_2_DOD_UNCONNECTED;
   wire NLW_mem_reg_0_63_3_5_DOD_UNCONNECTED;
   wire NLW_mem_reg_0_63_6_8_DOD_UNCONNECTED;
@@ -8373,7 +8339,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[0]),
         .DIB(s_axis_tdata[1]),
         .DIC(s_axis_tdata[2]),
@@ -8385,12 +8351,12 @@ module softmax_in_buf
         .WCLK(clk),
         .WE(mem_reg_0_63_0_2_i_1_n_0));
   LUT4 #(
-    .INIT(16'h0008)) 
+    .INIT(16'h1000)) 
     mem_reg_0_63_0_2_i_1
-       (.I0(s_axis_tvalid),
-        .I1(mem_reg_192_255_3_5_1[2]),
-        .I2(mem_reg_192_255_3_5_0[6]),
-        .I3(mem_reg_192_255_3_5_0[7]),
+       (.I0(mem_reg_192_255_6_8_0[6]),
+        .I1(mem_reg_192_255_6_8_0[7]),
+        .I2(s_axis_tvalid),
+        .I3(mem_reg_192_255_6_8_1[2]),
         .O(mem_reg_0_63_0_2_i_1_n_0));
   (* METHODOLOGY_DRC_VIOS = "" *) 
   (* RTL_RAM_BITS = "2304" *) 
@@ -8404,7 +8370,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[3]),
         .DIB(s_axis_tdata[4]),
         .DIC(s_axis_tdata[5]),
@@ -8427,7 +8393,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[6]),
         .DIB(s_axis_tdata[7]),
         .DIC(s_axis_tuser),
@@ -8450,7 +8416,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[0]),
         .DIB(s_axis_tdata[1]),
         .DIC(s_axis_tdata[2]),
@@ -8464,9 +8430,9 @@ module softmax_in_buf
   LUT4 #(
     .INIT(16'h4000)) 
     mem_reg_128_191_0_2_i_1
-       (.I0(mem_reg_192_255_3_5_0[6]),
-        .I1(mem_reg_192_255_3_5_0[7]),
-        .I2(mem_reg_192_255_3_5_1[2]),
+       (.I0(mem_reg_192_255_6_8_0[6]),
+        .I1(mem_reg_192_255_6_8_0[7]),
+        .I2(mem_reg_192_255_6_8_1[2]),
         .I3(s_axis_tvalid),
         .O(mem_reg_128_191_0_2_i_1_n_0));
   (* METHODOLOGY_DRC_VIOS = "" *) 
@@ -8481,7 +8447,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[3]),
         .DIB(s_axis_tdata[4]),
         .DIC(s_axis_tdata[5]),
@@ -8504,7 +8470,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[6]),
         .DIB(s_axis_tdata[7]),
         .DIC(s_axis_tuser),
@@ -8527,7 +8493,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[0]),
         .DIB(s_axis_tdata[1]),
         .DIC(s_axis_tdata[2]),
@@ -8541,10 +8507,10 @@ module softmax_in_buf
   LUT4 #(
     .INIT(16'h8000)) 
     mem_reg_192_255_0_2_i_1
-       (.I0(s_axis_tvalid),
-        .I1(mem_reg_192_255_3_5_1[2]),
-        .I2(mem_reg_192_255_3_5_0[6]),
-        .I3(mem_reg_192_255_3_5_0[7]),
+       (.I0(mem_reg_192_255_6_8_0[6]),
+        .I1(mem_reg_192_255_6_8_0[7]),
+        .I2(s_axis_tvalid),
+        .I3(mem_reg_192_255_6_8_1[2]),
         .O(mem_reg_192_255_0_2_i_1_n_0));
   (* METHODOLOGY_DRC_VIOS = "" *) 
   (* RTL_RAM_BITS = "2304" *) 
@@ -8558,7 +8524,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[3]),
         .DIB(s_axis_tdata[4]),
         .DIC(s_axis_tdata[5]),
@@ -8581,7 +8547,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[6]),
         .DIB(s_axis_tdata[7]),
         .DIC(s_axis_tuser),
@@ -8604,7 +8570,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[0]),
         .DIB(s_axis_tdata[1]),
         .DIC(s_axis_tdata[2]),
@@ -8618,9 +8584,9 @@ module softmax_in_buf
   LUT4 #(
     .INIT(16'h4000)) 
     mem_reg_64_127_0_2_i_1
-       (.I0(mem_reg_192_255_3_5_0[7]),
-        .I1(mem_reg_192_255_3_5_0[6]),
-        .I2(mem_reg_192_255_3_5_1[2]),
+       (.I0(mem_reg_192_255_6_8_0[7]),
+        .I1(mem_reg_192_255_6_8_0[6]),
+        .I2(mem_reg_192_255_6_8_1[2]),
         .I3(s_axis_tvalid),
         .O(mem_reg_64_127_0_2_i_1_n_0));
   (* METHODOLOGY_DRC_VIOS = "" *) 
@@ -8635,7 +8601,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[3]),
         .DIB(s_axis_tdata[4]),
         .DIC(s_axis_tdata[5]),
@@ -8658,7 +8624,7 @@ module softmax_in_buf
        (.ADDRA(Q[5:0]),
         .ADDRB(Q[5:0]),
         .ADDRC(Q[5:0]),
-        .ADDRD(mem_reg_192_255_3_5_0[5:0]),
+        .ADDRD(mem_reg_192_255_6_8_0[5:0]),
         .DIA(s_axis_tdata[6]),
         .DIB(s_axis_tdata[7]),
         .DIC(s_axis_tuser),
@@ -8673,7 +8639,7 @@ module softmax_in_buf
     .INIT(64'h8FFFFFFF80000000)) 
     out_m0_i_1
        (.I0(any_valid),
-        .I1(\rdata_reg[8]_1 [8]),
+        .I1(\rdata_reg[8]_0 [8]),
         .I2(v1),
         .I3(out_m0_reg[0]),
         .I4(out_m0_reg[1]),
@@ -8773,61 +8739,61 @@ module softmax_in_buf
        (.C(clk),
         .CE(E),
         .D(rdata0[0]),
-        .Q(\rdata_reg[8]_1 [0]),
+        .Q(\rdata_reg[8]_0 [0]),
         .R(1'b0));
   FDRE \rdata_reg[1] 
        (.C(clk),
         .CE(E),
         .D(rdata0[1]),
-        .Q(\rdata_reg[8]_1 [1]),
+        .Q(\rdata_reg[8]_0 [1]),
         .R(1'b0));
   FDRE \rdata_reg[2] 
        (.C(clk),
         .CE(E),
         .D(rdata0[2]),
-        .Q(\rdata_reg[8]_1 [2]),
+        .Q(\rdata_reg[8]_0 [2]),
         .R(1'b0));
   FDRE \rdata_reg[3] 
        (.C(clk),
         .CE(E),
         .D(rdata0[3]),
-        .Q(\rdata_reg[8]_1 [3]),
+        .Q(\rdata_reg[8]_0 [3]),
         .R(1'b0));
   FDRE \rdata_reg[4] 
        (.C(clk),
         .CE(E),
         .D(rdata0[4]),
-        .Q(\rdata_reg[8]_1 [4]),
+        .Q(\rdata_reg[8]_0 [4]),
         .R(1'b0));
   FDRE \rdata_reg[5] 
        (.C(clk),
         .CE(E),
         .D(rdata0[5]),
-        .Q(\rdata_reg[8]_1 [5]),
+        .Q(\rdata_reg[8]_0 [5]),
         .R(1'b0));
   FDRE \rdata_reg[6] 
        (.C(clk),
         .CE(E),
         .D(rdata0[6]),
-        .Q(\rdata_reg[8]_1 [6]),
+        .Q(\rdata_reg[8]_0 [6]),
         .R(1'b0));
   FDRE \rdata_reg[7] 
        (.C(clk),
         .CE(E),
         .D(rdata0[7]),
-        .Q(\rdata_reg[8]_1 [7]),
+        .Q(\rdata_reg[8]_0 [7]),
         .R(1'b0));
   FDRE \rdata_reg[8] 
        (.C(clk),
         .CE(E),
         .D(rdata0[8]),
-        .Q(\rdata_reg[8]_1 [8]),
+        .Q(\rdata_reg[8]_0 [8]),
         .R(1'b0));
   (* IS_FANOUT_CONSTRAINED = "1" *) 
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[3]_i_5 
-       (.I0(\rdata_reg[8]_1 [3]),
+       (.I0(\rdata_reg[8]_0 [3]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[3]),
         .O(\rdata_reg[3]_0 ));
@@ -8835,7 +8801,7 @@ module softmax_in_buf
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[3]_i_6 
-       (.I0(\rdata_reg[8]_1 [5]),
+       (.I0(\rdata_reg[8]_0 [5]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[5]),
         .O(\rdata_reg[5]_0 ));
@@ -8843,35 +8809,35 @@ module softmax_in_buf
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[3]_i_7 
-       (.I0(\rdata_reg[8]_1 [6]),
+       (.I0(\rdata_reg[8]_0 [6]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[6]),
-        .O(\rdata_reg[6]_0 ));
+        .O(\rdata_reg[6]_1 ));
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[4]_i_2 
-       (.I0(\rdata_reg[8]_1 [3]),
+       (.I0(\rdata_reg[8]_0 [3]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[3]),
         .O(rom_addr[0]));
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[4]_i_4 
-       (.I0(\rdata_reg[8]_1 [6]),
+       (.I0(\rdata_reg[8]_0 [6]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[6]),
         .O(rom_addr[2]));
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[4]_i_5 
-       (.I0(\rdata_reg[8]_1 [5]),
+       (.I0(\rdata_reg[8]_0 [5]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[5]),
         .O(rom_addr[1]));
   LUT3 #(
     .INIT(8'hB8)) 
     \rom_k_q[5]_i_2 
-       (.I0(\rdata_reg[8]_1 [7]),
+       (.I0(\rdata_reg[8]_0 [7]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[7]),
         .O(ADDRBWRADDR[7]));
@@ -8879,7 +8845,7 @@ module softmax_in_buf
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_1
-       (.I0(\rdata_reg[8]_1 [6]),
+       (.I0(\rdata_reg[8]_0 [6]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[6]),
         .O(ADDRBWRADDR[6]));
@@ -8887,14 +8853,14 @@ module softmax_in_buf
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_2
-       (.I0(\rdata_reg[8]_1 [5]),
+       (.I0(\rdata_reg[8]_0 [5]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[5]),
         .O(ADDRBWRADDR[5]));
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_3
-       (.I0(\rdata_reg[8]_1 [4]),
+       (.I0(\rdata_reg[8]_0 [4]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[4]),
         .O(ADDRBWRADDR[4]));
@@ -8902,103 +8868,96 @@ module softmax_in_buf
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_4
-       (.I0(\rdata_reg[8]_1 [3]),
+       (.I0(\rdata_reg[8]_0 [3]),
         .I1(out_sel_q),
         .I2(s_axis_tdata[3]),
         .O(ADDRBWRADDR[3]));
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_5
-       (.I0(\rdata_reg[8]_1 [2]),
+       (.I0(\rdata_reg[8]_0 [2]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[2]),
         .O(ADDRBWRADDR[2]));
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_6
-       (.I0(\rdata_reg[8]_1 [1]),
+       (.I0(\rdata_reg[8]_0 [1]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[1]),
         .O(ADDRBWRADDR[1]));
   LUT3 #(
     .INIT(8'hB8)) 
     rom_mf_q_reg_i_7
-       (.I0(\rdata_reg[8]_1 [0]),
+       (.I0(\rdata_reg[8]_0 [0]),
         .I1(rom_mf_q_reg),
         .I2(s_axis_tdata[0]),
         .O(ADDRBWRADDR[0]));
   LUT1 #(
     .INIT(2'h1)) 
     s_carry__0_i_1
-       (.I0(\rdata_reg[8]_1 [7]),
+       (.I0(\rdata_reg[8]_0 [7]),
         .O(DI));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry__0_i_2
-       (.I0(\rdata_reg[8]_1 [7]),
+       (.I0(\rdata_reg[8]_0 [7]),
         .I1(\u_reg[11] [7]),
         .O(\rdata_reg[7]_0 [3]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry__0_i_3
-       (.I0(\rdata_reg[8]_1 [6]),
+       (.I0(\rdata_reg[8]_0 [6]),
         .I1(\u_reg[11] [6]),
         .O(\rdata_reg[7]_0 [2]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry__0_i_4
-       (.I0(\rdata_reg[8]_1 [5]),
+       (.I0(\rdata_reg[8]_0 [5]),
         .I1(\u_reg[11] [5]),
         .O(\rdata_reg[7]_0 [1]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry__0_i_5
-       (.I0(\rdata_reg[8]_1 [4]),
+       (.I0(\rdata_reg[8]_0 [4]),
         .I1(\u_reg[11] [4]),
         .O(\rdata_reg[7]_0 [0]));
+  (* \PinAttr:I1:HOLD_DETOUR  = "155" *) 
   LUT2 #(
     .INIT(4'h9)) 
     s_carry_i_1
-       (.I0(\rdata_reg[8]_1 [3]),
+       (.I0(\rdata_reg[8]_0 [3]),
         .I1(\u_reg[11] [3]),
         .O(\rdata_reg[3]_1 [3]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry_i_2
-       (.I0(\rdata_reg[8]_1 [2]),
+       (.I0(\rdata_reg[8]_0 [2]),
         .I1(\u_reg[11] [2]),
         .O(\rdata_reg[3]_1 [2]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry_i_3
-       (.I0(\rdata_reg[8]_1 [1]),
+       (.I0(\rdata_reg[8]_0 [1]),
         .I1(\u_reg[11] [1]),
         .O(\rdata_reg[3]_1 [1]));
   LUT2 #(
     .INIT(4'h9)) 
     s_carry_i_4
-       (.I0(\rdata_reg[8]_1 [0]),
+       (.I0(\rdata_reg[8]_0 [0]),
         .I1(\u_reg[11] [0]),
         .O(\rdata_reg[3]_1 [0]));
   LUT4 #(
-    .INIT(16'hAA08)) 
+    .INIT(16'hDC00)) 
     v1_i_1__0
        (.I0(\rdata_reg[0]_0 ),
-        .I1(mem_reg_192_255_3_5_1[0]),
-        .I2(\rdata_reg[0]_1 ),
-        .I3(mem_reg_192_255_3_5_1[1]),
+        .I1(mem_reg_192_255_6_8_1[1]),
+        .I2(mem_reg_192_255_6_8_1[0]),
+        .I3(\rdata_reg[0]_1 ),
         .O(E));
-  LUT4 #(
-    .INIT(16'h777F)) 
-    zero_i_1
-       (.I0(\rdata_reg[8]_1 [8]),
-        .I1(any_valid),
-        .I2(O),
-        .I3(zero_reg_i_2_n_3),
-        .O(\rdata_reg[8]_0 ));
   CARRY4 zero_reg_i_2
        (.CI(CO),
-        .CO({NLW_zero_reg_i_2_CO_UNCONNECTED[3:1],zero_reg_i_2_n_3}),
+        .CO({NLW_zero_reg_i_2_CO_UNCONNECTED[3:1],\rdata_reg[6]_0 }),
         .CYINIT(1'b0),
         .DI({1'b0,1'b0,1'b0,1'b0}),
         .O(NLW_zero_reg_i_2_O_UNCONNECTED[3:0]),
@@ -9009,20 +8968,20 @@ module softmax_max
    (\max_q_reg[7]_0 ,
     \max_q_reg[7]_1 ,
     S,
-    Q,
-    s_axis_tvalid,
-    s_axis_tuser,
     any_valid,
+    s_axis_tuser,
+    s_axis_tvalid,
+    Q,
     s_axis_tdata,
     \n_reg[12] ,
     clk);
   output [7:0]\max_q_reg[7]_0 ;
   output [3:0]\max_q_reg[7]_1 ;
   output [3:0]S;
-  input [0:0]Q;
-  input s_axis_tvalid;
-  input s_axis_tuser;
   input any_valid;
+  input s_axis_tuser;
+  input s_axis_tvalid;
+  input [0:0]Q;
   input [7:0]s_axis_tdata;
   input [7:0]\n_reg[12] ;
   input clk;
@@ -9107,77 +9066,77 @@ module softmax_max
         .O(NLW_max_q2_carry_O_UNCONNECTED[3:0]),
         .S({max_q2_carry_i_5_n_0,max_q2_carry_i_6_n_0,max_q2_carry_i_7_n_0,max_q2_carry_i_8_n_0}));
   LUT4 #(
-    .INIT(16'h22B2)) 
+    .INIT(16'h2F02)) 
     max_q2_carry_i_1
-       (.I0(\max_q_reg[7]_0 [7]),
-        .I1(s_axis_tdata[7]),
-        .I2(s_axis_tdata[6]),
-        .I3(\max_q_reg[7]_0 [6]),
+       (.I0(s_axis_tdata[6]),
+        .I1(\max_q_reg[7]_0 [6]),
+        .I2(s_axis_tdata[7]),
+        .I3(\max_q_reg[7]_0 [7]),
         .O(max_q2_carry_i_1_n_0));
   LUT4 #(
-    .INIT(16'h22B2)) 
+    .INIT(16'h2F02)) 
     max_q2_carry_i_2
-       (.I0(s_axis_tdata[5]),
-        .I1(\max_q_reg[7]_0 [5]),
-        .I2(s_axis_tdata[4]),
-        .I3(\max_q_reg[7]_0 [4]),
+       (.I0(s_axis_tdata[4]),
+        .I1(\max_q_reg[7]_0 [4]),
+        .I2(\max_q_reg[7]_0 [5]),
+        .I3(s_axis_tdata[5]),
         .O(max_q2_carry_i_2_n_0));
   LUT4 #(
-    .INIT(16'h22B2)) 
+    .INIT(16'h2F02)) 
     max_q2_carry_i_3
-       (.I0(s_axis_tdata[3]),
-        .I1(\max_q_reg[7]_0 [3]),
-        .I2(s_axis_tdata[2]),
-        .I3(\max_q_reg[7]_0 [2]),
+       (.I0(s_axis_tdata[2]),
+        .I1(\max_q_reg[7]_0 [2]),
+        .I2(\max_q_reg[7]_0 [3]),
+        .I3(s_axis_tdata[3]),
         .O(max_q2_carry_i_3_n_0));
   LUT4 #(
-    .INIT(16'h22B2)) 
+    .INIT(16'h2F02)) 
     max_q2_carry_i_4
-       (.I0(s_axis_tdata[1]),
-        .I1(\max_q_reg[7]_0 [1]),
-        .I2(s_axis_tdata[0]),
-        .I3(\max_q_reg[7]_0 [0]),
+       (.I0(s_axis_tdata[0]),
+        .I1(\max_q_reg[7]_0 [0]),
+        .I2(\max_q_reg[7]_0 [1]),
+        .I3(s_axis_tdata[1]),
         .O(max_q2_carry_i_4_n_0));
   LUT4 #(
     .INIT(16'h9009)) 
     max_q2_carry_i_5
-       (.I0(s_axis_tdata[7]),
-        .I1(\max_q_reg[7]_0 [7]),
+       (.I0(\max_q_reg[7]_0 [7]),
+        .I1(s_axis_tdata[7]),
         .I2(\max_q_reg[7]_0 [6]),
         .I3(s_axis_tdata[6]),
         .O(max_q2_carry_i_5_n_0));
   LUT4 #(
     .INIT(16'h9009)) 
     max_q2_carry_i_6
-       (.I0(\max_q_reg[7]_0 [5]),
-        .I1(s_axis_tdata[5]),
+       (.I0(s_axis_tdata[5]),
+        .I1(\max_q_reg[7]_0 [5]),
         .I2(\max_q_reg[7]_0 [4]),
         .I3(s_axis_tdata[4]),
         .O(max_q2_carry_i_6_n_0));
   LUT4 #(
     .INIT(16'h9009)) 
     max_q2_carry_i_7
-       (.I0(\max_q_reg[7]_0 [3]),
-        .I1(s_axis_tdata[3]),
+       (.I0(s_axis_tdata[3]),
+        .I1(\max_q_reg[7]_0 [3]),
         .I2(\max_q_reg[7]_0 [2]),
         .I3(s_axis_tdata[2]),
         .O(max_q2_carry_i_7_n_0));
   LUT4 #(
     .INIT(16'h9009)) 
     max_q2_carry_i_8
-       (.I0(\max_q_reg[7]_0 [1]),
-        .I1(s_axis_tdata[1]),
+       (.I0(s_axis_tdata[1]),
+        .I1(\max_q_reg[7]_0 [1]),
         .I2(\max_q_reg[7]_0 [0]),
         .I3(s_axis_tdata[0]),
         .O(max_q2_carry_i_8_n_0));
   LUT5 #(
-    .INIT(32'h80008080)) 
+    .INIT(32'hD0000000)) 
     \max_q[7]_i_1 
-       (.I0(Q),
-        .I1(s_axis_tvalid),
+       (.I0(any_valid),
+        .I1(max_q2_carry_n_0),
         .I2(s_axis_tuser),
-        .I3(max_q2_carry_n_0),
-        .I4(any_valid),
+        .I3(s_axis_tvalid),
+        .I4(Q),
         .O(\max_q[7]_i_1_n_0 ));
   FDRE \max_q_reg[0] 
        (.C(clk),
@@ -9851,24 +9810,24 @@ module softmax_mul25
         .RSTP(1'b0),
         .UNDERFLOW(NLW_p_lo_reg_UNDERFLOW_UNCONNECTED));
   LUT6 #(
-    .INIT(64'hAAAAAAAAAAAAAAA8)) 
+    .INIT(64'hAAAAAAA8AAAAAAAA)) 
     sat_i_1
        (.I0(E),
-        .I1(sat_i_2_n_0),
-        .I2(p_hi_reg_0[24]),
-        .I3(p_hi_reg_0[17]),
-        .I4(p_hi_reg_0[23]),
-        .I5(p_hi_reg_0[20]),
+        .I1(p_hi_reg_0[18]),
+        .I2(p_hi_reg_0[17]),
+        .I3(p_hi_reg_0[20]),
+        .I4(p_hi_reg_0[19]),
+        .I5(sat_i_2_n_0),
         .O(SS));
   LUT6 #(
-    .INIT(64'hFFFFFFFFFFFFFFFE)) 
+    .INIT(64'h0000000000000001)) 
     sat_i_2
-       (.I0(mul_p[49]),
-        .I1(p_hi_reg_0[21]),
-        .I2(p_hi_reg_0[22]),
-        .I3(mul_p[48]),
-        .I4(p_hi_reg_0[18]),
-        .I5(p_hi_reg_0[19]),
+       (.I0(p_hi_reg_0[21]),
+        .I1(p_hi_reg_0[22]),
+        .I2(p_hi_reg_0[23]),
+        .I3(p_hi_reg_0[24]),
+        .I4(mul_p[49]),
+        .I5(mul_p[48]),
         .O(sat_i_2_n_0));
 endmodule
 
@@ -10108,50 +10067,39 @@ module softmax_online_nat
     out_sel_q,
     out_m0,
     out_sel_q_reg_rep_0,
-    \mode_full_q_reg[0] ,
     D,
-    \acc_reg[18] ,
-    \mode_full_q_reg[0]_0 ,
-    \mode_full_q_reg[0]_1 ,
-    \acc_reg[14] ,
-    \mode_full_q_reg[0]_2 ,
-    \acc_reg[15] ,
-    \acc_reg[21] ,
-    \acc_reg[20] ,
-    \acc_reg[19] ,
-    \acc_reg[22] ,
-    \acc_reg[23] ,
-    acc_sel,
-    \s20_reg[21]_0 ,
-    v_a_reg_0,
-    any_valid_reg,
-    any_valid_reg_0,
-    any_valid_reg_1,
-    any_valid_reg_2,
-    any_valid_reg_3,
-    any_valid_reg_4,
-    any_valid_reg_5,
-    any_valid_reg_6,
-    any_valid_reg_7,
-    any_valid_reg_8,
-    \acc_reg[16] ,
     guard,
-    \acc_reg[24] ,
+    \s20_reg[14]_0 ,
+    \acc_reg[21] ,
+    acc_sel,
+    \acc_reg[23] ,
+    \acc_reg[18] ,
+    \acc_reg[22] ,
+    \s20_reg[15]_0 ,
+    \acc_reg[19] ,
+    \s20_reg[16]_0 ,
+    \acc_reg[20] ,
+    \acc_reg[14] ,
+    \s20_reg[17]_0 ,
+    \acc_reg[21]_0 ,
+    \acc_reg[15] ,
+    \s20_reg[21]_0 ,
+    \acc_reg[20]_0 ,
+    \FSM_onehot_state_reg[5] ,
     \out_e_q_reg[16]_0 ,
     out_m0_reg_0,
     clk,
     ADDRBWRADDR,
     Q,
     out_m0_reg_1,
+    out,
     \s_q_reg[0] ,
     any_valid,
-    out,
     first_a_reg_0,
-    v1,
     s_axis_tuser,
     s_axis_tvalid,
+    v1,
     l1,
-    \FSM_onehot_state_reg[0] ,
     rom_addr,
     \rom_k_q_reg[3]_0 ,
     \rom_k_q_reg[3]_1 ,
@@ -10161,81 +10109,60 @@ module softmax_online_nat
   output out_sel_q;
   output out_m0;
   output out_sel_q_reg_rep_0;
-  output \mode_full_q_reg[0] ;
-  output [5:0]D;
-  output \acc_reg[18] ;
-  output \mode_full_q_reg[0]_0 ;
-  output \mode_full_q_reg[0]_1 ;
-  output \acc_reg[14] ;
-  output \mode_full_q_reg[0]_2 ;
-  output \acc_reg[15] ;
-  output \acc_reg[21] ;
-  output \acc_reg[20] ;
-  output \acc_reg[19] ;
-  output \acc_reg[22] ;
-  output \acc_reg[23] ;
-  output [0:0]acc_sel;
-  output \s20_reg[21]_0 ;
-  output v_a_reg_0;
-  output any_valid_reg;
-  output any_valid_reg_0;
-  output any_valid_reg_1;
-  output any_valid_reg_2;
-  output any_valid_reg_3;
-  output any_valid_reg_4;
-  output any_valid_reg_5;
-  output any_valid_reg_6;
-  output any_valid_reg_7;
-  output any_valid_reg_8;
-  output [0:0]\acc_reg[16] ;
+  output [10:0]D;
   output guard;
-  output [2:0]\acc_reg[24] ;
+  output \s20_reg[14]_0 ;
+  output [5:0]\acc_reg[21] ;
+  output [0:0]acc_sel;
+  output \acc_reg[23] ;
+  output \acc_reg[18] ;
+  output \acc_reg[22] ;
+  output \s20_reg[15]_0 ;
+  output \acc_reg[19] ;
+  output \s20_reg[16]_0 ;
+  output \acc_reg[20] ;
+  output \acc_reg[14] ;
+  output \s20_reg[17]_0 ;
+  output \acc_reg[21]_0 ;
+  output \acc_reg[15] ;
+  output \s20_reg[21]_0 ;
+  output [2:0]\acc_reg[20]_0 ;
+  output \FSM_onehot_state_reg[5] ;
   output [16:0]\out_e_q_reg[16]_0 ;
   input out_m0_reg_0;
   input clk;
   input [7:0]ADDRBWRADDR;
   input [3:0]Q;
   input out_m0_reg_1;
+  input [24:0]out;
   input [1:0]\s_q_reg[0] ;
   input any_valid;
-  input [24:0]out;
   input first_a_reg_0;
-  input v1;
   input s_axis_tuser;
   input s_axis_tvalid;
+  input v1;
   input l1;
-  input \FSM_onehot_state_reg[0] ;
   input [2:0]rom_addr;
   input \rom_k_q_reg[3]_0 ;
   input \rom_k_q_reg[3]_1 ;
   input \rom_k_q_reg[3]_2 ;
 
   wire [7:0]ADDRBWRADDR;
-  wire [5:0]D;
-  wire \FSM_onehot_state_reg[0] ;
+  wire [10:0]D;
+  wire \FSM_onehot_state_reg[5] ;
   wire [3:0]Q;
   wire \acc_reg[14] ;
   wire \acc_reg[15] ;
-  wire [0:0]\acc_reg[16] ;
   wire \acc_reg[18] ;
   wire \acc_reg[19] ;
   wire \acc_reg[20] ;
-  wire \acc_reg[21] ;
+  wire [2:0]\acc_reg[20]_0 ;
+  wire [5:0]\acc_reg[21] ;
+  wire \acc_reg[21]_0 ;
   wire \acc_reg[22] ;
   wire \acc_reg[23] ;
-  wire [2:0]\acc_reg[24] ;
   wire [0:0]acc_sel;
   wire any_valid;
-  wire any_valid_reg;
-  wire any_valid_reg_0;
-  wire any_valid_reg_1;
-  wire any_valid_reg_2;
-  wire any_valid_reg_3;
-  wire any_valid_reg_4;
-  wire any_valid_reg_5;
-  wire any_valid_reg_6;
-  wire any_valid_reg_7;
-  wire any_valid_reg_8;
   wire clk;
   wire dn_b;
   wire \dn_b_reg_n_0_[0] ;
@@ -10280,19 +10207,21 @@ module softmax_online_nat
   wire \g_seed_lut.idx_r[2]_i_3_n_0 ;
   wire \g_seed_lut.idx_r[2]_i_4_n_0 ;
   wire \g_seed_lut.idx_r[2]_i_5_n_0 ;
+  wire \g_seed_lut.idx_r[2]_i_6_n_0 ;
   wire \g_seed_lut.idx_r[3]_i_2_n_0 ;
   wire \g_seed_lut.idx_r[3]_i_3_n_0 ;
   wire \g_seed_lut.idx_r[3]_i_4_n_0 ;
   wire \g_seed_lut.idx_r[3]_i_5_n_0 ;
   wire \g_seed_lut.idx_r[3]_i_6_n_0 ;
+  wire \g_seed_lut.idx_r[3]_i_7_n_0 ;
   wire \g_seed_lut.idx_r[4]_i_2_n_0 ;
   wire \g_seed_lut.idx_r[4]_i_3_n_0 ;
   wire \g_seed_lut.idx_r[4]_i_4_n_0 ;
-  wire \g_seed_lut.idx_r[4]_i_5_n_0 ;
-  wire \g_seed_lut.idx_r[4]_i_6_n_0 ;
   wire \g_seed_lut.idx_r[5]_i_2_n_0 ;
   wire \g_seed_lut.idx_r[5]_i_3_n_0 ;
   wire \g_seed_lut.idx_r[5]_i_4_n_0 ;
+  wire \g_seed_lut.idx_r[5]_i_5_n_0 ;
+  wire \g_seed_lut.idx_r[5]_i_6_n_0 ;
   wire \g_seed_lut.sh_r[0]_i_2_n_0 ;
   wire \g_seed_lut.sh_r[0]_i_3_n_0 ;
   wire \g_seed_lut.sh_r[0]_i_4_n_0 ;
@@ -10314,10 +10243,6 @@ module softmax_online_nat
   wire kdiff7_carry_n_0;
   wire l1;
   wire [19:0]m_b;
-  wire \mode_full_q_reg[0] ;
-  wire \mode_full_q_reg[0]_0 ;
-  wire \mode_full_q_reg[0]_1 ;
-  wire \mode_full_q_reg[0]_2 ;
   wire nat_e_last;
   wire nat_e_vld;
   wire [28:4]on_s20;
@@ -10381,7 +10306,6 @@ module softmax_online_nat
   wire out_vld_i0;
   wire out_zero1;
   wire out_zero10;
-  wire out_zero1_i_2_n_0;
   wire [2:0]rom_addr;
   wire rom_k_q0;
   wire [5:0]rom_k_q_reg;
@@ -10415,11 +10339,15 @@ module softmax_online_nat
   wire \s20_reg[11]_i_1_n_5 ;
   wire \s20_reg[11]_i_1_n_6 ;
   wire \s20_reg[11]_i_1_n_7 ;
+  wire \s20_reg[14]_0 ;
+  wire \s20_reg[15]_0 ;
   wire \s20_reg[15]_i_1_n_0 ;
   wire \s20_reg[15]_i_1_n_4 ;
   wire \s20_reg[15]_i_1_n_5 ;
   wire \s20_reg[15]_i_1_n_6 ;
   wire \s20_reg[15]_i_1_n_7 ;
+  wire \s20_reg[16]_0 ;
+  wire \s20_reg[17]_0 ;
   wire \s20_reg[19]_i_1_n_0 ;
   wire \s20_reg[19]_i_1_n_4 ;
   wire \s20_reg[19]_i_1_n_5 ;
@@ -10549,7 +10477,6 @@ module softmax_online_nat
   wire up7_carry_n_0;
   wire v1;
   wire v_a;
-  wire v_a_reg_0;
   wire v_b;
   wire v_b2;
   wire [2:0]NLW_kdiff7_carry_CO_UNCONNECTED;
@@ -10570,16 +10497,15 @@ module softmax_online_nat
   wire [3:0]NLW_up7_carry__0_CO_UNCONNECTED;
   wire [3:2]NLW_up7_carry__0_O_UNCONNECTED;
 
-  LUT6 #(
-    .INIT(64'hFFFFFFFFFFFF0004)) 
-    \FSM_onehot_state[6]_i_3 
-       (.I0(v_a),
-        .I1(Q[2]),
-        .I2(v_b),
-        .I3(v_b2),
-        .I4(\FSM_onehot_state_reg[0] ),
-        .I5(Q[1]),
-        .O(v_a_reg_0));
+  LUT5 #(
+    .INIT(32'hFFFF0002)) 
+    \FSM_onehot_state[6]_i_5 
+       (.I0(Q[2]),
+        .I1(v_a),
+        .I2(v_b2),
+        .I3(v_b),
+        .I4(Q[1]),
+        .O(\FSM_onehot_state_reg[5] ));
   (* direct_reset = "no" *) 
   FDRE \dn_b_reg[0] 
        (.C(clk),
@@ -10616,20 +10542,22 @@ module softmax_online_nat
         .Q(\dn_b_reg_n_0_[4] ),
         .R(dn_b));
   LUT6 #(
-    .INIT(64'hAAA2AAA0A0A0A0A0)) 
+    .INIT(64'h2222222222222220)) 
     dn_zero_b_i_1
        (.I0(\k_max[5]_i_2_n_0 ),
         .I1(dn_zero_b_i_2_n_0),
         .I2(kdiff70_out__0),
         .I3(kdiff70_out[3]),
-        .I4(kdiff70_out[2]),
-        .I5(kdiff70_out[4]),
+        .I4(kdiff70_out[1]),
+        .I5(kdiff70_out[0]),
         .O(dn_zero_b0));
-  LUT2 #(
-    .INIT(4'h1)) 
+  LUT4 #(
+    .INIT(16'h001F)) 
     dn_zero_b_i_2
-       (.I0(kdiff70_out[0]),
-        .I1(kdiff70_out[1]),
+       (.I0(kdiff70_out[2]),
+        .I1(kdiff70_out[3]),
+        .I2(kdiff70_out[4]),
+        .I3(kdiff70_out__0),
         .O(dn_zero_b_i_2_n_0));
   FDRE dn_zero_b_reg
        (.C(clk),
@@ -10782,6 +10710,7 @@ module softmax_online_nat
         .D(ds_zero_b),
         .Q(ds_zero_b2_reg_rep_n_0),
         .R(1'b0));
+  (* \PinAttr:I1:HOLD_DETOUR  = "151" *) 
   LUT4 #(
     .INIT(16'h00FD)) 
     ds_zero_b_i_1
@@ -10791,13 +10720,13 @@ module softmax_online_nat
         .I3(\k_max[5]_i_2_n_0 ),
         .O(ds_zero_b0));
   LUT5 #(
-    .INIT(32'h7F7F7FFF)) 
+    .INIT(32'h57FFFFFF)) 
     ds_zero_b_i_2
-       (.I0(up71_out[3]),
-        .I1(up71_out[2]),
-        .I2(up71_out[4]),
-        .I3(up71_out[1]),
-        .I4(up71_out[0]),
+       (.I0(up71_out[4]),
+        .I1(up71_out[0]),
+        .I2(up71_out[1]),
+        .I3(up71_out[2]),
+        .I4(up71_out[3]),
         .O(ds_zero_b_i_2_n_0));
   FDRE ds_zero_b_reg
        (.C(clk),
@@ -10821,388 +10750,408 @@ module softmax_online_nat
         .D(first_a_i_1_n_0),
         .Q(first_a),
         .R(1'b0));
-  LUT4 #(
-    .INIT(16'hFF40)) 
+  LUT5 #(
+    .INIT(32'hFFFFAE04)) 
     \g_seed_lut.idx_r[0]_i_1 
-       (.I0(\g_seed_lut.idx_r[0]_i_2_n_0 ),
-        .I1(\g_seed_lut.idx_r[0]_i_3_n_0 ),
-        .I2(\g_seed_lut.idx_r[0]_i_4_n_0 ),
-        .I3(\g_seed_lut.idx_r[0]_i_5_n_0 ),
-        .O(D[0]));
-  LUT6 #(
-    .INIT(64'hC0A0C0F0C0A0C000)) 
-    \g_seed_lut.idx_r[0]_i_2 
-       (.I0(\g_seed_lut.idx_r[0]_i_6_n_0 ),
-        .I1(\g_seed_lut.idx_r[2]_i_5_n_0 ),
-        .I2(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .I3(\acc_reg[18] ),
-        .I4(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I5(\g_seed_lut.idx_r[1]_i_5_n_0 ),
-        .O(\g_seed_lut.idx_r[0]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h0000000010151515)) 
-    \g_seed_lut.idx_r[0]_i_3 
-       (.I0(\acc_reg[23] ),
-        .I1(out[22]),
-        .I2(first_a_reg_0),
-        .I3(any_valid),
-        .I4(on_s20[26]),
-        .I5(acc_sel),
-        .O(\g_seed_lut.idx_r[0]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'hCFC5C0C5CFCFC0CF)) 
-    \g_seed_lut.idx_r[0]_i_4 
-       (.I0(\g_seed_lut.idx_r[3]_i_6_n_0 ),
-        .I1(\acc_reg[15] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[20] ),
-        .I4(\acc_reg[14] ),
-        .I5(\acc_reg[19] ),
-        .O(\g_seed_lut.idx_r[0]_i_4_n_0 ));
-  LUT6 #(
-    .INIT(64'h8B888B888BBB8B88)) 
-    \g_seed_lut.idx_r[0]_i_5 
-       (.I0(\acc_reg[18] ),
-        .I1(acc_sel),
-        .I2(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I3(\acc_reg[23] ),
-        .I4(\acc_reg[22] ),
-        .I5(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[0]_i_5_n_0 ));
-  LUT6 #(
-    .INIT(64'h535F5F5FF3FFFFFF)) 
-    \g_seed_lut.idx_r[0]_i_6 
-       (.I0(out[16]),
-        .I1(on_s20[20]),
-        .I2(first_a_reg_0),
-        .I3(on_s20[14]),
-        .I4(any_valid),
-        .I5(out[10]),
-        .O(\g_seed_lut.idx_r[0]_i_6_n_0 ));
-  LUT4 #(
-    .INIT(16'hFF10)) 
-    \g_seed_lut.idx_r[1]_i_1 
-       (.I0(\g_seed_lut.idx_r[3]_i_2_n_0 ),
-        .I1(\g_seed_lut.idx_r[1]_i_2_n_0 ),
-        .I2(\g_seed_lut.idx_r[1]_i_3_n_0 ),
-        .I3(\g_seed_lut.idx_r[1]_i_4_n_0 ),
-        .O(D[1]));
-  LUT6 #(
-    .INIT(64'hCCAACCF000000000)) 
-    \g_seed_lut.idx_r[1]_i_2 
-       (.I0(\g_seed_lut.idx_r[1]_i_5_n_0 ),
-        .I1(\g_seed_lut.idx_r[3]_i_6_n_0 ),
-        .I2(\g_seed_lut.idx_r[2]_i_5_n_0 ),
-        .I3(\acc_reg[18] ),
-        .I4(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I5(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[1]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h0F0BFFFB000BF0FB)) 
-    \g_seed_lut.idx_r[1]_i_3 
-       (.I0(\acc_reg[14] ),
-        .I1(\acc_reg[19] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[20] ),
-        .I4(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I5(\acc_reg[15] ),
-        .O(\g_seed_lut.idx_r[1]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'hB888B888B8BBB888)) 
-    \g_seed_lut.idx_r[1]_i_4 
-       (.I0(\acc_reg[19] ),
-        .I1(acc_sel),
-        .I2(\acc_reg[18] ),
-        .I3(\acc_reg[23] ),
-        .I4(\acc_reg[22] ),
-        .I5(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .O(\g_seed_lut.idx_r[1]_i_4_n_0 ));
-  LUT5 #(
-    .INIT(32'h3F555555)) 
-    \g_seed_lut.idx_r[1]_i_5 
-       (.I0(out[11]),
-        .I1(any_valid),
-        .I2(on_s20[15]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(\g_seed_lut.idx_r[1]_i_5_n_0 ));
-  LUT4 #(
-    .INIT(16'hFF10)) 
-    \g_seed_lut.idx_r[2]_i_1 
-       (.I0(\g_seed_lut.idx_r[3]_i_2_n_0 ),
-        .I1(\g_seed_lut.idx_r[2]_i_2_n_0 ),
-        .I2(\g_seed_lut.idx_r[2]_i_3_n_0 ),
-        .I3(\g_seed_lut.idx_r[2]_i_4_n_0 ),
-        .O(D[2]));
-  LUT6 #(
-    .INIT(64'h33AA33F000000000)) 
-    \g_seed_lut.idx_r[2]_i_2 
-       (.I0(\g_seed_lut.idx_r[2]_i_5_n_0 ),
-        .I1(\acc_reg[14] ),
-        .I2(\g_seed_lut.idx_r[3]_i_6_n_0 ),
-        .I3(\acc_reg[18] ),
-        .I4(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I5(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[2]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h000BF0FB0F0BFFFB)) 
-    \g_seed_lut.idx_r[2]_i_3 
-       (.I0(\acc_reg[15] ),
-        .I1(\acc_reg[19] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[20] ),
-        .I4(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I5(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[2]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'hB8BBB888B888B888)) 
-    \g_seed_lut.idx_r[2]_i_4 
-       (.I0(\acc_reg[20] ),
-        .I1(acc_sel),
-        .I2(\acc_reg[19] ),
-        .I3(\acc_reg[23] ),
-        .I4(\acc_reg[22] ),
-        .I5(\acc_reg[18] ),
-        .O(\g_seed_lut.idx_r[2]_i_4_n_0 ));
-  LUT5 #(
-    .INIT(32'h3F555555)) 
-    \g_seed_lut.idx_r[2]_i_5 
-       (.I0(out[12]),
-        .I1(any_valid),
-        .I2(on_s20[16]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(\g_seed_lut.idx_r[2]_i_5_n_0 ));
-  LUT4 #(
-    .INIT(16'hFF10)) 
-    \g_seed_lut.idx_r[3]_i_1 
-       (.I0(\g_seed_lut.idx_r[3]_i_2_n_0 ),
-        .I1(\g_seed_lut.idx_r[3]_i_3_n_0 ),
-        .I2(\g_seed_lut.idx_r[3]_i_4_n_0 ),
-        .I3(\g_seed_lut.idx_r[3]_i_5_n_0 ),
-        .O(D[3]));
-  LUT5 #(
-    .INIT(32'h0800FFFF)) 
-    \g_seed_lut.idx_r[3]_i_2 
-       (.I0(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .I1(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I2(\acc_reg[18] ),
-        .I3(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I4(\g_seed_lut.idx_r[0]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[3]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h0000808CCCCC808C)) 
-    \g_seed_lut.idx_r[3]_i_3 
-       (.I0(\g_seed_lut.idx_r[3]_i_6_n_0 ),
-        .I1(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .I2(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I3(\acc_reg[14] ),
-        .I4(\acc_reg[18] ),
-        .I5(\acc_reg[15] ),
-        .O(\g_seed_lut.idx_r[3]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'hF0F70007FFF70F07)) 
-    \g_seed_lut.idx_r[3]_i_4 
-       (.I0(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I1(\acc_reg[19] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[20] ),
-        .I4(\acc_reg[18] ),
-        .I5(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .O(\g_seed_lut.idx_r[3]_i_4_n_0 ));
-  LUT6 #(
-    .INIT(64'hFFFF0000B888B888)) 
-    \g_seed_lut.idx_r[3]_i_5 
-       (.I0(\acc_reg[20] ),
+       (.I0(acc_sel),
         .I1(\acc_reg[23] ),
-        .I2(\acc_reg[19] ),
-        .I3(\acc_reg[22] ),
-        .I4(\acc_reg[21] ),
-        .I5(acc_sel),
-        .O(\g_seed_lut.idx_r[3]_i_5_n_0 ));
-  LUT5 #(
-    .INIT(32'h3F555555)) 
-    \g_seed_lut.idx_r[3]_i_6 
-       (.I0(out[13]),
-        .I1(any_valid),
-        .I2(on_s20[17]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(\g_seed_lut.idx_r[3]_i_6_n_0 ));
-  LUT6 #(
-    .INIT(64'hEEEEFFEAEEEEAAEA)) 
-    \g_seed_lut.idx_r[4]_i_1 
-       (.I0(\g_seed_lut.idx_r[4]_i_2_n_0 ),
-        .I1(\acc_reg[22] ),
-        .I2(\acc_reg[20] ),
-        .I3(\acc_reg[23] ),
-        .I4(acc_sel),
-        .I5(\acc_reg[21] ),
-        .O(D[4]));
-  LUT6 #(
-    .INIT(64'h00000000FFFD555D)) 
-    \g_seed_lut.idx_r[4]_i_2 
-       (.I0(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .I1(\acc_reg[15] ),
-        .I2(\acc_reg[18] ),
-        .I3(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I4(\g_seed_lut.idx_r[4]_i_5_n_0 ),
-        .I5(\g_seed_lut.idx_r[4]_i_6_n_0 ),
-        .O(\g_seed_lut.idx_r[4]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h0000000000004777)) 
-    \g_seed_lut.idx_r[4]_i_3 
-       (.I0(out[19]),
-        .I1(first_a_reg_0),
-        .I2(any_valid),
-        .I3(on_s20[23]),
-        .I4(\acc_reg[21] ),
-        .I5(\acc_reg[20] ),
-        .O(\g_seed_lut.idx_r[4]_i_3_n_0 ));
+        .I2(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I3(\acc_reg[18] ),
+        .I4(\g_seed_lut.idx_r[0]_i_3_n_0 ),
+        .O(\acc_reg[21] [0]));
   LUT5 #(
     .INIT(32'h15D5D5D5)) 
-    \g_seed_lut.idx_r[4]_i_4 
+    \g_seed_lut.idx_r[0]_i_2 
        (.I0(out[17]),
         .I1(\s_q_reg[0] [1]),
         .I2(\s_q_reg[0] [0]),
         .I3(any_valid),
         .I4(on_s20[21]),
-        .O(\g_seed_lut.idx_r[4]_i_4_n_0 ));
+        .O(\g_seed_lut.idx_r[0]_i_2_n_0 ));
   LUT6 #(
-    .INIT(64'h5555555545404040)) 
-    \g_seed_lut.idx_r[4]_i_5 
-       (.I0(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I1(out[14]),
-        .I2(first_a_reg_0),
-        .I3(any_valid),
-        .I4(on_s20[18]),
-        .I5(\acc_reg[18] ),
-        .O(\g_seed_lut.idx_r[4]_i_5_n_0 ));
-  LUT6 #(
-    .INIT(64'h07F404F4FFFFFFFF)) 
-    \g_seed_lut.idx_r[4]_i_6 
-       (.I0(\acc_reg[18] ),
-        .I1(\acc_reg[20] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[19] ),
-        .I4(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I5(\g_seed_lut.idx_r[0]_i_3_n_0 ),
-        .O(\g_seed_lut.idx_r[4]_i_6_n_0 ));
-  LUT5 #(
-    .INIT(32'hF0F0FA03)) 
-    \g_seed_lut.idx_r[5]_i_1 
-       (.I0(\acc_reg[21] ),
-        .I1(\g_seed_lut.idx_r[5]_i_2_n_0 ),
+    .INIT(64'h0005000300050000)) 
+    \g_seed_lut.idx_r[0]_i_3 
+       (.I0(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I1(\g_seed_lut.idx_r[0]_i_4_n_0 ),
         .I2(\acc_reg[23] ),
-        .I3(\acc_reg[22] ),
-        .I4(acc_sel),
-        .O(D[5]));
-  LUT6 #(
-    .INIT(64'h000000FFFFFF55F4)) 
-    \g_seed_lut.idx_r[5]_i_2 
-       (.I0(\acc_reg[18] ),
-        .I1(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I2(\g_seed_lut.idx_r[5]_i_4_n_0 ),
-        .I3(\acc_reg[19] ),
-        .I4(\acc_reg[21] ),
-        .I5(\acc_reg[20] ),
-        .O(\g_seed_lut.idx_r[5]_i_2_n_0 ));
-  LUT5 #(
-    .INIT(32'h70007FFF)) 
-    \g_seed_lut.idx_r[5]_i_3 
-       (.I0(any_valid),
-        .I1(on_s20[20]),
-        .I2(\s_q_reg[0] [1]),
-        .I3(\s_q_reg[0] [0]),
-        .I4(out[16]),
-        .O(\g_seed_lut.idx_r[5]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'h8A888AAA8AAA8AAA)) 
-    \g_seed_lut.idx_r[5]_i_4 
-       (.I0(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I1(\acc_reg[18] ),
-        .I2(out[15]),
-        .I3(first_a_reg_0),
-        .I4(any_valid),
-        .I5(on_s20[19]),
-        .O(\g_seed_lut.idx_r[5]_i_4_n_0 ));
-  LUT6 #(
-    .INIT(64'h5555555500000051)) 
-    \g_seed_lut.sh_r[0]_i_1 
-       (.I0(acc_sel),
-        .I1(\g_seed_lut.sh_r[0]_i_2_n_0 ),
-        .I2(\g_seed_lut.sh_r[0]_i_3_n_0 ),
-        .I3(\g_seed_lut.sh_r[0]_i_4_n_0 ),
+        .I3(acc_sel),
         .I4(\acc_reg[22] ),
-        .I5(\acc_reg[23] ),
-        .O(\acc_reg[24] [0]));
+        .I5(\g_seed_lut.idx_r[0]_i_5_n_0 ),
+        .O(\g_seed_lut.idx_r[0]_i_3_n_0 ));
   LUT6 #(
-    .INIT(64'h000005FF333305FF)) 
-    \g_seed_lut.sh_r[0]_i_2 
-       (.I0(on_s20[25]),
-        .I1(out[21]),
-        .I2(on_s20[23]),
+    .INIT(64'hA0C0A0F0A0C0A000)) 
+    \g_seed_lut.idx_r[0]_i_4 
+       (.I0(\g_seed_lut.idx_r[2]_i_6_n_0 ),
+        .I1(\g_seed_lut.idx_r[0]_i_6_n_0 ),
+        .I2(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I3(\acc_reg[18] ),
+        .I4(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I5(\g_seed_lut.idx_r[1]_i_5_n_0 ),
+        .O(\g_seed_lut.idx_r[0]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'hFFCCFF5F00CC005F)) 
+    \g_seed_lut.idx_r[0]_i_5 
+       (.I0(\g_seed_lut.idx_r[3]_i_7_n_0 ),
+        .I1(\acc_reg[14] ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[21]_0 ),
+        .I4(\acc_reg[20] ),
+        .I5(\acc_reg[15] ),
+        .O(\g_seed_lut.idx_r[0]_i_5_n_0 ));
+  LUT6 #(
+    .INIT(64'h33335FFFFFFF5FFF)) 
+    \g_seed_lut.idx_r[0]_i_6 
+       (.I0(on_s20[20]),
+        .I1(out[16]),
+        .I2(on_s20[14]),
         .I3(any_valid),
         .I4(first_a_reg_0),
-        .I5(out[19]),
-        .O(\g_seed_lut.sh_r[0]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h00000A00CCCC0A00)) 
-    \g_seed_lut.sh_r[0]_i_3 
-       (.I0(on_s20[21]),
-        .I1(out[17]),
-        .I2(on_s20[22]),
-        .I3(any_valid),
-        .I4(first_a_reg_0),
-        .I5(out[18]),
-        .O(\g_seed_lut.sh_r[0]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'h00000A00CCCC0A00)) 
-    \g_seed_lut.sh_r[0]_i_4 
-       (.I0(on_s20[24]),
-        .I1(out[20]),
-        .I2(on_s20[25]),
-        .I3(any_valid),
-        .I4(first_a_reg_0),
-        .I5(out[21]),
-        .O(\g_seed_lut.sh_r[0]_i_4_n_0 ));
-  LUT6 #(
-    .INIT(64'h5555555555550054)) 
-    \g_seed_lut.sh_r[1]_i_1 
+        .I5(out[10]),
+        .O(\g_seed_lut.idx_r[0]_i_6_n_0 ));
+  LUT5 #(
+    .INIT(32'hFFFFEA40)) 
+    \g_seed_lut.idx_r[1]_i_1 
        (.I0(acc_sel),
-        .I1(\acc_reg[19] ),
+        .I1(\acc_reg[23] ),
         .I2(\acc_reg[18] ),
-        .I3(\g_seed_lut.sh_r[1]_i_2_n_0 ),
-        .I4(\acc_reg[23] ),
-        .I5(\acc_reg[22] ),
-        .O(\acc_reg[24] [1]));
+        .I3(\acc_reg[19] ),
+        .I4(\g_seed_lut.idx_r[1]_i_2_n_0 ),
+        .O(\acc_reg[21] [1]));
   LUT6 #(
-    .INIT(64'hFFFFFA00CCCCFA00)) 
-    \g_seed_lut.sh_r[1]_i_2 
-       (.I0(on_s20[24]),
-        .I1(out[20]),
-        .I2(on_s20[25]),
-        .I3(any_valid),
-        .I4(first_a_reg_0),
-        .I5(out[21]),
-        .O(\g_seed_lut.sh_r[1]_i_2_n_0 ));
+    .INIT(64'h040404FF04040404)) 
+    \g_seed_lut.idx_r[1]_i_2 
+       (.I0(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I1(\g_seed_lut.idx_r[2]_i_3_n_0 ),
+        .I2(acc_sel),
+        .I3(\g_seed_lut.idx_r[1]_i_3_n_0 ),
+        .I4(\g_seed_lut.idx_r[3]_i_5_n_0 ),
+        .I5(\g_seed_lut.idx_r[1]_i_4_n_0 ),
+        .O(\g_seed_lut.idx_r[1]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hA0C0A0F0A0C0A000)) 
+    \g_seed_lut.idx_r[1]_i_3 
+       (.I0(\g_seed_lut.idx_r[3]_i_7_n_0 ),
+        .I1(\g_seed_lut.idx_r[1]_i_5_n_0 ),
+        .I2(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I3(\acc_reg[18] ),
+        .I4(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I5(\g_seed_lut.idx_r[2]_i_6_n_0 ),
+        .O(\g_seed_lut.idx_r[1]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'h33FF33AF330033AF)) 
+    \g_seed_lut.idx_r[1]_i_4 
+       (.I0(\acc_reg[14] ),
+        .I1(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[21]_0 ),
+        .I4(\acc_reg[20] ),
+        .I5(\acc_reg[15] ),
+        .O(\g_seed_lut.idx_r[1]_i_4_n_0 ));
   LUT5 #(
-    .INIT(32'h55555554)) 
-    \g_seed_lut.sh_r[2]_i_1 
-       (.I0(acc_sel),
-        .I1(\acc_reg[20] ),
-        .I2(\acc_reg[21] ),
-        .I3(\acc_reg[23] ),
-        .I4(\acc_reg[22] ),
-        .O(\acc_reg[24] [2]));
-  LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
-    \g_seed_lut.sh_r[3]_i_2 
-       (.I0(out[24]),
+    .INIT(32'h15D5D5D5)) 
+    \g_seed_lut.idx_r[1]_i_5 
+       (.I0(out[11]),
         .I1(\s_q_reg[0] [1]),
         .I2(\s_q_reg[0] [0]),
         .I3(any_valid),
+        .I4(on_s20[15]),
+        .O(\g_seed_lut.idx_r[1]_i_5_n_0 ));
+  LUT5 #(
+    .INIT(32'hFFFFEA40)) 
+    \g_seed_lut.idx_r[2]_i_1 
+       (.I0(acc_sel),
+        .I1(\acc_reg[23] ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[20] ),
+        .I4(\g_seed_lut.idx_r[2]_i_2_n_0 ),
+        .O(\acc_reg[21] [2]));
+  LUT6 #(
+    .INIT(64'h404040FF40404040)) 
+    \g_seed_lut.idx_r[2]_i_2 
+       (.I0(acc_sel),
+        .I1(\g_seed_lut.idx_r[2]_i_3_n_0 ),
+        .I2(\acc_reg[18] ),
+        .I3(\g_seed_lut.idx_r[2]_i_4_n_0 ),
+        .I4(\g_seed_lut.idx_r[3]_i_5_n_0 ),
+        .I5(\g_seed_lut.idx_r[2]_i_5_n_0 ),
+        .O(\g_seed_lut.idx_r[2]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'h00000A00C0C0CAC0)) 
+    \g_seed_lut.idx_r[2]_i_3 
+       (.I0(on_s20[26]),
+        .I1(out[22]),
+        .I2(first_a_reg_0),
+        .I3(any_valid),
+        .I4(on_s20[27]),
+        .I5(out[23]),
+        .O(\g_seed_lut.idx_r[2]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'h50C050F050C05000)) 
+    \g_seed_lut.idx_r[2]_i_4 
+       (.I0(\acc_reg[14] ),
+        .I1(\g_seed_lut.idx_r[2]_i_6_n_0 ),
+        .I2(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I3(\acc_reg[18] ),
+        .I4(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I5(\g_seed_lut.idx_r[3]_i_7_n_0 ),
+        .O(\g_seed_lut.idx_r[2]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'h553355FF5533550F)) 
+    \g_seed_lut.idx_r[2]_i_5 
+       (.I0(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I1(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[21]_0 ),
+        .I4(\acc_reg[20] ),
+        .I5(\acc_reg[15] ),
+        .O(\g_seed_lut.idx_r[2]_i_5_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5D5D5)) 
+    \g_seed_lut.idx_r[2]_i_6 
+       (.I0(out[12]),
+        .I1(\s_q_reg[0] [1]),
+        .I2(\s_q_reg[0] [0]),
+        .I3(any_valid),
+        .I4(on_s20[16]),
+        .O(\g_seed_lut.idx_r[2]_i_6_n_0 ));
+  LUT6 #(
+    .INIT(64'hFFFFFFFF8888F888)) 
+    \g_seed_lut.idx_r[3]_i_1 
+       (.I0(acc_sel),
+        .I1(\acc_reg[21]_0 ),
+        .I2(\acc_reg[22] ),
+        .I3(\acc_reg[19] ),
+        .I4(\g_seed_lut.idx_r[3]_i_2_n_0 ),
+        .I5(\g_seed_lut.idx_r[3]_i_3_n_0 ),
+        .O(\acc_reg[21] [3]));
+  LUT6 #(
+    .INIT(64'hFFFFFFFF44445000)) 
+    \g_seed_lut.idx_r[3]_i_2 
+       (.I0(\acc_reg[20] ),
+        .I1(out[23]),
+        .I2(on_s20[27]),
+        .I3(any_valid),
+        .I4(first_a_reg_0),
+        .I5(acc_sel),
+        .O(\g_seed_lut.idx_r[3]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'h080808FF08080808)) 
+    \g_seed_lut.idx_r[3]_i_3 
+       (.I0(\acc_reg[20] ),
+        .I1(\acc_reg[23] ),
+        .I2(acc_sel),
+        .I3(\g_seed_lut.idx_r[3]_i_4_n_0 ),
+        .I4(\g_seed_lut.idx_r[3]_i_5_n_0 ),
+        .I5(\g_seed_lut.idx_r[3]_i_6_n_0 ),
+        .O(\g_seed_lut.idx_r[3]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'h4C404C4C4040404C)) 
+    \g_seed_lut.idx_r[3]_i_4 
+       (.I0(\acc_reg[15] ),
+        .I1(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I2(\acc_reg[18] ),
+        .I3(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I4(\acc_reg[14] ),
+        .I5(\g_seed_lut.idx_r[3]_i_7_n_0 ),
+        .O(\g_seed_lut.idx_r[3]_i_4_n_0 ));
+  LUT5 #(
+    .INIT(32'hAEAAAAAA)) 
+    \g_seed_lut.idx_r[3]_i_5 
+       (.I0(\g_seed_lut.idx_r[5]_i_4_n_0 ),
+        .I1(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I2(\acc_reg[18] ),
+        .I3(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I4(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .O(\g_seed_lut.idx_r[3]_i_5_n_0 ));
+  LUT6 #(
+    .INIT(64'hFF33FF5F0033005F)) 
+    \g_seed_lut.idx_r[3]_i_6 
+       (.I0(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I1(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[21]_0 ),
+        .I4(\acc_reg[20] ),
+        .I5(\acc_reg[18] ),
+        .O(\g_seed_lut.idx_r[3]_i_6_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5D5D5)) 
+    \g_seed_lut.idx_r[3]_i_7 
+       (.I0(out[13]),
+        .I1(\s_q_reg[0] [1]),
+        .I2(\s_q_reg[0] [0]),
+        .I3(any_valid),
+        .I4(on_s20[17]),
+        .O(\g_seed_lut.idx_r[3]_i_7_n_0 ));
+  LUT6 #(
+    .INIT(64'hFEFFF4F0FEFAF4F0)) 
+    \g_seed_lut.idx_r[4]_i_1 
+       (.I0(acc_sel),
+        .I1(\acc_reg[21]_0 ),
+        .I2(\g_seed_lut.idx_r[4]_i_2_n_0 ),
+        .I3(\acc_reg[23] ),
+        .I4(\acc_reg[22] ),
+        .I5(\acc_reg[20] ),
+        .O(\acc_reg[21] [4]));
+  LUT2 #(
+    .INIT(4'h2)) 
+    \g_seed_lut.idx_r[4]_i_2 
+       (.I0(\g_seed_lut.idx_r[4]_i_3_n_0 ),
+        .I1(\g_seed_lut.idx_r[4]_i_4_n_0 ),
+        .O(\g_seed_lut.idx_r[4]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'h5F5F5F555F5FDDDD)) 
+    \g_seed_lut.idx_r[4]_i_3 
+       (.I0(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I1(\acc_reg[15] ),
+        .I2(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I3(\acc_reg[14] ),
+        .I4(\acc_reg[18] ),
+        .I5(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .O(\g_seed_lut.idx_r[4]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'hBBAEBBAABBFEBBFA)) 
+    \g_seed_lut.idx_r[4]_i_4 
+       (.I0(\g_seed_lut.idx_r[5]_i_4_n_0 ),
+        .I1(\acc_reg[19] ),
+        .I2(\acc_reg[20] ),
+        .I3(\acc_reg[21]_0 ),
+        .I4(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I5(\acc_reg[18] ),
+        .O(\g_seed_lut.idx_r[4]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'hFAFEFAAAFAFEFAAF)) 
+    \g_seed_lut.idx_r[5]_i_1 
+       (.I0(\g_seed_lut.idx_r[5]_i_2_n_0 ),
+        .I1(\acc_reg[21]_0 ),
+        .I2(\acc_reg[23] ),
+        .I3(acc_sel),
+        .I4(\acc_reg[22] ),
+        .I5(\g_seed_lut.idx_r[5]_i_3_n_0 ),
+        .O(\acc_reg[21] [5]));
+  LUT6 #(
+    .INIT(64'h0004440400004404)) 
+    \g_seed_lut.idx_r[5]_i_2 
+       (.I0(\g_seed_lut.idx_r[5]_i_4_n_0 ),
+        .I1(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I2(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I3(\acc_reg[18] ),
+        .I4(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I5(\acc_reg[15] ),
+        .O(\g_seed_lut.idx_r[5]_i_2_n_0 ));
+  LUT4 #(
+    .INIT(16'h551F)) 
+    \g_seed_lut.idx_r[5]_i_3 
+       (.I0(\acc_reg[20] ),
+        .I1(\acc_reg[18] ),
+        .I2(\acc_reg[19] ),
+        .I3(\acc_reg[21]_0 ),
+        .O(\g_seed_lut.idx_r[5]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'hFFFFFFFFFFFFAAC0)) 
+    \g_seed_lut.idx_r[5]_i_4 
+       (.I0(out[22]),
+        .I1(on_s20[26]),
+        .I2(any_valid),
+        .I3(first_a_reg_0),
+        .I4(acc_sel),
+        .I5(\acc_reg[23] ),
+        .O(\g_seed_lut.idx_r[5]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'h000000000000553F)) 
+    \g_seed_lut.idx_r[5]_i_5 
+       (.I0(out[19]),
+        .I1(on_s20[23]),
+        .I2(any_valid),
+        .I3(first_a_reg_0),
+        .I4(\acc_reg[21]_0 ),
+        .I5(\acc_reg[20] ),
+        .O(\g_seed_lut.idx_r[5]_i_5_n_0 ));
+  LUT5 #(
+    .INIT(32'h15D5D5D5)) 
+    \g_seed_lut.idx_r[5]_i_6 
+       (.I0(out[16]),
+        .I1(\s_q_reg[0] [1]),
+        .I2(\s_q_reg[0] [0]),
+        .I3(any_valid),
+        .I4(on_s20[20]),
+        .O(\g_seed_lut.idx_r[5]_i_6_n_0 ));
+  LUT6 #(
+    .INIT(64'hFFFFFFFF00F000FE)) 
+    \g_seed_lut.sh_r[0]_i_1 
+       (.I0(\g_seed_lut.sh_r[0]_i_2_n_0 ),
+        .I1(\acc_reg[19] ),
+        .I2(\acc_reg[21]_0 ),
+        .I3(\g_seed_lut.sh_r[0]_i_3_n_0 ),
+        .I4(\acc_reg[20] ),
+        .I5(\g_seed_lut.sh_r[0]_i_4_n_0 ),
+        .O(\acc_reg[20]_0 [0]));
+  LUT6 #(
+    .INIT(64'h00000A00C0C0CAC0)) 
+    \g_seed_lut.sh_r[0]_i_2 
+       (.I0(on_s20[21]),
+        .I1(out[17]),
+        .I2(first_a_reg_0),
+        .I3(any_valid),
+        .I4(on_s20[22]),
+        .I5(out[18]),
+        .O(\g_seed_lut.sh_r[0]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hFFF0FAF0CFC0CAC0)) 
+    \g_seed_lut.sh_r[0]_i_3 
+       (.I0(on_s20[28]),
+        .I1(out[24]),
+        .I2(first_a_reg_0),
+        .I3(any_valid),
+        .I4(on_s20[26]),
+        .I5(out[22]),
+        .O(\g_seed_lut.sh_r[0]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'h00000A00C0C0CAC0)) 
+    \g_seed_lut.sh_r[0]_i_4 
+       (.I0(on_s20[27]),
+        .I1(out[23]),
+        .I2(first_a_reg_0),
+        .I3(any_valid),
         .I4(on_s20[28]),
+        .I5(out[24]),
+        .O(\g_seed_lut.sh_r[0]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'h00000000FFFFFF0E)) 
+    \g_seed_lut.sh_r[1]_i_1 
+       (.I0(\acc_reg[19] ),
+        .I1(\acc_reg[18] ),
+        .I2(\g_seed_lut.sh_r[1]_i_2_n_0 ),
+        .I3(\acc_reg[23] ),
+        .I4(\acc_reg[22] ),
+        .I5(acc_sel),
+        .O(\acc_reg[20]_0 [1]));
+  LUT6 #(
+    .INIT(64'hFFF0FAF0CFC0CAC0)) 
+    \g_seed_lut.sh_r[1]_i_2 
+       (.I0(on_s20[24]),
+        .I1(out[20]),
+        .I2(first_a_reg_0),
+        .I3(any_valid),
+        .I4(on_s20[25]),
+        .I5(out[21]),
+        .O(\g_seed_lut.sh_r[1]_i_2_n_0 ));
+  LUT5 #(
+    .INIT(32'h0000FFFE)) 
+    \g_seed_lut.sh_r[2]_i_1 
+       (.I0(\acc_reg[20] ),
+        .I1(\acc_reg[21]_0 ),
+        .I2(\acc_reg[23] ),
+        .I3(\acc_reg[22] ),
+        .I4(acc_sel),
+        .O(\acc_reg[20]_0 [2]));
+  LUT5 #(
+    .INIT(32'hC0AAAAAA)) 
+    \g_seed_lut.sh_r[3]_i_2 
+       (.I0(out[24]),
+        .I1(on_s20[28]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(acc_sel));
   LUT2 #(
     .INIT(4'h2)) 
@@ -11214,37 +11163,39 @@ module softmax_online_nat
     .INIT(16'h1051)) 
     \k_max[5]_i_2 
        (.I0(first_a),
-        .I1(\k_max[5]_i_3_n_0 ),
+        .I1(k_max[5]),
         .I2(rom_k_q_reg[5]),
-        .I3(k_max[5]),
+        .I3(\k_max[5]_i_3_n_0 ),
         .O(\k_max[5]_i_2_n_0 ));
   LUT6 #(
-    .INIT(64'hBB0BFFFF0000BB0B)) 
+    .INIT(64'hAAFFAAAAFBFFAAFB)) 
     \k_max[5]_i_3 
-       (.I0(rom_k_q_reg[3]),
+       (.I0(\k_max[5]_i_4_n_0 ),
         .I1(k_max[3]),
-        .I2(\k_max[5]_i_4_n_0 ),
-        .I3(\k_max[5]_i_5_n_0 ),
-        .I4(k_max[4]),
-        .I5(rom_k_q_reg[4]),
+        .I2(rom_k_q_reg[3]),
+        .I3(k_max[4]),
+        .I4(rom_k_q_reg[4]),
+        .I5(\k_max[5]_i_5_n_0 ),
         .O(\k_max[5]_i_3_n_0 ));
   LUT6 #(
-    .INIT(64'hBB2BFFFFBB2BBB2B)) 
+    .INIT(64'h20220000F0FF2022)) 
     \k_max[5]_i_4 
+       (.I0(rom_k_q_reg[2]),
+        .I1(k_max[2]),
+        .I2(rom_k_q_reg[4]),
+        .I3(k_max[4]),
+        .I4(rom_k_q_reg[3]),
+        .I5(k_max[3]),
+        .O(\k_max[5]_i_4_n_0 ));
+  LUT6 #(
+    .INIT(64'hA2FBFFFFA2FBA2FB)) 
+    \k_max[5]_i_5 
        (.I0(k_max[1]),
-        .I1(rom_k_q_reg[1]),
-        .I2(rom_k_q_reg[0]),
-        .I3(k_max[0]),
+        .I1(rom_k_q_reg[0]),
+        .I2(k_max[0]),
+        .I3(rom_k_q_reg[1]),
         .I4(rom_k_q_reg[2]),
         .I5(k_max[2]),
-        .O(\k_max[5]_i_4_n_0 ));
-  LUT4 #(
-    .INIT(16'h4F44)) 
-    \k_max[5]_i_5 
-       (.I0(k_max[3]),
-        .I1(rom_k_q_reg[3]),
-        .I2(k_max[2]),
-        .I3(rom_k_q_reg[2]),
         .O(\k_max[5]_i_5_n_0 ));
   FDRE \k_max_reg[0] 
        (.C(clk),
@@ -11987,7 +11938,7 @@ module softmax_online_nat
         .D(kdiff70_out[4]),
         .Q(out_kdiff1[4]),
         .R(1'b0));
-  (* SOFT_HLUTNM = "soft_lutpair75" *) 
+  (* SOFT_HLUTNM = "soft_lutpair74" *) 
   LUT4 #(
     .INIT(16'h8000)) 
     out_l0_i_1
@@ -12131,7 +12082,7 @@ module softmax_online_nat
         .D(Q[0]),
         .Q(out_sel_q_reg_rep_0),
         .R(out_m0_reg_0));
-  (* SOFT_HLUTNM = "soft_lutpair75" *) 
+  (* SOFT_HLUTNM = "soft_lutpair74" *) 
   LUT3 #(
     .INIT(8'h80)) 
     out_v0_i_1
@@ -12160,20 +12111,12 @@ module softmax_online_nat
   LUT5 #(
     .INIT(32'hFD55FFFF)) 
     out_zero1_i_1
-       (.I0(out_zero1_i_2_n_0),
+       (.I0(out_m0),
         .I1(kdiff70_out[1]),
         .I2(kdiff70_out[0]),
         .I3(kdiff70_out[4]),
-        .I4(out_m0),
+        .I4(dn_zero_b_i_2_n_0),
         .O(out_zero10));
-  LUT4 #(
-    .INIT(16'h0155)) 
-    out_zero1_i_2
-       (.I0(kdiff70_out__0),
-        .I1(kdiff70_out[2]),
-        .I2(kdiff70_out[3]),
-        .I3(kdiff70_out[4]),
-        .O(out_zero1_i_2_n_0));
   FDRE out_zero1_reg
        (.C(clk),
         .CE(out_v0),
@@ -12181,14 +12124,14 @@ module softmax_online_nat
         .Q(out_zero1),
         .R(1'b0));
   LUT6 #(
-    .INIT(64'hC080808080808080)) 
+    .INIT(64'hFF00000080000000)) 
     \rom_k_q[5]_i_1 
-       (.I0(v1),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(s_axis_tuser),
-        .I4(s_axis_tvalid),
-        .I5(Q[3]),
+       (.I0(s_axis_tuser),
+        .I1(s_axis_tvalid),
+        .I2(Q[3]),
+        .I3(\s_q_reg[0] [1]),
+        .I4(\s_q_reg[0] [0]),
+        .I5(v1),
         .O(rom_k_q0));
   FDRE \rom_k_q_reg[0] 
        (.C(clk),
@@ -12845,87 +12788,88 @@ module softmax_online_nat
         .D(\s20_reg[11]_i_1_n_6 ),
         .Q(on_s20[9]),
         .R(1'b0));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[0]_i_1 
-       (.I0(any_valid),
+       (.I0(out[0]),
         .I1(on_s20[4]),
-        .I2(out[0]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg));
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[0]));
   LUT5 #(
-    .INIT(32'hF7778000)) 
+    .INIT(32'h8FFF8000)) 
     \s_q[10]_i_1 
-       (.I0(\s_q_reg[0] [0]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(on_s20[14]),
-        .I3(any_valid),
+       (.I0(on_s20[14]),
+        .I1(any_valid),
+        .I2(\s_q_reg[0] [0]),
+        .I3(\s_q_reg[0] [1]),
         .I4(out[10]),
-        .O(\mode_full_q_reg[0] ));
+        .O(\s20_reg[14]_0 ));
   LUT5 #(
-    .INIT(32'hF7778000)) 
+    .INIT(32'h8FFF8000)) 
     \s_q[11]_i_1 
-       (.I0(\s_q_reg[0] [0]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(on_s20[15]),
-        .I3(any_valid),
+       (.I0(on_s20[15]),
+        .I1(any_valid),
+        .I2(\s_q_reg[0] [0]),
+        .I3(\s_q_reg[0] [1]),
         .I4(out[11]),
-        .O(\mode_full_q_reg[0]_0 ));
+        .O(\s20_reg[15]_0 ));
   LUT5 #(
-    .INIT(32'hF7778000)) 
+    .INIT(32'h8FFF8000)) 
     \s_q[12]_i_1 
-       (.I0(\s_q_reg[0] [0]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(on_s20[16]),
-        .I3(any_valid),
+       (.I0(on_s20[16]),
+        .I1(any_valid),
+        .I2(\s_q_reg[0] [0]),
+        .I3(\s_q_reg[0] [1]),
         .I4(out[12]),
-        .O(\mode_full_q_reg[0]_1 ));
+        .O(\s20_reg[16]_0 ));
   LUT5 #(
-    .INIT(32'hF7778000)) 
+    .INIT(32'h8FFF8000)) 
     \s_q[13]_i_1 
-       (.I0(\s_q_reg[0] [0]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(on_s20[17]),
-        .I3(any_valid),
+       (.I0(on_s20[17]),
+        .I1(any_valid),
+        .I2(\s_q_reg[0] [0]),
+        .I3(\s_q_reg[0] [1]),
         .I4(out[13]),
-        .O(\mode_full_q_reg[0]_2 ));
+        .O(\s20_reg[17]_0 ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[14]_i_1 
        (.I0(out[14]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[18]),
+        .I1(on_s20[18]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[14] ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[15]_i_1 
        (.I0(out[15]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[19]),
+        .I1(on_s20[19]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[15] ));
   LUT6 #(
-    .INIT(64'hFEEEAEEEAEEEAEEE)) 
+    .INIT(64'hEAFFFFFFEAAAAAAA)) 
     \s_q[16]_i_1 
        (.I0(guard),
-        .I1(out[16]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(on_s20[20]),
-        .I5(any_valid),
-        .O(\acc_reg[16] ));
+        .I1(on_s20[20]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
+        .I5(out[16]),
+        .O(D[10]));
   LUT5 #(
-    .INIT(32'h08000000)) 
+    .INIT(32'h00002000)) 
     \s_q[16]_i_2 
-       (.I0(\g_seed_lut.idx_r[4]_i_3_n_0 ),
-        .I1(\g_seed_lut.idx_r[5]_i_3_n_0 ),
-        .I2(\acc_reg[18] ),
-        .I3(\g_seed_lut.idx_r[4]_i_4_n_0 ),
-        .I4(\g_seed_lut.idx_r[0]_i_3_n_0 ),
+       (.I0(\g_seed_lut.idx_r[5]_i_5_n_0 ),
+        .I1(\acc_reg[18] ),
+        .I2(\g_seed_lut.idx_r[0]_i_2_n_0 ),
+        .I3(\g_seed_lut.idx_r[5]_i_6_n_0 ),
+        .I4(\g_seed_lut.idx_r[5]_i_4_n_0 ),
         .O(guard));
   LUT5 #(
     .INIT(32'h8FFF8000)) 
@@ -12937,202 +12881,213 @@ module softmax_online_nat
         .I4(out[17]),
         .O(\s20_reg[21]_0 ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[18]_i_1 
        (.I0(out[18]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[22]),
+        .I1(on_s20[22]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[18] ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[19]_i_1 
        (.I0(out[19]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[23]),
+        .I1(on_s20[23]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[19] ));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+  (* \PinAttr:I0:HOLD_DETOUR  = "153" *) 
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[1]_i_1 
-       (.I0(any_valid),
+       (.I0(out[1]),
         .I1(on_s20[5]),
-        .I2(out[1]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_0));
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[1]));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[20]_i_1 
        (.I0(out[20]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[24]),
+        .I1(on_s20[24]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[20] ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[21]_i_1 
        (.I0(out[21]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[25]),
-        .O(\acc_reg[21] ));
+        .I1(on_s20[25]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
+        .O(\acc_reg[21]_0 ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[22]_i_1 
        (.I0(out[22]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[26]),
+        .I1(on_s20[26]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[22] ));
   LUT5 #(
-    .INIT(32'hEA2A2A2A)) 
+    .INIT(32'hC0AAAAAA)) 
     \s_q[23]_i_1 
        (.I0(out[23]),
-        .I1(\s_q_reg[0] [1]),
-        .I2(\s_q_reg[0] [0]),
-        .I3(any_valid),
-        .I4(on_s20[27]),
+        .I1(on_s20[27]),
+        .I2(any_valid),
+        .I3(\s_q_reg[0] [0]),
+        .I4(\s_q_reg[0] [1]),
         .O(\acc_reg[23] ));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[2]_i_1 
-       (.I0(any_valid),
+       (.I0(out[2]),
         .I1(on_s20[6]),
-        .I2(out[2]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_1));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[2]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[3]_i_1 
-       (.I0(any_valid),
+       (.I0(out[3]),
         .I1(on_s20[7]),
-        .I2(out[3]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_2));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[3]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[4]_i_1 
-       (.I0(any_valid),
+       (.I0(out[4]),
         .I1(on_s20[8]),
-        .I2(out[4]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_3));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[4]));
+  (* \PinAttr:I0:HOLD_DETOUR  = "151" *) 
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[5]_i_1 
-       (.I0(any_valid),
+       (.I0(out[5]),
         .I1(on_s20[9]),
-        .I2(out[5]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_4));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[5]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[6]_i_1 
-       (.I0(any_valid),
+       (.I0(out[6]),
         .I1(on_s20[10]),
-        .I2(out[6]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_5));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[6]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[7]_i_1 
-       (.I0(any_valid),
+       (.I0(out[7]),
         .I1(on_s20[11]),
-        .I2(out[7]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_6));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[7]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[8]_i_1 
-       (.I0(any_valid),
+       (.I0(out[8]),
         .I1(on_s20[12]),
-        .I2(out[8]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_7));
-  LUT5 #(
-    .INIT(32'h88F0F0F0)) 
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[8]));
+  LUT6 #(
+    .INIT(64'h00000000CAAA0AAA)) 
     \s_q[9]_i_1 
-       (.I0(any_valid),
+       (.I0(out[9]),
         .I1(on_s20[13]),
-        .I2(out[9]),
-        .I3(\s_q_reg[0] [1]),
-        .I4(\s_q_reg[0] [0]),
-        .O(any_valid_reg_8));
+        .I2(\s_q_reg[0] [1]),
+        .I3(\s_q_reg[0] [0]),
+        .I4(any_valid),
+        .I5(guard),
+        .O(D[9]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_1
        (.I0(on_s20[28]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[28]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_10
-       (.I0(on_s20[19]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[27]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[27]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[19]),
         .O(s_st1[19]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_11
-       (.I0(on_s20[18]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[26]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[26]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[18]),
         .O(s_st1[18]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_12
-       (.I0(on_s20[17]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[25]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[25]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[17]),
         .O(s_st1[17]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_13
-       (.I0(on_s20[16]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[24]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[24]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[16]),
         .O(s_st1[16]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_14
-       (.I0(on_s20[15]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[23]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[23]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[15]),
         .O(s_st1[15]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_15
-       (.I0(on_s20[14]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[22]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[22]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[14]),
         .O(s_st1[14]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_16
-       (.I0(on_s20[13]),
-        .I1(\ds_b2_reg[3]_rep_n_0 ),
-        .I2(on_s20[21]),
-        .I3(\ds_b2_reg[4]_rep_n_0 ),
+       (.I0(on_s20[21]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[13]),
         .O(s_st1[13]));
   LUT5 #(
     .INIT(32'h30BB3088)) 
@@ -13165,8 +13120,8 @@ module softmax_online_nat
     .INIT(8'h02)) 
     s_st1_inferred_i_2
        (.I0(on_s20[27]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[27]));
   LUT5 #(
     .INIT(32'h30BB3088)) 
@@ -13187,131 +13142,131 @@ module softmax_online_nat
         .I4(on_s20[8]),
         .O(s_st1[8]));
   LUT5 #(
-    .INIT(32'h30BB3088)) 
+    .INIT(32'h00CCF0AA)) 
     s_st1_inferred_i_22
-       (.I0(on_s20[15]),
-        .I1(\ds_b2_reg[3]_rep_n_0 ),
+       (.I0(on_s20[7]),
+        .I1(on_s20[15]),
         .I2(on_s20[23]),
-        .I3(\ds_b2_reg[4]_rep_n_0 ),
-        .I4(on_s20[7]),
+        .I3(ds_b2[4]),
+        .I4(ds_b2[3]),
         .O(s_st1[7]));
   LUT5 #(
-    .INIT(32'h30BB3088)) 
+    .INIT(32'h00CCF0AA)) 
     s_st1_inferred_i_23
-       (.I0(on_s20[14]),
-        .I1(\ds_b2_reg[3]_rep_n_0 ),
+       (.I0(on_s20[6]),
+        .I1(on_s20[14]),
         .I2(on_s20[22]),
-        .I3(\ds_b2_reg[4]_rep_n_0 ),
-        .I4(on_s20[6]),
+        .I3(ds_b2[4]),
+        .I4(ds_b2[3]),
         .O(s_st1[6]));
   LUT5 #(
-    .INIT(32'h30BB3088)) 
+    .INIT(32'h00CCF0AA)) 
     s_st1_inferred_i_24
-       (.I0(on_s20[13]),
-        .I1(\ds_b2_reg[3]_rep_n_0 ),
+       (.I0(on_s20[5]),
+        .I1(on_s20[13]),
         .I2(on_s20[21]),
-        .I3(\ds_b2_reg[4]_rep_n_0 ),
-        .I4(on_s20[5]),
+        .I3(ds_b2[4]),
+        .I4(ds_b2[3]),
         .O(s_st1[5]));
   LUT6 #(
-    .INIT(64'hAFA0CFCFAFA0C0C0)) 
+    .INIT(64'hFC0CFAFAFC0C0A0A)) 
     s_st1_inferred_i_25
-       (.I0(on_s20[28]),
-        .I1(on_s20[12]),
-        .I2(\ds_b2_reg[3]_rep_n_0 ),
-        .I3(on_s20[20]),
-        .I4(\ds_b2_reg[4]_rep_n_0 ),
-        .I5(on_s20[4]),
+       (.I0(on_s20[4]),
+        .I1(on_s20[20]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[28]),
+        .I4(ds_b2[4]),
+        .I5(on_s20[12]),
         .O(s_st1[4]));
   LUT6 #(
-    .INIT(64'hAFA0CFCFAFA0C0C0)) 
+    .INIT(64'hFC0CFAFAFC0C0A0A)) 
     s_st1_inferred_i_26
-       (.I0(on_s20[27]),
-        .I1(on_s20[11]),
-        .I2(\ds_b2_reg[3]_rep_n_0 ),
-        .I3(on_s20[19]),
-        .I4(\ds_b2_reg[4]_rep_n_0 ),
-        .I5(\s20_reg_n_0_[3] ),
+       (.I0(\s20_reg_n_0_[3] ),
+        .I1(on_s20[19]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[27]),
+        .I4(ds_b2[4]),
+        .I5(on_s20[11]),
         .O(s_st1[3]));
   LUT6 #(
-    .INIT(64'hAFA0CFCFAFA0C0C0)) 
+    .INIT(64'hFC0CFAFAFC0C0A0A)) 
     s_st1_inferred_i_27
-       (.I0(on_s20[26]),
-        .I1(on_s20[10]),
-        .I2(\ds_b2_reg[3]_rep_n_0 ),
-        .I3(on_s20[18]),
-        .I4(\ds_b2_reg[4]_rep_n_0 ),
-        .I5(\s20_reg_n_0_[2] ),
+       (.I0(\s20_reg_n_0_[2] ),
+        .I1(on_s20[18]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[26]),
+        .I4(ds_b2[4]),
+        .I5(on_s20[10]),
         .O(s_st1[2]));
   LUT6 #(
-    .INIT(64'hAFA0CFCFAFA0C0C0)) 
+    .INIT(64'hFC0CFAFAFC0C0A0A)) 
     s_st1_inferred_i_28
-       (.I0(on_s20[25]),
-        .I1(on_s20[9]),
-        .I2(\ds_b2_reg[3]_rep_n_0 ),
-        .I3(on_s20[17]),
-        .I4(\ds_b2_reg[4]_rep_n_0 ),
-        .I5(\s20_reg_n_0_[1] ),
+       (.I0(\s20_reg_n_0_[1] ),
+        .I1(on_s20[17]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[25]),
+        .I4(ds_b2[4]),
+        .I5(on_s20[9]),
         .O(s_st1[1]));
   LUT6 #(
-    .INIT(64'hAFA0CFCFAFA0C0C0)) 
+    .INIT(64'hFC0CFAFAFC0C0A0A)) 
     s_st1_inferred_i_29
-       (.I0(on_s20[24]),
-        .I1(on_s20[8]),
+       (.I0(\s20_reg_n_0_[0] ),
+        .I1(on_s20[16]),
         .I2(\ds_b2_reg[3]_rep_n_0 ),
-        .I3(on_s20[16]),
+        .I3(on_s20[24]),
         .I4(\ds_b2_reg[4]_rep_n_0 ),
-        .I5(\s20_reg_n_0_[0] ),
+        .I5(on_s20[8]),
         .O(s_st1[0]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_3
        (.I0(on_s20[26]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[26]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_4
        (.I0(on_s20[25]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[25]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_5
        (.I0(on_s20[24]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[24]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_6
        (.I0(on_s20[23]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[23]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_7
        (.I0(on_s20[22]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[22]));
   LUT3 #(
     .INIT(8'h02)) 
     s_st1_inferred_i_8
        (.I0(on_s20[21]),
-        .I1(ds_b2[3]),
-        .I2(ds_b2[4]),
+        .I1(\ds_b2_reg[3]_rep_n_0 ),
+        .I2(\ds_b2_reg[4]_rep_n_0 ),
         .O(s_st1[21]));
   LUT4 #(
-    .INIT(16'h00E2)) 
+    .INIT(16'h2320)) 
     s_st1_inferred_i_9
-       (.I0(on_s20[20]),
-        .I1(ds_b2[3]),
-        .I2(on_s20[28]),
-        .I3(ds_b2[4]),
+       (.I0(on_s20[28]),
+        .I1(ds_b2[4]),
+        .I2(ds_b2[3]),
+        .I3(on_s20[20]),
         .O(s_st1[20]));
   LUT3 #(
     .INIT(8'h02)) 
@@ -14343,17 +14298,18 @@ endmodule
 
 module softmax_out_fifo
    (dout_vld_reg_0,
+    \FSM_onehot_state_reg[0] ,
+    dout,
     E,
     D,
-    m_axis_tready_0,
-    dout,
-    \dout_reg[8]_0 ,
-    \dout_reg[8]_1 ,
     dout_vld_reg_1,
+    dout_vld_reg_2,
+    dout_vld_reg_3,
     clk,
     m_axis_tready,
-    \credit_reg[5] ,
     Q,
+    start,
+    \credit_reg[5] ,
     \credit_reg[5]_0 ,
     busy_reg,
     busy,
@@ -14361,18 +14317,19 @@ module softmax_out_fifo
     \wr_ptr_reg[5]_0 ,
     wr_data);
   output dout_vld_reg_0;
+  output \FSM_onehot_state_reg[0] ;
+  output [8:0]dout;
   output [0:0]E;
   output [4:0]D;
-  output m_axis_tready_0;
-  output [8:0]dout;
-  output \dout_reg[8]_0 ;
-  output \dout_reg[8]_1 ;
-  input dout_vld_reg_1;
+  output dout_vld_reg_1;
+  output dout_vld_reg_2;
+  input dout_vld_reg_3;
   input clk;
   input m_axis_tready;
-  input \credit_reg[5] ;
-  input [5:0]Q;
-  input [1:0]\credit_reg[5]_0 ;
+  input [2:0]Q;
+  input start;
+  input [5:0]\credit_reg[5] ;
+  input \credit_reg[5]_0 ;
   input busy_reg;
   input busy;
   input done;
@@ -14381,31 +14338,33 @@ module softmax_out_fifo
 
   wire [4:0]D;
   wire [0:0]E;
-  wire [5:0]Q;
+  wire \FSM_onehot_state_reg[0] ;
+  wire [2:0]Q;
   wire busy;
   wire busy_reg;
   wire clk;
   wire \credit[4]_i_2_n_0 ;
   wire \credit[5]_i_3_n_0 ;
-  wire \credit_reg[5] ;
-  wire [1:0]\credit_reg[5]_0 ;
+  wire [5:0]\credit_reg[5] ;
+  wire \credit_reg[5]_0 ;
   wire done;
   wire [8:0]dout;
   wire [8:0]dout0;
   wire \dout[7]_i_1_n_0 ;
   wire \dout[7]_i_2_n_0 ;
   wire \dout[7]_i_3_n_0 ;
-  wire \dout_reg[8]_0 ;
-  wire \dout_reg[8]_1 ;
+  wire \dout[7]_i_4_n_0 ;
   wire dout_vld_i_1_n_0;
   wire dout_vld_reg_0;
   wire dout_vld_reg_1;
+  wire dout_vld_reg_2;
+  wire dout_vld_reg_3;
   wire m_axis_tready;
-  wire m_axis_tready_0;
   wire [5:0]p_0_in;
   wire [5:0]p_0_in__0;
   wire [4:0]rd_ptr_reg;
   wire \rd_ptr_reg_n_0_[5] ;
+  wire start;
   wire [8:0]wr_data;
   wire [4:0]wr_ptr_reg;
   wire [0:0]\wr_ptr_reg[5]_0 ;
@@ -14415,135 +14374,148 @@ module softmax_out_fifo
   wire [1:0]NLW_mem_reg_0_31_6_8_DOC_UNCONNECTED;
   wire [1:0]NLW_mem_reg_0_31_6_8_DOD_UNCONNECTED;
 
-  LUT4 #(
-    .INIT(16'h8000)) 
-    \FSM_onehot_state[6]_i_5 
-       (.I0(m_axis_tready),
-        .I1(dout_vld_reg_0),
-        .I2(\credit_reg[5]_0 [0]),
-        .I3(dout[8]),
-        .O(m_axis_tready_0));
+  LUT6 #(
+    .INIT(64'hF888888888888888)) 
+    \FSM_onehot_state[6]_i_3 
+       (.I0(Q[0]),
+        .I1(start),
+        .I2(dout_vld_reg_0),
+        .I3(m_axis_tready),
+        .I4(dout[8]),
+        .I5(Q[1]),
+        .O(\FSM_onehot_state_reg[0] ));
   LUT6 #(
     .INIT(64'hBFFFFFFFAAAAAAAA)) 
     busy_i_2
        (.I0(busy_reg),
-        .I1(dout[8]),
-        .I2(\credit_reg[5]_0 [0]),
-        .I3(dout_vld_reg_0),
-        .I4(m_axis_tready),
+        .I1(dout_vld_reg_0),
+        .I2(m_axis_tready),
+        .I3(dout[8]),
+        .I4(Q[1]),
         .I5(busy),
-        .O(\dout_reg[8]_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair79" *) 
+        .O(dout_vld_reg_1));
+  (* SOFT_HLUTNM = "soft_lutpair78" *) 
   LUT3 #(
     .INIT(8'h69)) 
     \credit[1]_i_1 
-       (.I0(Q[0]),
-        .I1(\credit[4]_i_2_n_0 ),
-        .I2(Q[1]),
+       (.I0(\credit_reg[5] [0]),
+        .I1(\credit_reg[5] [1]),
+        .I2(\credit[4]_i_2_n_0 ),
         .O(D[0]));
-  (* SOFT_HLUTNM = "soft_lutpair79" *) 
+  (* SOFT_HLUTNM = "soft_lutpair78" *) 
   LUT4 #(
     .INIT(16'h78E1)) 
     \credit[2]_i_1 
-       (.I0(Q[0]),
-        .I1(\credit[4]_i_2_n_0 ),
-        .I2(Q[2]),
-        .I3(Q[1]),
+       (.I0(\credit[4]_i_2_n_0 ),
+        .I1(\credit_reg[5] [0]),
+        .I2(\credit_reg[5] [2]),
+        .I3(\credit_reg[5] [1]),
         .O(D[1]));
   LUT5 #(
     .INIT(32'h7F80FE01)) 
     \credit[3]_i_1 
-       (.I0(Q[0]),
+       (.I0(\credit_reg[5] [1]),
         .I1(\credit[4]_i_2_n_0 ),
-        .I2(Q[1]),
-        .I3(Q[3]),
-        .I4(Q[2]),
+        .I2(\credit_reg[5] [0]),
+        .I3(\credit_reg[5] [3]),
+        .I4(\credit_reg[5] [2]),
         .O(D[2]));
   LUT6 #(
-    .INIT(64'h6AAAAAAAAAAAAAA9)) 
+    .INIT(64'h7FFFFFFE80000001)) 
     \credit[4]_i_1 
-       (.I0(Q[4]),
-        .I1(Q[0]),
+       (.I0(\credit_reg[5] [3]),
+        .I1(\credit_reg[5] [1]),
         .I2(\credit[4]_i_2_n_0 ),
-        .I3(Q[1]),
-        .I4(Q[3]),
-        .I5(Q[2]),
+        .I3(\credit_reg[5] [0]),
+        .I4(\credit_reg[5] [2]),
+        .I5(\credit_reg[5] [4]),
         .O(D[3]));
   LUT6 #(
-    .INIT(64'h7000707000000000)) 
+    .INIT(64'h7000000070007000)) 
     \credit[4]_i_2 
        (.I0(m_axis_tready),
         .I1(dout_vld_reg_0),
-        .I2(\credit_reg[5]_0 [0]),
-        .I3(\credit_reg[5]_0 [1]),
-        .I4(Q[5]),
-        .I5(\credit_reg[5] ),
+        .I2(Q[1]),
+        .I3(\credit_reg[5]_0 ),
+        .I4(Q[2]),
+        .I5(\credit_reg[5] [5]),
         .O(\credit[4]_i_2_n_0 ));
   LUT6 #(
-    .INIT(64'h5DFFA200A200A200)) 
+    .INIT(64'h2FFFD000D000D000)) 
     \credit[5]_i_1 
-       (.I0(\credit_reg[5] ),
-        .I1(Q[5]),
-        .I2(\credit_reg[5]_0 [1]),
-        .I3(\credit_reg[5]_0 [0]),
+       (.I0(\credit_reg[5] [5]),
+        .I1(Q[2]),
+        .I2(\credit_reg[5]_0 ),
+        .I3(Q[1]),
         .I4(dout_vld_reg_0),
         .I5(m_axis_tready),
         .O(E));
   LUT5 #(
     .INIT(32'h6AAAAAA9)) 
     \credit[5]_i_2 
-       (.I0(Q[5]),
-        .I1(Q[4]),
-        .I2(Q[2]),
-        .I3(Q[3]),
-        .I4(\credit[5]_i_3_n_0 ),
+       (.I0(\credit_reg[5] [5]),
+        .I1(\credit[5]_i_3_n_0 ),
+        .I2(\credit_reg[5] [2]),
+        .I3(\credit_reg[5] [3]),
+        .I4(\credit_reg[5] [4]),
         .O(D[4]));
   LUT4 #(
     .INIT(16'hD554)) 
     \credit[5]_i_3 
-       (.I0(Q[2]),
-        .I1(Q[1]),
+       (.I0(\credit_reg[5] [2]),
+        .I1(\credit_reg[5] [0]),
         .I2(\credit[4]_i_2_n_0 ),
-        .I3(Q[0]),
+        .I3(\credit_reg[5] [1]),
         .O(\credit[5]_i_3_n_0 ));
   LUT6 #(
     .INIT(64'hD5555555C0000000)) 
     done_i_1
        (.I0(busy_reg),
-        .I1(dout[8]),
-        .I2(\credit_reg[5]_0 [0]),
-        .I3(dout_vld_reg_0),
-        .I4(m_axis_tready),
+        .I1(dout_vld_reg_0),
+        .I2(m_axis_tready),
+        .I3(dout[8]),
+        .I4(Q[1]),
         .I5(done),
-        .O(\dout_reg[8]_1 ));
-  LUT4 #(
-    .INIT(16'hD0DD)) 
+        .O(dout_vld_reg_2));
+  LUT6 #(
+    .INIT(64'hFFFFFFFFAAEFEFAA)) 
     \dout[7]_i_1 
-       (.I0(dout_vld_reg_0),
+       (.I0(\dout[7]_i_2_n_0 ),
         .I1(m_axis_tready),
-        .I2(\dout[7]_i_2_n_0 ),
-        .I3(\dout[7]_i_3_n_0 ),
+        .I2(dout_vld_reg_0),
+        .I3(rd_ptr_reg[3]),
+        .I4(wr_ptr_reg[3]),
+        .I5(\dout[7]_i_3_n_0 ),
         .O(\dout[7]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h6FF6FFFFFFFF6FF6)) 
+    .INIT(64'h60666066F0FF6066)) 
     \dout[7]_i_2 
-       (.I0(wr_ptr_reg[0]),
-        .I1(rd_ptr_reg[0]),
-        .I2(rd_ptr_reg[2]),
-        .I3(wr_ptr_reg[2]),
-        .I4(rd_ptr_reg[1]),
-        .I5(wr_ptr_reg[1]),
+       (.I0(rd_ptr_reg[4]),
+        .I1(wr_ptr_reg[4]),
+        .I2(m_axis_tready),
+        .I3(dout_vld_reg_0),
+        .I4(\rd_ptr_reg_n_0_[5] ),
+        .I5(\wr_ptr_reg_n_0_[5] ),
         .O(\dout[7]_i_2_n_0 ));
-  LUT6 #(
-    .INIT(64'h9009000000009009)) 
+  LUT5 #(
+    .INIT(32'hF200F2F2)) 
     \dout[7]_i_3 
-       (.I0(\rd_ptr_reg_n_0_[5] ),
-        .I1(\wr_ptr_reg_n_0_[5] ),
-        .I2(rd_ptr_reg[4]),
-        .I3(wr_ptr_reg[4]),
-        .I4(wr_ptr_reg[3]),
-        .I5(rd_ptr_reg[3]),
+       (.I0(\wr_ptr_reg_n_0_[5] ),
+        .I1(\rd_ptr_reg_n_0_[5] ),
+        .I2(\dout[7]_i_4_n_0 ),
+        .I3(m_axis_tready),
+        .I4(dout_vld_reg_0),
         .O(\dout[7]_i_3_n_0 ));
+  LUT6 #(
+    .INIT(64'h6FF6FFFFFFFF6FF6)) 
+    \dout[7]_i_4 
+       (.I0(rd_ptr_reg[0]),
+        .I1(wr_ptr_reg[0]),
+        .I2(rd_ptr_reg[1]),
+        .I3(wr_ptr_reg[1]),
+        .I4(wr_ptr_reg[2]),
+        .I5(rd_ptr_reg[2]),
+        .O(\dout[7]_i_4_n_0 ));
   FDRE \dout_reg[0] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
@@ -14598,20 +14570,22 @@ module softmax_out_fifo
         .D(dout0[8]),
         .Q(dout[8]),
         .R(1'b0));
-  LUT4 #(
-    .INIT(16'hF2FF)) 
+  LUT6 #(
+    .INIT(64'hFFFFFFFFBAFFFFBA)) 
     dout_vld_i_1
-       (.I0(dout_vld_reg_0),
+       (.I0(\dout[7]_i_2_n_0 ),
         .I1(m_axis_tready),
-        .I2(\dout[7]_i_2_n_0 ),
-        .I3(\dout[7]_i_3_n_0 ),
+        .I2(dout_vld_reg_0),
+        .I3(rd_ptr_reg[3]),
+        .I4(wr_ptr_reg[3]),
+        .I5(\dout[7]_i_3_n_0 ),
         .O(dout_vld_i_1_n_0));
   FDRE dout_vld_reg
        (.C(clk),
         .CE(1'b1),
         .D(dout_vld_i_1_n_0),
         .Q(dout_vld_reg_0),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   (* METHODOLOGY_DRC_VIOS = "" *) 
   (* RTL_RAM_BITS = "288" *) 
   (* RTL_RAM_NAME = "u_fifo/mem" *) 
@@ -14663,14 +14637,16 @@ module softmax_out_fifo
     \rd_ptr[0]_i_1 
        (.I0(rd_ptr_reg[0]),
         .O(p_0_in[0]));
-  (* SOFT_HLUTNM = "soft_lutpair80" *) 
+  (* \PinAttr:I1:HOLD_DETOUR  = "188" *) 
+  (* SOFT_HLUTNM = "soft_lutpair79" *) 
   LUT2 #(
     .INIT(4'h6)) 
     \rd_ptr[1]_i_1 
        (.I0(rd_ptr_reg[0]),
         .I1(rd_ptr_reg[1]),
         .O(p_0_in[1]));
-  (* SOFT_HLUTNM = "soft_lutpair80" *) 
+  (* \PinAttr:I1:HOLD_DETOUR  = "188" *) 
+  (* SOFT_HLUTNM = "soft_lutpair79" *) 
   LUT3 #(
     .INIT(8'h6A)) 
     \rd_ptr[2]_i_1 
@@ -14678,6 +14654,7 @@ module softmax_out_fifo
         .I1(rd_ptr_reg[1]),
         .I2(rd_ptr_reg[0]),
         .O(p_0_in[2]));
+  (* \PinAttr:I2:HOLD_DETOUR  = "192" *) 
   (* SOFT_HLUTNM = "soft_lutpair77" *) 
   LUT4 #(
     .INIT(16'h6AAA)) 
@@ -14687,6 +14664,7 @@ module softmax_out_fifo
         .I2(rd_ptr_reg[1]),
         .I3(rd_ptr_reg[2]),
         .O(p_0_in[3]));
+  (* \PinAttr:I2:HOLD_DETOUR  = "192" *) 
   (* SOFT_HLUTNM = "soft_lutpair77" *) 
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
@@ -14712,44 +14690,44 @@ module softmax_out_fifo
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[0]),
         .Q(rd_ptr_reg[0]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \rd_ptr_reg[1] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[1]),
         .Q(rd_ptr_reg[1]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \rd_ptr_reg[2] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[2]),
         .Q(rd_ptr_reg[2]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \rd_ptr_reg[3] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[3]),
         .Q(rd_ptr_reg[3]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \rd_ptr_reg[4] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[4]),
         .Q(rd_ptr_reg[4]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \rd_ptr_reg[5] 
        (.C(clk),
         .CE(\dout[7]_i_1_n_0 ),
         .D(p_0_in[5]),
         .Q(\rd_ptr_reg_n_0_[5] ),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   LUT1 #(
     .INIT(2'h1)) 
     \wr_ptr[0]_i_1 
        (.I0(wr_ptr_reg[0]),
         .O(p_0_in__0[0]));
   (* \PinAttr:I1:HOLD_DETOUR  = "188" *) 
-  (* SOFT_HLUTNM = "soft_lutpair81" *) 
+  (* SOFT_HLUTNM = "soft_lutpair80" *) 
   LUT2 #(
     .INIT(4'h6)) 
     \wr_ptr[1]_i_1 
@@ -14757,7 +14735,7 @@ module softmax_out_fifo
         .I1(wr_ptr_reg[1]),
         .O(p_0_in__0[1]));
   (* \PinAttr:I1:HOLD_DETOUR  = "188" *) 
-  (* SOFT_HLUTNM = "soft_lutpair81" *) 
+  (* SOFT_HLUTNM = "soft_lutpair80" *) 
   LUT3 #(
     .INIT(8'h6A)) 
     \wr_ptr[2]_i_1 
@@ -14766,7 +14744,7 @@ module softmax_out_fifo
         .I2(wr_ptr_reg[0]),
         .O(p_0_in__0[2]));
   (* \PinAttr:I2:HOLD_DETOUR  = "192" *) 
-  (* SOFT_HLUTNM = "soft_lutpair78" *) 
+  (* SOFT_HLUTNM = "soft_lutpair76" *) 
   LUT4 #(
     .INIT(16'h6AAA)) 
     \wr_ptr[3]_i_1 
@@ -14776,7 +14754,7 @@ module softmax_out_fifo
         .I3(wr_ptr_reg[2]),
         .O(p_0_in__0[3]));
   (* \PinAttr:I2:HOLD_DETOUR  = "192" *) 
-  (* SOFT_HLUTNM = "soft_lutpair78" *) 
+  (* SOFT_HLUTNM = "soft_lutpair76" *) 
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
     \wr_ptr[4]_i_1 
@@ -14801,61 +14779,65 @@ module softmax_out_fifo
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[0]),
         .Q(wr_ptr_reg[0]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \wr_ptr_reg[1] 
        (.C(clk),
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[1]),
         .Q(wr_ptr_reg[1]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \wr_ptr_reg[2] 
        (.C(clk),
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[2]),
         .Q(wr_ptr_reg[2]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \wr_ptr_reg[3] 
        (.C(clk),
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[3]),
         .Q(wr_ptr_reg[3]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \wr_ptr_reg[4] 
        (.C(clk),
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[4]),
         .Q(wr_ptr_reg[4]),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
   FDRE \wr_ptr_reg[5] 
        (.C(clk),
         .CE(\wr_ptr_reg[5]_0 ),
         .D(p_0_in__0[5]),
         .Q(\wr_ptr_reg_n_0_[5] ),
-        .R(dout_vld_reg_1));
+        .R(dout_vld_reg_3));
 endmodule
 
 module softmax_recip
    (out,
     iss_run,
     \mode_full_q_reg[1] ,
-    SR,
+    rd_cnt,
     mul_b,
     \mul_b_reg[24]_0 ,
-    \FSM_onehot_state_reg[4] ,
-    rd_is_last_reg,
+    \n_last_reg[2] ,
+    iss_run_reg,
     Q,
     first_a_reg,
+    iss_run_reg_0,
+    iss_run_reg_1,
+    rd_is_last_reg,
+    rd_is_last_reg_0,
+    rd_is_last_i_3_0,
+    rd_is_last_i_3_1,
+    rd_is_last_i_6_0,
+    D,
+    rd_is_last_reg_1,
     in6,
     rm0_carry__4_0,
-    iss_run_reg,
-    iss_run_reg_0,
-    rd_is_last,
-    rd_is_last_reg_0,
-    rd_is_last_reg_1,
     rd_is_last_reg_2,
     \FSM_sequential_st_reg[0]_0 ,
     clk,
-    D,
+    \g_seed_lut.sh_r_reg[3]_0 ,
     \g_seed_lut.idx_r_reg[5]_0 ,
     \it_cnt_reg[2]_0 ,
     \s_q_reg[16]_0 ,
@@ -14865,82 +14847,64 @@ module softmax_recip
     \s_q_reg[20]_0 ,
     \s_q_reg[19]_0 ,
     \s_q_reg[18]_0 ,
+    \s_q_reg[17]_0 ,
     \s_q_reg[15]_0 ,
     \s_q_reg[14]_0 ,
-    \s_q_reg[17]_0 ,
     \s_q_reg[13]_0 ,
     \s_q_reg[12]_0 ,
     \s_q_reg[11]_0 ,
     \s_q_reg[10]_0 ,
-    \s_q_reg[9]_0 ,
-    \s_q_reg[8]_0 ,
-    \s_q_reg[7]_0 ,
-    \s_q_reg[6]_0 ,
-    \s_q_reg[5]_0 ,
-    \s_q_reg[4]_0 ,
-    \s_q_reg[3]_0 ,
-    \s_q_reg[2]_0 ,
-    \s_q_reg[1]_0 ,
-    \s_q_reg[0]_0 ,
     guard);
   output [23:0]out;
   output iss_run;
   output \mode_full_q_reg[1] ;
-  output [0:0]SR;
+  output rd_cnt;
   output [7:0]mul_b;
   output [24:0]\mul_b_reg[24]_0 ;
-  output \FSM_onehot_state_reg[4] ;
-  output rd_is_last_reg;
+  output \n_last_reg[2] ;
+  output iss_run_reg;
   input [4:0]Q;
   input [1:0]first_a_reg;
+  input [0:0]iss_run_reg_0;
+  input iss_run_reg_1;
+  input [5:0]rd_is_last_reg;
+  input rd_is_last_reg_0;
+  input [2:0]rd_is_last_i_3_0;
+  input rd_is_last_i_3_1;
+  input rd_is_last_i_6_0;
+  input [1:0]D;
+  input rd_is_last_reg_1;
   input [23:0]in6;
   input [24:0]rm0_carry__4_0;
-  input [0:0]iss_run_reg;
-  input iss_run_reg_0;
-  input rd_is_last;
-  input rd_is_last_reg_0;
-  input rd_is_last_reg_1;
   input rd_is_last_reg_2;
   input \FSM_sequential_st_reg[0]_0 ;
   input clk;
-  input [3:0]D;
+  input [3:0]\g_seed_lut.sh_r_reg[3]_0 ;
   input [5:0]\g_seed_lut.idx_r_reg[5]_0 ;
   input [2:0]\it_cnt_reg[2]_0 ;
-  input [0:0]\s_q_reg[16]_0 ;
+  input [10:0]\s_q_reg[16]_0 ;
   input \s_q_reg[23]_0 ;
   input \s_q_reg[22]_0 ;
   input \s_q_reg[21]_0 ;
   input \s_q_reg[20]_0 ;
   input \s_q_reg[19]_0 ;
   input \s_q_reg[18]_0 ;
+  input \s_q_reg[17]_0 ;
   input \s_q_reg[15]_0 ;
   input \s_q_reg[14]_0 ;
-  input \s_q_reg[17]_0 ;
   input \s_q_reg[13]_0 ;
   input \s_q_reg[12]_0 ;
   input \s_q_reg[11]_0 ;
   input \s_q_reg[10]_0 ;
-  input \s_q_reg[9]_0 ;
-  input \s_q_reg[8]_0 ;
-  input \s_q_reg[7]_0 ;
-  input \s_q_reg[6]_0 ;
-  input \s_q_reg[5]_0 ;
-  input \s_q_reg[4]_0 ;
-  input \s_q_reg[3]_0 ;
-  input \s_q_reg[2]_0 ;
-  input \s_q_reg[1]_0 ;
-  input \s_q_reg[0]_0 ;
   input guard;
 
-  wire [3:0]D;
-  wire \FSM_onehot_state_reg[4] ;
+  wire [1:0]D;
   wire \FSM_sequential_st[0]_i_1_n_0 ;
   wire \FSM_sequential_st[1]_i_1_n_0 ;
   wire \FSM_sequential_st[2]_i_1_n_0 ;
   wire \FSM_sequential_st[2]_i_2_n_0 ;
   wire \FSM_sequential_st_reg[0]_0 ;
   wire [4:0]Q;
-  wire [0:0]SR;
   wire clk;
   wire [1:0]first_a_reg;
   wire g0_b0_n_0;
@@ -14962,12 +14926,14 @@ module softmax_recip
   wire [5:0]\g_seed_lut.idx_r ;
   wire [5:0]\g_seed_lut.idx_r_reg[5]_0 ;
   wire [3:0]\g_seed_lut.sh_r ;
+  wire [3:0]\g_seed_lut.sh_r_reg[3]_0 ;
   wire guard;
   wire [23:0]in6;
   wire [23:0]in8;
   wire iss_run;
-  wire [0:0]iss_run_reg;
-  wire iss_run_reg_0;
+  wire iss_run_reg;
+  wire [0:0]iss_run_reg_0;
+  wire iss_run_reg_1;
   wire it_cnt;
   wire \it_cnt[0]_i_1_n_0 ;
   wire \it_cnt[1]_i_1_n_0 ;
@@ -15006,10 +14972,18 @@ module softmax_recip
   wire \mul_b[8]_i_1_n_0 ;
   wire \mul_b[9]_i_1_n_0 ;
   wire [24:0]\mul_b_reg[24]_0 ;
+  wire \n_last_reg[2] ;
   (* RTL_KEEP = "true" *) wire [23:0]out;
+  wire rd_cnt;
   wire rd_is_last;
-  wire rd_is_last_i_5_n_0;
-  wire rd_is_last_reg;
+  wire rd_is_last_i_2_n_0;
+  wire [2:0]rd_is_last_i_3_0;
+  wire rd_is_last_i_3_1;
+  wire rd_is_last_i_3_n_0;
+  wire rd_is_last_i_6_0;
+  wire rd_is_last_i_6_n_0;
+  wire rd_is_last_i_8_n_0;
+  wire [5:0]rd_is_last_reg;
   wire rd_is_last_reg_0;
   wire rd_is_last_reg_1;
   wire rd_is_last_reg_2;
@@ -15081,9 +15055,9 @@ module softmax_recip
   wire \rm[20]_i_2_n_0 ;
   wire \rm[21]_i_1_n_0 ;
   wire \rm[21]_i_2_n_0 ;
-  wire \rm[21]_i_3_n_0 ;
   wire \rm[22]_i_1_n_0 ;
   wire \rm[22]_i_2_n_0 ;
+  wire \rm[22]_i_3_n_0 ;
   wire \rm[23]_i_1_n_0 ;
   wire \rm[23]_i_2_n_0 ;
   wire \rm[23]_i_3_n_0 ;
@@ -15111,30 +15085,20 @@ module softmax_recip
   wire \rm[9]_i_3_n_0 ;
   wire s_q;
   wire \s_q[24]_i_1_n_0 ;
-  wire \s_q_reg[0]_0 ;
   wire \s_q_reg[10]_0 ;
   wire \s_q_reg[11]_0 ;
   wire \s_q_reg[12]_0 ;
   wire \s_q_reg[13]_0 ;
   wire \s_q_reg[14]_0 ;
   wire \s_q_reg[15]_0 ;
-  wire [0:0]\s_q_reg[16]_0 ;
+  wire [10:0]\s_q_reg[16]_0 ;
   wire \s_q_reg[17]_0 ;
   wire \s_q_reg[18]_0 ;
   wire \s_q_reg[19]_0 ;
-  wire \s_q_reg[1]_0 ;
   wire \s_q_reg[20]_0 ;
   wire \s_q_reg[21]_0 ;
   wire \s_q_reg[22]_0 ;
   wire \s_q_reg[23]_0 ;
-  wire \s_q_reg[2]_0 ;
-  wire \s_q_reg[3]_0 ;
-  wire \s_q_reg[4]_0 ;
-  wire \s_q_reg[5]_0 ;
-  wire \s_q_reg[6]_0 ;
-  wire \s_q_reg[7]_0 ;
-  wire \s_q_reg[8]_0 ;
-  wire \s_q_reg[9]_0 ;
   wire \s_q_reg_n_0_[0] ;
   wire \s_q_reg_n_0_[10] ;
   wire \s_q_reg_n_0_[11] ;
@@ -15175,51 +15139,51 @@ module softmax_recip
   wire [3:0]NLW_rm0_carry__4_CO_UNCONNECTED;
 
   LUT6 #(
-    .INIT(64'hFFFF040004000400)) 
+    .INIT(64'hFFFF020002000200)) 
     \FSM_onehot_state[6]_i_4 
-       (.I0(st[0]),
-        .I1(st[2]),
-        .I2(st[1]),
+       (.I0(st[2]),
+        .I1(st[1]),
+        .I2(st[0]),
         .I3(Q[1]),
         .I4(\mode_full_q_reg[1] ),
         .I5(Q[4]),
         .O(iss_run));
   LUT5 #(
-    .INIT(32'h46434646)) 
+    .INIT(32'h0505E1F0)) 
     \FSM_sequential_st[0]_i_1 
-       (.I0(\mul_b[24]_i_1_n_0 ),
-        .I1(st[0]),
-        .I2(st[2]),
-        .I3(st[1]),
-        .I4(Q[2]),
+       (.I0(st[2]),
+        .I1(st[1]),
+        .I2(st[0]),
+        .I3(Q[2]),
+        .I4(\mul_b[24]_i_1_n_0 ),
         .O(\FSM_sequential_st[0]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h337F0050337F0040)) 
+    .INIT(64'h11301130F1F0F0F0)) 
     \FSM_sequential_st[1]_i_1 
        (.I0(\FSM_sequential_st[2]_i_2_n_0 ),
-        .I1(\mul_b[24]_i_1_n_0 ),
-        .I2(st[0]),
-        .I3(st[2]),
-        .I4(st[1]),
-        .I5(Q[2]),
+        .I1(st[2]),
+        .I2(st[1]),
+        .I3(st[0]),
+        .I4(Q[2]),
+        .I5(\mul_b[24]_i_1_n_0 ),
         .O(\FSM_sequential_st[1]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h338030A033803080)) 
+    .INIT(64'h22002200CEC0CCC0)) 
     \FSM_sequential_st[2]_i_1 
        (.I0(\FSM_sequential_st[2]_i_2_n_0 ),
-        .I1(\mul_b[24]_i_1_n_0 ),
-        .I2(st[0]),
-        .I3(st[2]),
-        .I4(st[1]),
-        .I5(Q[2]),
+        .I1(st[2]),
+        .I2(st[1]),
+        .I3(st[0]),
+        .I4(Q[2]),
+        .I5(\mul_b[24]_i_1_n_0 ),
         .O(\FSM_sequential_st[2]_i_1_n_0 ));
   LUT4 #(
     .INIT(16'h1001)) 
     \FSM_sequential_st[2]_i_2 
-       (.I0(\it_cnt_reg_n_0_[1] ),
-        .I1(\it_cnt_reg_n_0_[2] ),
-        .I2(\it_cnt_reg_n_0_[0] ),
-        .I3(st[1]),
+       (.I0(\it_cnt_reg_n_0_[2] ),
+        .I1(\it_cnt_reg_n_0_[1] ),
+        .I2(st[1]),
+        .I3(\it_cnt_reg_n_0_[0] ),
         .O(\FSM_sequential_st[2]_i_2_n_0 ));
   (* FSM_ENCODED_STATES = "R_IDLE:000,R_LOD:001,R_M2:011,R_M1:010,R_DONE:100" *) 
   FDRE \FSM_sequential_st_reg[0] 
@@ -15447,45 +15411,45 @@ module softmax_recip
   LUT4 #(
     .INIT(16'h0004)) 
     \g_seed_lut.sh_r[3]_i_1 
-       (.I0(st[2]),
+       (.I0(st[1]),
         .I1(Q[2]),
-        .I2(st[1]),
+        .I2(st[2]),
         .I3(st[0]),
         .O(s_q));
   FDRE \g_seed_lut.sh_r_reg[0] 
        (.C(clk),
         .CE(s_q),
-        .D(D[0]),
+        .D(\g_seed_lut.sh_r_reg[3]_0 [0]),
         .Q(\g_seed_lut.sh_r [0]),
         .R(1'b0));
   FDRE \g_seed_lut.sh_r_reg[1] 
        (.C(clk),
         .CE(s_q),
-        .D(D[1]),
+        .D(\g_seed_lut.sh_r_reg[3]_0 [1]),
         .Q(\g_seed_lut.sh_r [1]),
         .R(1'b0));
   FDRE \g_seed_lut.sh_r_reg[2] 
        (.C(clk),
         .CE(s_q),
-        .D(D[2]),
+        .D(\g_seed_lut.sh_r_reg[3]_0 [2]),
         .Q(\g_seed_lut.sh_r [2]),
         .R(1'b0));
   FDRE \g_seed_lut.sh_r_reg[3] 
        (.C(clk),
         .CE(s_q),
-        .D(D[3]),
+        .D(\g_seed_lut.sh_r_reg[3]_0 [3]),
         .Q(\g_seed_lut.sh_r [3]),
         .R(1'b0));
   LUT6 #(
-    .INIT(64'hFFFFFFFF4500FF00)) 
+    .INIT(64'hFFFFFFFF0A02AAAA)) 
     iss_run_i_1
-       (.I0(Q[3]),
-        .I1(iss_run_reg),
-        .I2(Q[0]),
+       (.I0(iss_run_reg_1),
+        .I1(Q[0]),
+        .I2(Q[3]),
         .I3(iss_run_reg_0),
-        .I4(rd_is_last),
+        .I4(rd_is_last_reg_2),
         .I5(iss_run),
-        .O(\FSM_onehot_state_reg[4] ));
+        .O(iss_run_reg));
   LUT4 #(
     .INIT(16'h4FE0)) 
     \it_cnt[0]_i_1 
@@ -15495,38 +15459,38 @@ module softmax_recip
         .I3(\it_cnt_reg_n_0_[0] ),
         .O(\it_cnt[0]_i_1_n_0 ));
   LUT5 #(
-    .INIT(32'hB8FF7400)) 
+    .INIT(32'hE2FF2E00)) 
     \it_cnt[1]_i_1 
-       (.I0(\it_cnt_reg_n_0_[0] ),
+       (.I0(\it_cnt_reg[2]_0 [1]),
         .I1(st[0]),
-        .I2(\it_cnt_reg[2]_0 [1]),
+        .I2(\it_cnt_reg_n_0_[0] ),
         .I3(it_cnt),
         .I4(\it_cnt_reg_n_0_[1] ),
         .O(\it_cnt[1]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'hEFE0FFFF1F100000)) 
+    .INIT(64'hFCAAFFFF03AA0000)) 
     \it_cnt[2]_i_1 
-       (.I0(\it_cnt_reg_n_0_[0] ),
+       (.I0(\it_cnt_reg[2]_0 [2]),
         .I1(\it_cnt_reg_n_0_[1] ),
-        .I2(st[0]),
-        .I3(\it_cnt_reg[2]_0 [2]),
+        .I2(\it_cnt_reg_n_0_[0] ),
+        .I3(st[0]),
         .I4(it_cnt),
         .I5(\it_cnt_reg_n_0_[2] ),
         .O(\it_cnt[2]_i_1_n_0 ));
   LUT5 #(
-    .INIT(32'h00008380)) 
+    .INIT(32'h08080300)) 
     \it_cnt[2]_i_2 
        (.I0(\it_cnt[2]_i_3_n_0 ),
         .I1(st[0]),
-        .I2(st[1]),
+        .I2(st[2]),
         .I3(Q[2]),
-        .I4(st[2]),
+        .I4(st[1]),
         .O(it_cnt));
   LUT3 #(
-    .INIT(8'h02)) 
+    .INIT(8'h04)) 
     \it_cnt[2]_i_3 
-       (.I0(\wcnt_reg_n_0_[2] ),
-        .I1(\wcnt_reg_n_0_[1] ),
+       (.I0(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[2] ),
         .I2(\wcnt_reg_n_0_[0] ),
         .O(\it_cnt[2]_i_3_n_0 ));
   FDRE \it_cnt_reg[0] 
@@ -15660,13 +15624,13 @@ module softmax_recip
         .I2(in6[22]),
         .O(\mul_b[23]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h0000000002FF0200)) 
+    .INIT(64'h000000000030AAAA)) 
     \mul_b[24]_i_1 
-       (.I0(\wcnt_reg_n_0_[2] ),
+       (.I0(st[0]),
         .I1(\wcnt_reg_n_0_[1] ),
-        .I2(\wcnt_reg_n_0_[0] ),
-        .I3(st[1]),
-        .I4(st[0]),
+        .I2(\wcnt_reg_n_0_[2] ),
+        .I3(\wcnt_reg_n_0_[0] ),
+        .I4(st[1]),
         .I5(st[2]),
         .O(\mul_b[24]_i_1_n_0 ));
   LUT3 #(
@@ -15931,32 +15895,70 @@ module softmax_recip
         .I1(Q[0]),
         .O(mul_b[0]));
   LUT5 #(
-    .INIT(32'hFFFF0020)) 
+    .INIT(32'hFFFF0200)) 
     \rd_cnt[7]_i_1 
-       (.I0(Q[1]),
+       (.I0(st[2]),
         .I1(st[1]),
-        .I2(st[2]),
-        .I3(st[0]),
+        .I2(st[0]),
+        .I3(Q[1]),
         .I4(Q[4]),
-        .O(SR));
-  LUT5 #(
-    .INIT(32'hFACC0ACC)) 
+        .O(rd_cnt));
+  LUT6 #(
+    .INIT(64'hEAAEFFFFEAAE0000)) 
     rd_is_last_i_1
-       (.I0(rd_is_last_reg_0),
-        .I1(rd_is_last_reg_1),
-        .I2(rd_is_last_reg_2),
-        .I3(rd_is_last_i_5_n_0),
+       (.I0(rd_is_last_i_2_n_0),
+        .I1(rd_is_last_i_3_n_0),
+        .I2(D[0]),
+        .I3(rd_is_last_reg[1]),
         .I4(rd_is_last),
-        .O(rd_is_last_reg));
+        .I5(rd_is_last_reg_2),
+        .O(\n_last_reg[2] ));
+  LUT6 #(
+    .INIT(64'h0000000200000000)) 
+    rd_is_last_i_2
+       (.I0(rd_is_last_reg_1),
+        .I1(rd_is_last_reg[5]),
+        .I2(rd_is_last_reg[4]),
+        .I3(rd_is_last_reg[3]),
+        .I4(rd_is_last_reg[2]),
+        .I5(rd_cnt),
+        .O(rd_is_last_i_2_n_0));
+  LUT3 #(
+    .INIT(8'h14)) 
+    rd_is_last_i_3
+       (.I0(rd_is_last_i_6_n_0),
+        .I1(rd_is_last_reg[5]),
+        .I2(rd_is_last_reg_0),
+        .O(rd_is_last_i_3_n_0));
   LUT5 #(
-    .INIT(32'h55455555)) 
-    rd_is_last_i_5
-       (.I0(Q[4]),
-        .I1(st[0]),
-        .I2(st[2]),
-        .I3(st[1]),
-        .I4(Q[1]),
-        .O(rd_is_last_i_5_n_0));
+    .INIT(32'hFBFAAAAA)) 
+    rd_is_last_i_4
+       (.I0(rd_cnt),
+        .I1(iss_run_reg_0),
+        .I2(Q[3]),
+        .I3(Q[0]),
+        .I4(iss_run_reg_1),
+        .O(rd_is_last));
+  LUT6 #(
+    .INIT(64'hFBBFFEEFEFFBBFFE)) 
+    rd_is_last_i_6
+       (.I0(rd_is_last_i_8_n_0),
+        .I1(rd_is_last_reg[4]),
+        .I2(rd_is_last_i_3_0[1]),
+        .I3(rd_is_last_i_3_1),
+        .I4(rd_is_last_i_3_0[2]),
+        .I5(rd_is_last_reg[3]),
+        .O(rd_is_last_i_6_n_0));
+  LUT6 #(
+    .INIT(64'hFFF9FFFFFFFFFFF9)) 
+    rd_is_last_i_8
+       (.I0(rd_is_last_reg[0]),
+        .I1(rd_is_last_i_3_0[0]),
+        .I2(rd_is_last_i_6_0),
+        .I3(rd_cnt),
+        .I4(rd_is_last_reg[2]),
+        .I5(D[1]),
+        .O(rd_is_last_i_8_n_0));
   (* OPT_MODIFIED = "SWEEP" *) 
   CARRY4 rm0_carry
        (.CI(1'b0),
@@ -15974,39 +15976,39 @@ module softmax_recip
         .O(in8[7:4]),
         .S({rm0_carry__0_i_1_n_0,rm0_carry__0_i_2_n_0,rm0_carry__0_i_3_n_0,rm0_carry__0_i_4_n_0}));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__0_i_1
        (.I0(out[7]),
         .I1(rm0_carry__4_0[8]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__0_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__0_i_2
        (.I0(out[6]),
         .I1(rm0_carry__4_0[7]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__0_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__0_i_3
        (.I0(out[5]),
         .I1(rm0_carry__4_0[6]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__0_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__0_i_4
        (.I0(out[4]),
         .I1(rm0_carry__4_0[5]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__0_i_4_n_0));
   (* OPT_MODIFIED = "SWEEP" *) 
@@ -16018,39 +16020,39 @@ module softmax_recip
         .O(in8[11:8]),
         .S({rm0_carry__1_i_1_n_0,rm0_carry__1_i_2_n_0,rm0_carry__1_i_3_n_0,rm0_carry__1_i_4_n_0}));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__1_i_1
        (.I0(out[11]),
         .I1(rm0_carry__4_0[12]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__1_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__1_i_2
        (.I0(out[10]),
         .I1(rm0_carry__4_0[11]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__1_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__1_i_3
        (.I0(out[9]),
         .I1(rm0_carry__4_0[10]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__1_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__1_i_4
        (.I0(out[8]),
         .I1(rm0_carry__4_0[9]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__1_i_4_n_0));
   (* OPT_MODIFIED = "SWEEP" *) 
@@ -16062,39 +16064,39 @@ module softmax_recip
         .O(in8[15:12]),
         .S({rm0_carry__2_i_1_n_0,rm0_carry__2_i_2_n_0,rm0_carry__2_i_3_n_0,rm0_carry__2_i_4_n_0}));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__2_i_1
        (.I0(out[15]),
         .I1(rm0_carry__4_0[16]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__2_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__2_i_2
        (.I0(out[14]),
         .I1(rm0_carry__4_0[15]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__2_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__2_i_3
        (.I0(out[13]),
         .I1(rm0_carry__4_0[14]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__2_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry__2_i_4
        (.I0(out[12]),
         .I1(rm0_carry__4_0[13]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry__2_i_4_n_0));
   (* OPT_MODIFIED = "SWEEP" *) 
@@ -16106,38 +16108,38 @@ module softmax_recip
         .O(in8[19:16]),
         .S({rm0_carry__3_i_1_n_0,rm0_carry__3_i_2_n_0,rm0_carry__3_i_3_n_0,rm0_carry__3_i_4_n_0}));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__3_i_1
        (.I0(out[19]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[20]),
         .O(rm0_carry__3_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__3_i_2
        (.I0(out[18]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[19]),
         .O(rm0_carry__3_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__3_i_3
        (.I0(out[17]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[18]),
         .O(rm0_carry__3_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__3_i_4
        (.I0(out[16]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[17]),
         .O(rm0_carry__3_i_4_n_0));
@@ -16150,112 +16152,115 @@ module softmax_recip
         .O(in8[23:20]),
         .S({rm0_carry__4_i_1_n_0,rm0_carry__4_i_2_n_0,rm0_carry__4_i_3_n_0,rm0_carry__4_i_4_n_0}));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__4_i_1
        (.I0(out[23]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[24]),
         .O(rm0_carry__4_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__4_i_2
        (.I0(out[22]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[23]),
         .O(rm0_carry__4_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__4_i_3
        (.I0(out[21]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[22]),
         .O(rm0_carry__4_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAA6AAAA)) 
+    .INIT(32'hAA9AAAAA)) 
     rm0_carry__4_i_4
        (.I0(out[20]),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(\wcnt_reg_n_0_[0] ),
         .I4(rm0_carry__4_0[21]),
         .O(rm0_carry__4_i_4_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry_i_1
        (.I0(out[3]),
         .I1(rm0_carry__4_0[4]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry_i_1_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry_i_2
        (.I0(out[2]),
         .I1(rm0_carry__4_0[3]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry_i_2_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry_i_3
        (.I0(out[1]),
         .I1(rm0_carry__4_0[2]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry_i_3_n_0));
   LUT5 #(
-    .INIT(32'hAAAAAA6A)) 
+    .INIT(32'hAAAAA6AA)) 
     rm0_carry_i_4
        (.I0(out[0]),
         .I1(rm0_carry__4_0[1]),
-        .I2(\wcnt_reg_n_0_[2] ),
-        .I3(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[1] ),
+        .I3(\wcnt_reg_n_0_[2] ),
         .I4(\wcnt_reg_n_0_[0] ),
         .O(rm0_carry_i_4_n_0));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
+  LUT6 #(
+    .INIT(64'hBBBBBBB8BBB8BBB8)) 
     \rm[0]_i_1 
        (.I0(in8[0]),
         .I1(st[1]),
-        .I2(\rm[1]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[0]_i_2_n_0 ),
+        .I2(\rm[0]_i_2_n_0 ),
+        .I3(\rm[0]_i_3_n_0 ),
+        .I4(\g_seed_lut.sh_r [0]),
+        .I5(\rm[1]_i_2_n_0 ),
         .O(\rm[0]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'hB8BBB888BBBBBBBB)) 
+    .INIT(64'h1101111111010101)) 
     \rm[0]_i_2 
-       (.I0(\rm[0]_i_3_n_0 ),
-        .I1(\g_seed_lut.sh_r [1]),
-        .I2(g0_b4_n_0),
-        .I3(\g_seed_lut.sh_r [2]),
-        .I4(g0_b0_n_0),
-        .I5(\g_seed_lut.sh_r [3]),
+       (.I0(\g_seed_lut.sh_r [1]),
+        .I1(\g_seed_lut.sh_r [0]),
+        .I2(\g_seed_lut.sh_r [3]),
+        .I3(g0_b4_n_0),
+        .I4(\g_seed_lut.sh_r [2]),
+        .I5(g0_b0_n_0),
         .O(\rm[0]_i_2_n_0 ));
-  LUT4 #(
-    .INIT(16'hE2FF)) 
+  LUT6 #(
+    .INIT(64'h4044400044444444)) 
     \rm[0]_i_3 
-       (.I0(g0_b2_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\g_seed_lut.sh_r [1]),
         .I2(g0_b6_n_0),
-        .I3(\g_seed_lut.sh_r [3]),
+        .I3(\g_seed_lut.sh_r [2]),
+        .I4(g0_b2_n_0),
+        .I5(\g_seed_lut.sh_r [3]),
         .O(\rm[0]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[10]_i_1 
-       (.I0(in8[10]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[10]_i_2_n_0 ),
         .I2(\rm[11]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[10]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[10]),
         .O(\rm[10]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16275,13 +16280,13 @@ module softmax_recip
         .I5(g0_b2_n_0),
         .O(\rm[10]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[11]_i_1 
-       (.I0(in8[11]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[11]_i_2_n_0 ),
         .I2(\rm[12]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[11]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[11]),
         .O(\rm[11]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16301,13 +16306,13 @@ module softmax_recip
         .I5(g0_b3_n_0),
         .O(\rm[11]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[12]_i_1 
-       (.I0(in8[12]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[12]_i_2_n_0 ),
         .I2(\rm[13]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[12]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[12]),
         .O(\rm[12]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16326,13 +16331,13 @@ module softmax_recip
         .I4(g0_b4_n_0),
         .O(\rm[12]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[13]_i_1 
-       (.I0(in8[13]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[13]_i_2_n_0 ),
         .I2(\rm[14]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[13]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[13]),
         .O(\rm[13]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16351,20 +16356,20 @@ module softmax_recip
         .I4(g0_b5_n_0),
         .O(\rm[13]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[14]_i_1 
-       (.I0(in8[14]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[14]_i_2_n_0 ),
         .I2(\rm[15]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[14]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[14]),
         .O(\rm[14]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h00B8FFFF00B80000)) 
+    .INIT(64'h00ACFFFF00AC0000)) 
     \rm[14]_i_2 
        (.I0(g0_b12_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b8_n_0),
+        .I1(g0_b8_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .I4(\g_seed_lut.sh_r [1]),
         .I5(\rm[14]_i_3_n_0 ),
@@ -16379,20 +16384,20 @@ module softmax_recip
         .I4(g0_b6_n_0),
         .O(\rm[14]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[15]_i_1 
-       (.I0(in8[15]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[15]_i_2_n_0 ),
         .I2(\rm[16]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[15]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[15]),
         .O(\rm[15]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h00B8FFFF00B80000)) 
+    .INIT(64'h00ACFFFF00AC0000)) 
     \rm[15]_i_2 
        (.I0(g0_b13_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b9_n_0),
+        .I1(g0_b9_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .I4(\g_seed_lut.sh_r [1]),
         .I5(\rm[15]_i_3_n_0 ),
@@ -16407,115 +16412,115 @@ module softmax_recip
         .I4(g0_b7_n_0),
         .O(\rm[15]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[16]_i_1 
-       (.I0(in8[16]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[16]_i_2_n_0 ),
         .I2(\rm[17]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[16]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[16]),
         .O(\rm[16]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h00B8FFFF00B80000)) 
+    .INIT(64'h00ACFFFF00AC0000)) 
     \rm[16]_i_2 
        (.I0(g0_b14_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b10_n_0),
+        .I1(g0_b10_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .I4(\g_seed_lut.sh_r [1]),
         .I5(\rm[16]_i_3_n_0 ),
         .O(\rm[16]_i_2_n_0 ));
   LUT4 #(
-    .INIT(16'h00B8)) 
+    .INIT(16'h00AC)) 
     \rm[16]_i_3 
        (.I0(g0_b12_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b8_n_0),
+        .I1(g0_b8_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .O(\rm[16]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[17]_i_1 
-       (.I0(in8[17]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[17]_i_2_n_0 ),
         .I2(\rm[18]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[17]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[17]),
         .O(\rm[17]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h00B8FFFF00B80000)) 
+    .INIT(64'h00ACFFFF00AC0000)) 
     \rm[17]_i_2 
        (.I0(g0_b15_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b11_n_0),
+        .I1(g0_b11_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .I4(\g_seed_lut.sh_r [1]),
         .I5(\rm[17]_i_3_n_0 ),
         .O(\rm[17]_i_2_n_0 ));
   LUT4 #(
-    .INIT(16'h00B8)) 
+    .INIT(16'h00AC)) 
     \rm[17]_i_3 
        (.I0(g0_b13_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b9_n_0),
+        .I1(g0_b9_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
         .I3(\g_seed_lut.sh_r [3]),
         .O(\rm[17]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[18]_i_1 
-       (.I0(in8[18]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[18]_i_2_n_0 ),
         .I2(\rm[19]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[18]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[18]),
         .O(\rm[18]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h0000000030BB3088)) 
+    .INIT(64'h000000003030BB88)) 
     \rm[18]_i_2 
        (.I0(g0_b12_n_0),
         .I1(\g_seed_lut.sh_r [1]),
         .I2(g0_b14_n_0),
-        .I3(\g_seed_lut.sh_r [2]),
-        .I4(g0_b10_n_0),
+        .I3(g0_b10_n_0),
+        .I4(\g_seed_lut.sh_r [2]),
         .I5(\g_seed_lut.sh_r [3]),
         .O(\rm[18]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[19]_i_1 
-       (.I0(in8[19]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[19]_i_2_n_0 ),
         .I2(\rm[20]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[19]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[19]),
         .O(\rm[19]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'h0000000030BB3088)) 
+    .INIT(64'h000000003030BB88)) 
     \rm[19]_i_2 
        (.I0(g0_b13_n_0),
         .I1(\g_seed_lut.sh_r [1]),
         .I2(g0_b15_n_0),
-        .I3(\g_seed_lut.sh_r [2]),
-        .I4(g0_b11_n_0),
+        .I3(g0_b11_n_0),
+        .I4(\g_seed_lut.sh_r [2]),
         .I5(\g_seed_lut.sh_r [3]),
         .O(\rm[19]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[1]_i_1 
-       (.I0(in8[1]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[1]_i_2_n_0 ),
         .I2(\rm[2]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[1]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[1]),
         .O(\rm[1]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'hFFE200E2FFFFFFFF)) 
+    .INIT(64'hCFCFCFCFAFFFAF0F)) 
     \rm[1]_i_2 
-       (.I0(g0_b1_n_0),
-        .I1(\g_seed_lut.sh_r [2]),
-        .I2(g0_b5_n_0),
-        .I3(\g_seed_lut.sh_r [1]),
-        .I4(\rm[1]_i_3_n_0 ),
-        .I5(\g_seed_lut.sh_r [3]),
+       (.I0(g0_b5_n_0),
+        .I1(\rm[1]_i_3_n_0 ),
+        .I2(\g_seed_lut.sh_r [3]),
+        .I3(\g_seed_lut.sh_r [2]),
+        .I4(g0_b1_n_0),
+        .I5(\g_seed_lut.sh_r [1]),
         .O(\rm[1]_i_2_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16525,134 +16530,134 @@ module softmax_recip
         .I2(g0_b3_n_0),
         .O(\rm[1]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[20]_i_1 
-       (.I0(in8[20]),
-        .I1(st[1]),
-        .I2(\rm[21]_i_3_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[20]_i_2_n_0 ),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[20]_i_2_n_0 ),
+        .I2(\rm[21]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[20]),
         .O(\rm[20]_i_1_n_0 ));
   LUT5 #(
-    .INIT(32'h00000B08)) 
+    .INIT(32'h000B0008)) 
     \rm[20]_i_2 
        (.I0(g0_b14_n_0),
         .I1(\g_seed_lut.sh_r [1]),
         .I2(\g_seed_lut.sh_r [3]),
-        .I3(g0_b12_n_0),
-        .I4(\g_seed_lut.sh_r [2]),
+        .I3(\g_seed_lut.sh_r [2]),
+        .I4(g0_b12_n_0),
         .O(\rm[20]_i_2_n_0 ));
-  LUT5 #(
-    .INIT(32'hB8BBB888)) 
+  LUT6 #(
+    .INIT(64'hFFFF4E4400004E44)) 
     \rm[21]_i_1 
-       (.I0(in8[21]),
-        .I1(st[1]),
-        .I2(\rm[21]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[21]_i_3_n_0 ),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[21]_i_2_n_0 ),
+        .I2(\g_seed_lut.sh_r [1]),
+        .I3(\rm[22]_i_2_n_0 ),
+        .I4(st[1]),
+        .I5(in8[21]),
         .O(\rm[21]_i_1_n_0 ));
-  LUT4 #(
-    .INIT(16'h0004)) 
-    \rm[21]_i_2 
-       (.I0(\g_seed_lut.sh_r [2]),
-        .I1(g0_b14_n_0),
-        .I2(\g_seed_lut.sh_r [3]),
-        .I3(\g_seed_lut.sh_r [1]),
-        .O(\rm[21]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'h00000B08)) 
-    \rm[21]_i_3 
+    .INIT(32'h000B0008)) 
+    \rm[21]_i_2 
        (.I0(g0_b15_n_0),
         .I1(\g_seed_lut.sh_r [1]),
         .I2(\g_seed_lut.sh_r [3]),
-        .I3(g0_b13_n_0),
-        .I4(\g_seed_lut.sh_r [2]),
-        .O(\rm[21]_i_3_n_0 ));
-  LUT3 #(
-    .INIT(8'hB8)) 
-    \rm[22]_i_1 
-       (.I0(in8[22]),
-        .I1(st[1]),
-        .I2(\rm[22]_i_2_n_0 ),
-        .O(\rm[22]_i_1_n_0 ));
+        .I3(\g_seed_lut.sh_r [2]),
+        .I4(g0_b13_n_0),
+        .O(\rm[21]_i_2_n_0 ));
   LUT6 #(
-    .INIT(64'h0000000000000B08)) 
-    \rm[22]_i_2 
-       (.I0(g0_b15_n_0),
+    .INIT(64'hFFFF541000005410)) 
+    \rm[22]_i_1 
+       (.I0(\g_seed_lut.sh_r [1]),
         .I1(\g_seed_lut.sh_r [0]),
-        .I2(\g_seed_lut.sh_r [2]),
-        .I3(g0_b14_n_0),
-        .I4(\g_seed_lut.sh_r [3]),
-        .I5(\g_seed_lut.sh_r [1]),
+        .I2(\rm[22]_i_2_n_0 ),
+        .I3(\rm[22]_i_3_n_0 ),
+        .I4(st[1]),
+        .I5(in8[22]),
+        .O(\rm[22]_i_1_n_0 ));
+  LUT3 #(
+    .INIT(8'h10)) 
+    \rm[22]_i_2 
+       (.I0(\g_seed_lut.sh_r [3]),
+        .I1(\g_seed_lut.sh_r [2]),
+        .I2(g0_b14_n_0),
         .O(\rm[22]_i_2_n_0 ));
+  LUT3 #(
+    .INIT(8'h10)) 
+    \rm[22]_i_3 
+       (.I0(\g_seed_lut.sh_r [3]),
+        .I1(\g_seed_lut.sh_r [2]),
+        .I2(g0_b15_n_0),
+        .O(\rm[22]_i_3_n_0 ));
   LUT2 #(
     .INIT(4'h2)) 
     \rm[23]_i_1 
        (.I0(st[0]),
         .I1(st[2]),
         .O(\rm[23]_i_1_n_0 ));
-  LUT4 #(
-    .INIT(16'h88B8)) 
+  LUT6 #(
+    .INIT(64'hAA00AA00AA00AAC0)) 
     \rm[23]_i_2 
        (.I0(in8[23]),
-        .I1(st[1]),
-        .I2(\rm[23]_i_3_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
+        .I1(\rm[23]_i_3_n_0 ),
+        .I2(g0_b15_n_0),
+        .I3(st[1]),
+        .I4(\g_seed_lut.sh_r [0]),
+        .I5(\g_seed_lut.sh_r [1]),
         .O(\rm[23]_i_2_n_0 ));
-  LUT4 #(
-    .INIT(16'h0004)) 
+  LUT2 #(
+    .INIT(4'h1)) 
     \rm[23]_i_3 
        (.I0(\g_seed_lut.sh_r [2]),
-        .I1(g0_b15_n_0),
-        .I2(\g_seed_lut.sh_r [3]),
-        .I3(\g_seed_lut.sh_r [1]),
+        .I1(\g_seed_lut.sh_r [3]),
         .O(\rm[23]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hCCCCF0AA)) 
     \rm[2]_i_1 
-       (.I0(in8[2]),
-        .I1(st[1]),
+       (.I0(\rm[2]_i_2_n_0 ),
+        .I1(in8[2]),
         .I2(\rm[3]_i_2_n_0 ),
         .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[2]_i_2_n_0 ),
+        .I4(st[1]),
         .O(\rm[2]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'hBBB888B8BBBBBBBB)) 
+    .INIT(64'hBBBBBB8B8B8BBB8B)) 
     \rm[2]_i_2 
        (.I0(\rm[4]_i_3_n_0 ),
         .I1(\g_seed_lut.sh_r [1]),
-        .I2(g0_b2_n_0),
-        .I3(\g_seed_lut.sh_r [2]),
-        .I4(g0_b6_n_0),
-        .I5(\g_seed_lut.sh_r [3]),
+        .I2(\g_seed_lut.sh_r [3]),
+        .I3(g0_b2_n_0),
+        .I4(\g_seed_lut.sh_r [2]),
+        .I5(g0_b6_n_0),
         .O(\rm[2]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[3]_i_1 
-       (.I0(in8[3]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[3]_i_2_n_0 ),
         .I2(\rm[4]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[3]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[3]),
         .O(\rm[3]_i_1_n_0 ));
   LUT6 #(
-    .INIT(64'hBBB888B8BBBBBBBB)) 
+    .INIT(64'hFFFFFD5D0000FD5D)) 
     \rm[3]_i_2 
-       (.I0(\rm[5]_i_3_n_0 ),
-        .I1(\g_seed_lut.sh_r [1]),
-        .I2(g0_b3_n_0),
-        .I3(\g_seed_lut.sh_r [2]),
-        .I4(g0_b7_n_0),
-        .I5(\g_seed_lut.sh_r [3]),
+       (.I0(\g_seed_lut.sh_r [3]),
+        .I1(g0_b3_n_0),
+        .I2(\g_seed_lut.sh_r [2]),
+        .I3(g0_b7_n_0),
+        .I4(\g_seed_lut.sh_r [1]),
+        .I5(\rm[5]_i_3_n_0 ),
         .O(\rm[3]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[4]_i_1 
-       (.I0(in8[4]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[4]_i_2_n_0 ),
         .I2(\rm[5]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[4]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[4]),
         .O(\rm[4]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16671,13 +16676,13 @@ module softmax_recip
         .I4(\g_seed_lut.sh_r [3]),
         .O(\rm[4]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[5]_i_1 
-       (.I0(in8[5]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[5]_i_2_n_0 ),
         .I2(\rm[6]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[5]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[5]),
         .O(\rm[5]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16687,22 +16692,22 @@ module softmax_recip
         .I2(\rm[5]_i_3_n_0 ),
         .O(\rm[5]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hAFA0CFCF)) 
+    .INIT(32'hE2FFE233)) 
     \rm[5]_i_3 
-       (.I0(g0_b9_n_0),
-        .I1(g0_b1_n_0),
-        .I2(\g_seed_lut.sh_r [2]),
-        .I3(g0_b5_n_0),
-        .I4(\g_seed_lut.sh_r [3]),
+       (.I0(g0_b5_n_0),
+        .I1(\g_seed_lut.sh_r [2]),
+        .I2(g0_b9_n_0),
+        .I3(\g_seed_lut.sh_r [3]),
+        .I4(g0_b1_n_0),
         .O(\rm[5]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[6]_i_1 
-       (.I0(in8[6]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[6]_i_2_n_0 ),
         .I2(\rm[7]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[6]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[6]),
         .O(\rm[6]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16712,22 +16717,22 @@ module softmax_recip
         .I2(\rm[6]_i_3_n_0 ),
         .O(\rm[6]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hAFA0CFCF)) 
+    .INIT(32'hE2FFE233)) 
     \rm[6]_i_3 
-       (.I0(g0_b10_n_0),
-        .I1(g0_b2_n_0),
-        .I2(\g_seed_lut.sh_r [2]),
-        .I3(g0_b6_n_0),
-        .I4(\g_seed_lut.sh_r [3]),
+       (.I0(g0_b6_n_0),
+        .I1(\g_seed_lut.sh_r [2]),
+        .I2(g0_b10_n_0),
+        .I3(\g_seed_lut.sh_r [3]),
+        .I4(g0_b2_n_0),
         .O(\rm[6]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[7]_i_1 
-       (.I0(in8[7]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[7]_i_2_n_0 ),
         .I2(\rm[8]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[7]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[7]),
         .O(\rm[7]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16737,22 +16742,22 @@ module softmax_recip
         .I2(\rm[7]_i_3_n_0 ),
         .O(\rm[7]_i_2_n_0 ));
   LUT5 #(
-    .INIT(32'hAFA0CFCF)) 
+    .INIT(32'hE2FFE233)) 
     \rm[7]_i_3 
-       (.I0(g0_b11_n_0),
-        .I1(g0_b3_n_0),
-        .I2(\g_seed_lut.sh_r [2]),
-        .I3(g0_b7_n_0),
-        .I4(\g_seed_lut.sh_r [3]),
+       (.I0(g0_b7_n_0),
+        .I1(\g_seed_lut.sh_r [2]),
+        .I2(g0_b11_n_0),
+        .I3(\g_seed_lut.sh_r [3]),
+        .I4(g0_b3_n_0),
         .O(\rm[7]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[8]_i_1 
-       (.I0(in8[8]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[8]_i_2_n_0 ),
         .I2(\rm[9]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[8]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[8]),
         .O(\rm[8]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16772,13 +16777,13 @@ module softmax_recip
         .I5(g0_b0_n_0),
         .O(\rm[8]_i_3_n_0 ));
   LUT5 #(
-    .INIT(32'hB8BBB888)) 
+    .INIT(32'hFFE400E4)) 
     \rm[9]_i_1 
-       (.I0(in8[9]),
-        .I1(st[1]),
+       (.I0(\g_seed_lut.sh_r [0]),
+        .I1(\rm[9]_i_2_n_0 ),
         .I2(\rm[10]_i_2_n_0 ),
-        .I3(\g_seed_lut.sh_r [0]),
-        .I4(\rm[9]_i_2_n_0 ),
+        .I3(st[1]),
+        .I4(in8[9]),
         .O(\rm[9]_i_1_n_0 ));
   LUT3 #(
     .INIT(8'hB8)) 
@@ -16970,17 +16975,17 @@ module softmax_recip
     \s_q[24]_i_1 
        (.I0(guard),
         .I1(st[0]),
-        .I2(st[1]),
+        .I2(st[2]),
         .I3(Q[2]),
-        .I4(st[2]),
+        .I4(st[1]),
         .O(\s_q[24]_i_1_n_0 ));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[0] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[0]_0 ),
+        .D(\s_q_reg[16]_0 [0]),
         .Q(\s_q_reg_n_0_[0] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[10] 
        (.C(clk),
@@ -17027,7 +17032,7 @@ module softmax_recip
   FDRE \s_q_reg[16] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[16]_0 ),
+        .D(\s_q_reg[16]_0 [10]),
         .Q(\s_q_reg_n_0_[16] ),
         .R(1'b0));
   (* direct_reset = "no" *) 
@@ -17055,9 +17060,9 @@ module softmax_recip
   FDRE \s_q_reg[1] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[1]_0 ),
+        .D(\s_q_reg[16]_0 [1]),
         .Q(\s_q_reg_n_0_[1] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[20] 
        (.C(clk),
@@ -17090,71 +17095,71 @@ module softmax_recip
   FDRE \s_q_reg[24] 
        (.C(clk),
         .CE(s_q),
-        .D(D[3]),
+        .D(\g_seed_lut.sh_r_reg[3]_0 [3]),
         .Q(\s_q_reg_n_0_[24] ),
         .R(\s_q[24]_i_1_n_0 ));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[2] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[2]_0 ),
+        .D(\s_q_reg[16]_0 [2]),
         .Q(\s_q_reg_n_0_[2] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[3] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[3]_0 ),
+        .D(\s_q_reg[16]_0 [3]),
         .Q(\s_q_reg_n_0_[3] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[4] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[4]_0 ),
+        .D(\s_q_reg[16]_0 [4]),
         .Q(\s_q_reg_n_0_[4] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[5] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[5]_0 ),
+        .D(\s_q_reg[16]_0 [5]),
         .Q(\s_q_reg_n_0_[5] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[6] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[6]_0 ),
+        .D(\s_q_reg[16]_0 [6]),
         .Q(\s_q_reg_n_0_[6] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[7] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[7]_0 ),
+        .D(\s_q_reg[16]_0 [7]),
         .Q(\s_q_reg_n_0_[7] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[8] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[8]_0 ),
+        .D(\s_q_reg[16]_0 [8]),
         .Q(\s_q_reg_n_0_[8] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   (* direct_reset = "no" *) 
   FDRE \s_q_reg[9] 
        (.C(clk),
         .CE(s_q),
-        .D(\s_q_reg[9]_0 ),
+        .D(\s_q_reg[16]_0 [9]),
         .Q(\s_q_reg_n_0_[9] ),
-        .R(\s_q[24]_i_1_n_0 ));
+        .R(1'b0));
   LUT6 #(
-    .INIT(64'hAAAAAAAA510051AA)) 
+    .INIT(64'hAAAAAAAA450045AA)) 
     \wcnt[0]_i_1 
        (.I0(\wcnt_reg_n_0_[0] ),
-        .I1(\wcnt_reg_n_0_[2] ),
-        .I2(\wcnt_reg_n_0_[1] ),
+        .I1(\wcnt_reg_n_0_[1] ),
+        .I2(\wcnt_reg_n_0_[2] ),
         .I3(st[1]),
         .I4(st[0]),
         .I5(st[2]),
@@ -17202,7 +17207,7 @@ module softmax_requant
    (vld_o_reg_0,
     wr_data,
     sat_reg_0,
-    start_0,
+    sat_reg_1,
     last_o_reg_0,
     SS,
     clk,
@@ -17215,12 +17220,13 @@ module softmax_requant
     start,
     Q,
     err_sat_reg,
+    err_sat_reg_0,
     err_sat,
     D);
   output [0:0]vld_o_reg_0;
   output [8:0]wr_data;
   output sat_reg_0;
-  output start_0;
+  output sat_reg_1;
   input last_o_reg_0;
   input [0:0]SS;
   input clk;
@@ -17233,6 +17239,7 @@ module softmax_requant
   input start;
   input [0:0]Q;
   input err_sat_reg;
+  input err_sat_reg_0;
   input err_sat;
   input [7:0]D;
 
@@ -17243,6 +17250,7 @@ module softmax_requant
   wire clk;
   wire err_sat;
   wire err_sat_reg;
+  wire err_sat_reg_0;
   wire last_o0;
   wire last_o_reg_0;
   wire [0:0]ml;
@@ -17252,20 +17260,21 @@ module softmax_requant
   wire \sat_cnt_reg[15]_1 ;
   wire \sat_cnt_reg[15]_2 ;
   wire sat_reg_0;
+  wire sat_reg_1;
   wire start;
-  wire start_0;
   wire [0:0]vld_o_reg_0;
   wire [8:0]wr_data;
 
-  LUT5 #(
-    .INIT(32'hF777F400)) 
+  LUT6 #(
+    .INIT(64'hBF3FBFBFAA20AAAA)) 
     err_sat_i_1
-       (.I0(start),
-        .I1(Q),
-        .I2(err_sat_reg),
-        .I3(rq_sat),
-        .I4(err_sat),
-        .O(start_0));
+       (.I0(rq_sat),
+        .I1(start),
+        .I2(Q),
+        .I3(err_sat_reg),
+        .I4(err_sat_reg_0),
+        .I5(err_sat),
+        .O(sat_reg_1));
   LUT2 #(
     .INIT(4'h8)) 
     last_o_i_1__0
@@ -17327,7 +17336,7 @@ module softmax_requant
         .Q(wr_data[7]),
         .S(SS));
   LUT5 #(
-    .INIT(32'hAAAAA8AA)) 
+    .INIT(32'h2AAAAAAA)) 
     \sat_cnt[15]_i_1 
        (.I0(rq_sat),
         .I1(\sat_cnt_reg[15] ),
@@ -17353,7 +17362,6 @@ module softmax_sub_clamp
    (sc_vld,
     sc_zero,
     CO,
-    O,
     vld_i00_out,
     last_a0,
     \mode_full_q_reg[0] ,
@@ -17369,20 +17377,20 @@ module softmax_sub_clamp
     last_o_reg_0,
     clk,
     zero_reg_1,
-    \u_reg[11]_0 ,
     \u_reg[8]_0 ,
     DI,
-    \u_reg[11]_1 ,
-    l1,
+    \u_reg[11]_0 ,
     vld_a_reg,
     v1,
+    l1,
+    zero_reg_2,
+    any_valid,
     zero_a,
     \t_a_reg[5] ,
     \n_reg[12]_2 );
   output sc_vld;
   output sc_zero;
   output [0:0]CO;
-  output [0:0]O;
   output vld_i00_out;
   output last_a0;
   output [0:0]\mode_full_q_reg[0] ;
@@ -17397,14 +17405,15 @@ module softmax_sub_clamp
   output [0:0]\n_reg[12]_1 ;
   input last_o_reg_0;
   input clk;
-  input zero_reg_1;
-  input [6:0]\u_reg[11]_0 ;
+  input [7:0]zero_reg_1;
   input [3:0]\u_reg[8]_0 ;
   input [0:0]DI;
-  input [3:0]\u_reg[11]_1 ;
-  input l1;
+  input [3:0]\u_reg[11]_0 ;
   input [1:0]vld_a_reg;
   input v1;
+  input l1;
+  input [0:0]zero_reg_2;
+  input any_valid;
   input zero_a;
   input [1:0]\t_a_reg[5] ;
   input [7:0]\n_reg[12]_2 ;
@@ -17413,7 +17422,7 @@ module softmax_sub_clamp
   wire [3:0]D;
   wire [0:0]DI;
   wire [0:0]E;
-  wire [0:0]O;
+  wire any_valid;
   wire clk;
   wire [6:0]\h_q_reg[1] ;
   wire \idx_a[0]_i_2_n_0 ;
@@ -17455,6 +17464,7 @@ module softmax_sub_clamp
   wire \rem_1_reg[7]_i_2_n_4 ;
   wire \rem_1_reg[7]_i_2_n_5 ;
   wire \rem_1_reg[7]_i_2_n_6 ;
+  wire s_carry__0_n_4;
   wire s_carry__0_n_5;
   wire s_carry__0_n_6;
   wire s_carry__0_n_7;
@@ -17470,8 +17480,7 @@ module softmax_sub_clamp
   wire sc_zero;
   wire [1:0]\t_a_reg[5] ;
   wire u0;
-  wire [6:0]\u_reg[11]_0 ;
-  wire [3:0]\u_reg[11]_1 ;
+  wire [3:0]\u_reg[11]_0 ;
   wire [3:0]\u_reg[8]_0 ;
   wire v1;
   wire [1:0]vld_a_reg;
@@ -17480,8 +17489,10 @@ module softmax_sub_clamp
   wire vld_i03_out;
   wire \z_1[1]_i_2_n_0 ;
   wire zero_a;
+  wire zero_i_1_n_0;
   wire zero_reg_0;
-  wire zero_reg_1;
+  wire [7:0]zero_reg_1;
+  wire [0:0]zero_reg_2;
   wire [2:0]\NLW_rem_1_reg[10]_i_3_CO_UNCONNECTED ;
   wire [2:0]\NLW_rem_1_reg[10]_i_4_CO_UNCONNECTED ;
   wire [3:3]\NLW_rem_1_reg[10]_i_4_O_UNCONNECTED ;
@@ -17597,7 +17608,7 @@ module softmax_sub_clamp
         .I2(sc_u[12]),
         .I3(\t_a_reg[5] [0]),
         .O(\h_q_reg[1] [6]));
-  (* SOFT_HLUTNM = "soft_lutpair46" *) 
+  (* SOFT_HLUTNM = "soft_lutpair47" *) 
   LUT4 #(
     .INIT(16'h2000)) 
     \last_7_reg_srl7___g_exp.u_exp_g_iexp.u_iexp_last_7_reg_r_i_1 
@@ -17614,13 +17625,13 @@ module softmax_sub_clamp
         .I2(vld_a_reg[1]),
         .I3(sc_vld),
         .O(last_a0));
-  (* SOFT_HLUTNM = "soft_lutpair50" *) 
+  (* SOFT_HLUTNM = "soft_lutpair51" *) 
   LUT3 #(
-    .INIT(8'h20)) 
+    .INIT(8'h40)) 
     last_o_i_1
-       (.I0(l1),
-        .I1(vld_a_reg[1]),
-        .I2(v1),
+       (.I0(vld_a_reg[1]),
+        .I1(v1),
+        .I2(l1),
         .O(last_o0));
   FDRE last_o_reg
        (.C(clk),
@@ -17834,7 +17845,7 @@ module softmax_sub_clamp
        (.CI(1'b0),
         .CO({s_carry_n_0,NLW_s_carry_CO_UNCONNECTED[2:0]}),
         .CYINIT(1'b1),
-        .DI(\u_reg[11]_0 [3:0]),
+        .DI(zero_reg_1[3:0]),
         .O({s_carry_n_4,s_carry_n_5,s_carry_n_6,s_carry_n_7}),
         .S(\u_reg[8]_0 ));
   (* OPT_MODIFIED = "SWEEP" *) 
@@ -17842,10 +17853,10 @@ module softmax_sub_clamp
        (.CI(s_carry_n_0),
         .CO({CO,NLW_s_carry__0_CO_UNCONNECTED[2:0]}),
         .CYINIT(1'b0),
-        .DI({DI,\u_reg[11]_0 [6:4]}),
-        .O({O,s_carry__0_n_5,s_carry__0_n_6,s_carry__0_n_7}),
-        .S(\u_reg[11]_1 ));
-  (* SOFT_HLUTNM = "soft_lutpair48" *) 
+        .DI({DI,zero_reg_1[6:4]}),
+        .O({s_carry__0_n_4,s_carry__0_n_5,s_carry__0_n_6,s_carry__0_n_7}),
+        .S(\u_reg[11]_0 ));
+  (* SOFT_HLUTNM = "soft_lutpair49" *) 
   LUT4 #(
     .INIT(16'h8870)) 
     \t_a[5]_i_1 
@@ -17854,7 +17865,7 @@ module softmax_sub_clamp
         .I2(sc_u[5]),
         .I3(sc_u[12]),
         .O(D[0]));
-  (* SOFT_HLUTNM = "soft_lutpair49" *) 
+  (* SOFT_HLUTNM = "soft_lutpair50" *) 
   LUT4 #(
     .INIT(16'h4430)) 
     \t_a[6]_i_1 
@@ -17863,7 +17874,7 @@ module softmax_sub_clamp
         .I2(sc_u[6]),
         .I3(sc_u[12]),
         .O(D[1]));
-  (* SOFT_HLUTNM = "soft_lutpair48" *) 
+  (* SOFT_HLUTNM = "soft_lutpair49" *) 
   LUT4 #(
     .INIT(16'h0098)) 
     \t_a[7]_i_1 
@@ -17880,7 +17891,7 @@ module softmax_sub_clamp
         .I2(sc_vld),
         .I3(sc_zero),
         .O(\mode_full_q_reg[0] ));
-  (* SOFT_HLUTNM = "soft_lutpair49" *) 
+  (* SOFT_HLUTNM = "soft_lutpair50" *) 
   LUT3 #(
     .INIT(8'h04)) 
     \t_a[8]_i_2 
@@ -17888,10 +17899,11 @@ module softmax_sub_clamp
         .I1(sc_u[12]),
         .I2(\t_a_reg[5] [0]),
         .O(D[3]));
+  (* SOFT_HLUTNM = "soft_lutpair46" *) 
   LUT1 #(
     .INIT(2'h1)) 
     \u[12]_i_1 
-       (.I0(O),
+       (.I0(s_carry__0_n_4),
         .O(u0));
   FDRE \u_reg[10] 
        (.C(clk),
@@ -17941,7 +17953,7 @@ module softmax_sub_clamp
         .D(s_carry__0_n_7),
         .Q(sc_u[9]),
         .R(1'b0));
-  (* SOFT_HLUTNM = "soft_lutpair46" *) 
+  (* SOFT_HLUTNM = "soft_lutpair47" *) 
   LUT3 #(
     .INIT(8'h20)) 
     vld_1_i_1
@@ -17949,7 +17961,7 @@ module softmax_sub_clamp
         .I1(vld_a_reg[1]),
         .I2(vld_a_reg[0]),
         .O(vld_i00_out));
-  (* SOFT_HLUTNM = "soft_lutpair50" *) 
+  (* SOFT_HLUTNM = "soft_lutpair51" *) 
   LUT3 #(
     .INIT(8'h8A)) 
     vld_a_i_1
@@ -17982,6 +17994,7 @@ module softmax_sub_clamp
         .DI({1'b0,1'b0,sc_n[12],1'b0}),
         .O(\NLW_z_1_reg[1]_i_1_O_UNCONNECTED [3:0]),
         .S({1'b0,1'b0,\z_1[1]_i_2_n_0 ,sc_n[11]}));
+  (* \PinAttr:I4:HOLD_DETOUR  = "193" *) 
   LUT5 #(
     .INIT(32'hBFBB8088)) 
     zero_a_i_1
@@ -17991,24 +18004,34 @@ module softmax_sub_clamp
         .I3(vld_a_reg[0]),
         .I4(zero_a),
         .O(zero_reg_0));
+  (* SOFT_HLUTNM = "soft_lutpair46" *) 
+  LUT4 #(
+    .INIT(16'h1FFF)) 
+    zero_i_1
+       (.I0(s_carry__0_n_4),
+        .I1(zero_reg_2),
+        .I2(zero_reg_1[7]),
+        .I3(any_valid),
+        .O(zero_i_1_n_0));
   FDRE zero_reg
        (.C(clk),
         .CE(vld_i01_out),
-        .D(zero_reg_1),
+        .D(zero_i_1_n_0),
         .Q(sc_zero),
         .R(1'b0));
 endmodule
 
-(* ECO_CHECKSUM = "df52c5d5" *) (* EN_ANY_ON = "1'b1" *) (* EN_DIRECT_LUT = "1" *) 
+(* ECO_CHECKSUM = "41321fa9" *) (* EN_ANY_ON = "1'b1" *) (* EN_DIRECT_LUT = "1" *) 
 (* EN_DLUT = "1'b1" *) (* EN_EXP_UNIT = "1'b1" *) (* EN_IEXP = "1'b1" *) 
 (* EN_MASK = "1" *) (* EN_ONLINE = "2" *) (* EN_ON_B2 = "1'b0" *) 
-(* EN_ON_NAT = "1'b1" *) (* EN_PLA = "1'b1" *) (* FIFO_AW = "5" *) 
-(* FIX_H = "-1" *) (* FIX_H_V = "2'b01" *) (* FIX_MODE = "-1" *) 
-(* FIX_MODE_V = "2'b00" *) (* IB_DW = "9" *) (* IN_BUF_STYLE = "distributed" *) 
-(* LM = "4" *) (* POWER_OPT_BRAM_CDC = "0" *) (* POWER_OPT_BRAM_SR_ADDR = "0" *) 
-(* POWER_OPT_LOOPED_NET_PERCENTAGE = "0" *) (* S_EXP = "3'b011" *) (* S_IDLE = "3'b000" *) 
-(* S_LOAD = "3'b001" *) (* S_MAX = "3'b010" *) (* S_OUT = "3'b110" *) 
-(* S_RECIP = "3'b101" *) (* S_SUM = "3'b100" *) (* USE_SEED_LUT = "1" *) 
+(* EN_ON_NAT = "1'b1" *) (* EN_PLA = "1'b1" *) (* EN_TOP1 = "0" *) 
+(* FIFO_AW = "5" *) (* FIX_H = "-1" *) (* FIX_H_V = "2'b01" *) 
+(* FIX_MODE = "-1" *) (* FIX_MODE_V = "2'b00" *) (* IB_DW = "9" *) 
+(* IN_BUF_STYLE = "distributed" *) (* LM = "4" *) (* POWER_OPT_BRAM_CDC = "0" *) 
+(* POWER_OPT_BRAM_SR_ADDR = "0" *) (* POWER_OPT_LOOPED_NET_PERCENTAGE = "0" *) (* S_EXP = "3'b011" *) 
+(* S_IDLE = "3'b000" *) (* S_LOAD = "3'b001" *) (* S_MAX = "3'b010" *) 
+(* S_OUT = "3'b110" *) (* S_RECIP = "3'b101" *) (* S_SUM = "3'b100" *) 
+(* USE_SEED_LUT = "1" *) 
 (* NotValidForBitStream *)
 module softmax_top
    (clk,
@@ -18058,7 +18081,7 @@ module softmax_top
   wire \FSM_onehot_state[4]_i_1_n_0 ;
   wire \FSM_onehot_state_reg_n_0_[4] ;
   wire acc;
-  wire acc0;
+  wire [16:0]acc_p;
   wire [24:0]acc_reg;
   wire [24:24]acc_sel;
   wire any_valid;
@@ -18080,6 +18103,7 @@ module softmax_top
   wire done;
   wire err_sat;
   wire err_sat_i_2_n_0;
+  wire err_sat_i_3_n_0;
   wire err_tlast;
   wire err_tlast_i_1_n_0;
   wire \g_exp.u_exp_n_0 ;
@@ -18105,26 +18129,15 @@ module softmax_top
   wire \g_exp.u_exp_n_27 ;
   wire \g_exp.u_exp_n_28 ;
   wire \g_exp.u_exp_n_3 ;
+  wire \g_exp.u_exp_n_31 ;
   wire \g_exp.u_exp_n_32 ;
-  wire \g_exp.u_exp_n_33 ;
   wire \g_exp.u_exp_n_4 ;
   wire \g_exp.u_exp_n_5 ;
   wire \g_exp.u_exp_n_6 ;
   wire \g_exp.u_exp_n_7 ;
   wire \g_exp.u_exp_n_8 ;
   wire \g_exp.u_exp_n_9 ;
-  wire \g_online_nat.u_on_nat_n_12 ;
-  wire \g_online_nat.u_on_nat_n_13 ;
-  wire \g_online_nat.u_on_nat_n_14 ;
-  wire \g_online_nat.u_on_nat_n_15 ;
-  wire \g_online_nat.u_on_nat_n_16 ;
   wire \g_online_nat.u_on_nat_n_17 ;
-  wire \g_online_nat.u_on_nat_n_18 ;
-  wire \g_online_nat.u_on_nat_n_19 ;
-  wire \g_online_nat.u_on_nat_n_20 ;
-  wire \g_online_nat.u_on_nat_n_21 ;
-  wire \g_online_nat.u_on_nat_n_22 ;
-  wire \g_online_nat.u_on_nat_n_24 ;
   wire \g_online_nat.u_on_nat_n_25 ;
   wire \g_online_nat.u_on_nat_n_26 ;
   wire \g_online_nat.u_on_nat_n_27 ;
@@ -18137,12 +18150,10 @@ module softmax_top
   wire \g_online_nat.u_on_nat_n_34 ;
   wire \g_online_nat.u_on_nat_n_35 ;
   wire \g_online_nat.u_on_nat_n_36 ;
-  wire \g_online_nat.u_on_nat_n_38 ;
-  wire \g_online_nat.u_on_nat_n_39 ;
   (* MAX_FANOUT = "8" *) (* RTL_MAX_FANOUT = "found" *) wire \g_online_nat.u_on_nat_n_4 ;
   wire \g_online_nat.u_on_nat_n_40 ;
-  wire \g_online_nat.u_on_nat_n_5 ;
   wire [5:0]\g_seed_lut.idx_c ;
+  wire [2:0]\g_seed_lut.sh_c ;
   (* MAX_FANOUT = "12" *) (* RTL_MAX_FANOUT = "found" *) wire guard;
   wire [1:0]h_q;
   wire [24:1]in6;
@@ -18168,20 +18179,15 @@ module softmax_top
   wire \mv_reg[1]_srl2___g_exp.u_exp_g_iexp.u_iexp_last_2_reg_r_n_0 ;
   wire \mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r_n_0 ;
   wire n_last;
-  wire [2:2]n_last_c;
+  wire [7:0]n_last_c;
   wire [7:0]n_last_cfg;
-  wire \n_last_cfg[0]_i_1_n_0 ;
-  wire \n_last_cfg[1]_i_1_n_0 ;
-  wire \n_last_cfg[3]_i_1_n_0 ;
-  wire \n_last_cfg[4]_i_1_n_0 ;
-  wire \n_last_cfg[5]_i_1_n_0 ;
+  wire \n_last_cfg[1]_i_2_n_0 ;
+  wire \n_last_cfg[4]_i_2_n_0 ;
   wire \n_last_cfg[5]_i_2_n_0 ;
-  wire \n_last_cfg[6]_i_1_n_0 ;
-  wire \n_last_cfg[7]_i_1_n_0 ;
+  wire \n_last_cfg[6]_i_2_n_0 ;
+  wire \n_last_cfg[6]_i_3_n_0 ;
+  wire \n_last_cfg[6]_i_4_n_0 ;
   wire \n_last_cfg[7]_i_2_n_0 ;
-  wire \n_last_cfg[7]_i_3_n_0 ;
-  wire \n_last_cfg[7]_i_4_n_0 ;
-  wire \n_last_cfg[7]_i_5_n_0 ;
   wire \n_last_reg_n_0_[0] ;
   wire \n_last_reg_n_0_[1] ;
   wire \n_last_reg_n_0_[2] ;
@@ -18200,26 +18206,14 @@ module softmax_top
   wire p_12_in;
   wire [0:0]p_2_out;
   wire [7:0]raddr;
-  wire rd_cnt0;
-  wire \rd_cnt[0]_i_1_n_0 ;
-  wire \rd_cnt[1]_i_1_n_0 ;
-  wire \rd_cnt[2]_i_1_n_0 ;
-  wire \rd_cnt[3]_i_1_n_0 ;
-  wire \rd_cnt[4]_i_1_n_0 ;
-  wire \rd_cnt[5]_i_1_n_0 ;
-  wire \rd_cnt[6]_i_1_n_0 ;
-  wire \rd_cnt[7]_i_2_n_0 ;
+  wire rd_cnt;
+  wire [7:0]rd_cnt0__0;
   wire \rd_cnt[7]_i_3_n_0 ;
-  wire rd_is_last;
   wire rd_is_last_i_10_n_0;
-  wire rd_is_last_i_11_n_0;
-  wire rd_is_last_i_2_n_0;
-  wire rd_is_last_i_3_n_0;
-  wire rd_is_last_i_4_n_0;
-  wire rd_is_last_i_6_n_0;
+  wire rd_is_last_i_5_n_0;
   wire rd_is_last_i_7_n_0;
-  wire rd_is_last_i_8_n_0;
   wire rd_is_last_i_9_n_0;
+  wire rd_is_last_reg_n_0;
   wire [24:0]recip_b;
   wire recip_start;
   wire [23:0]rm;
@@ -18259,16 +18253,16 @@ module softmax_top
   wire st_out;
   wire start;
   wire u_fifo_n_1;
+  wire u_fifo_n_11;
+  wire u_fifo_n_12;
+  wire u_fifo_n_13;
+  wire u_fifo_n_14;
+  wire u_fifo_n_15;
+  wire u_fifo_n_16;
   wire u_fifo_n_17;
   wire u_fifo_n_18;
-  wire u_fifo_n_2;
-  wire u_fifo_n_3;
-  wire u_fifo_n_4;
-  wire u_fifo_n_5;
-  wire u_fifo_n_6;
-  wire u_fifo_n_7;
   wire u_in_buf_n_0;
-  wire u_in_buf_n_10;
+  wire u_in_buf_n_1;
   wire u_in_buf_n_13;
   wire u_in_buf_n_14;
   wire u_in_buf_n_16;
@@ -18322,16 +18316,16 @@ module softmax_top
   wire [2:0]\NLW_sat_cnt_reg[3]_i_1_CO_UNCONNECTED ;
   wire [2:0]\NLW_sat_cnt_reg[7]_i_1_CO_UNCONNECTED ;
 
-  (* SOFT_HLUTNM = "soft_lutpair102" *) 
+  (* SOFT_HLUTNM = "soft_lutpair101" *) 
   LUT4 #(
-    .INIT(16'hEAAA)) 
+    .INIT(16'hFF80)) 
     \FSM_onehot_state[3]_i_1 
-       (.I0(\FSM_onehot_state_reg_n_0_[4] ),
-        .I1(mode_full_q[1]),
-        .I2(mode_full_q[0]),
-        .I3(acc),
+       (.I0(mode_full_q[1]),
+        .I1(mode_full_q[0]),
+        .I2(acc),
+        .I3(\FSM_onehot_state_reg_n_0_[4] ),
         .O(\FSM_onehot_state[3]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair102" *) 
+  (* SOFT_HLUTNM = "soft_lutpair101" *) 
   LUT3 #(
     .INIT(8'h2A)) 
     \FSM_onehot_state[4]_i_1 
@@ -18344,7 +18338,7 @@ module softmax_top
     .INIT(1'b1)) 
     \FSM_onehot_state_reg[0] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(st_out),
         .Q(p_0_in2_in),
         .S(\g_exp.u_exp_n_0 ));
@@ -18353,7 +18347,7 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[1] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(p_0_in1_in),
         .Q(st_out),
         .R(\g_exp.u_exp_n_0 ));
@@ -18362,7 +18356,7 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[2] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(recip_start),
         .Q(p_0_in1_in),
         .R(\g_exp.u_exp_n_0 ));
@@ -18371,7 +18365,7 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[3] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(\FSM_onehot_state[3]_i_1_n_0 ),
         .Q(recip_start),
         .R(\g_exp.u_exp_n_0 ));
@@ -18380,7 +18374,7 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[4] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(\FSM_onehot_state[4]_i_1_n_0 ),
         .Q(\FSM_onehot_state_reg_n_0_[4] ),
         .R(\g_exp.u_exp_n_0 ));
@@ -18389,7 +18383,7 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[5] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(s_axis_tready),
         .Q(acc),
         .R(\g_exp.u_exp_n_0 ));
@@ -18398,158 +18392,158 @@ module softmax_top
     .INIT(1'b0)) 
     \FSM_onehot_state_reg[6] 
        (.C(clk),
-        .CE(\g_exp.u_exp_n_28 ),
+        .CE(\g_exp.u_exp_n_27 ),
         .D(p_0_in2_in),
         .Q(s_axis_tready),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \acc_reg[0] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_6 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_5 ),
         .Q(acc_reg[0]),
         .R(acc));
   FDRE \acc_reg[10] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_12 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_11 ),
         .Q(acc_reg[10]),
         .R(acc));
   FDRE \acc_reg[11] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_11 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_10 ),
         .Q(acc_reg[11]),
         .R(acc));
   FDRE \acc_reg[12] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_18 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_17 ),
         .Q(acc_reg[12]),
         .R(acc));
   FDRE \acc_reg[13] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_17 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_16 ),
         .Q(acc_reg[13]),
         .R(acc));
   FDRE \acc_reg[14] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_16 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_15 ),
         .Q(acc_reg[14]),
         .R(acc));
   FDRE \acc_reg[15] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_15 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_14 ),
         .Q(acc_reg[15]),
         .R(acc));
   FDRE \acc_reg[16] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_22 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_21 ),
         .Q(acc_reg[16]),
         .R(acc));
   FDRE \acc_reg[17] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_21 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_20 ),
         .Q(acc_reg[17]),
         .R(acc));
   FDRE \acc_reg[18] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_20 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_19 ),
         .Q(acc_reg[18]),
         .R(acc));
   FDRE \acc_reg[19] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_19 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_18 ),
         .Q(acc_reg[19]),
         .R(acc));
   FDRE \acc_reg[1] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_5 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_4 ),
         .Q(acc_reg[1]),
         .R(acc));
   FDRE \acc_reg[20] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_26 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_25 ),
         .Q(acc_reg[20]),
         .R(acc));
   FDRE \acc_reg[21] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_25 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_24 ),
         .Q(acc_reg[21]),
         .R(acc));
   FDRE \acc_reg[22] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_24 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_23 ),
         .Q(acc_reg[22]),
         .R(acc));
   FDRE \acc_reg[23] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_23 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_22 ),
         .Q(acc_reg[23]),
         .R(acc));
   FDRE \acc_reg[24] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_27 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_26 ),
         .Q(acc_reg[24]),
         .R(acc));
   FDRE \acc_reg[2] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_4 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_3 ),
         .Q(acc_reg[2]),
         .R(acc));
   FDRE \acc_reg[3] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_3 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_2 ),
         .Q(acc_reg[3]),
         .R(acc));
   FDRE \acc_reg[4] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_10 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_9 ),
         .Q(acc_reg[4]),
         .R(acc));
   FDRE \acc_reg[5] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_9 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_8 ),
         .Q(acc_reg[5]),
         .R(acc));
   FDRE \acc_reg[6] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_8 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_7 ),
         .Q(acc_reg[6]),
         .R(acc));
   FDRE \acc_reg[7] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_7 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_6 ),
         .Q(acc_reg[7]),
         .R(acc));
   FDRE \acc_reg[8] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_14 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_13 ),
         .Q(acc_reg[8]),
         .R(acc));
   FDRE \acc_reg[9] 
        (.C(clk),
-        .CE(acc0),
-        .D(\g_exp.u_exp_n_13 ),
+        .CE(\g_exp.u_exp_n_28 ),
+        .D(\g_exp.u_exp_n_12 ),
         .Q(acc_reg[9]),
         .R(acc));
   LUT6 #(
@@ -18581,38 +18575,38 @@ module softmax_top
         .O(\credit[0]_i_1_n_0 ));
   FDRE \credit_reg[0] 
        (.C(clk),
-        .CE(u_fifo_n_1),
+        .CE(u_fifo_n_11),
         .D(\credit[0]_i_1_n_0 ),
         .Q(\credit_reg_n_0_[0] ),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \credit_reg[1] 
        (.C(clk),
-        .CE(u_fifo_n_1),
-        .D(u_fifo_n_6),
+        .CE(u_fifo_n_11),
+        .D(u_fifo_n_16),
         .Q(\credit_reg_n_0_[1] ),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \credit_reg[2] 
        (.C(clk),
-        .CE(u_fifo_n_1),
-        .D(u_fifo_n_5),
+        .CE(u_fifo_n_11),
+        .D(u_fifo_n_15),
         .Q(\credit_reg_n_0_[2] ),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \credit_reg[3] 
        (.C(clk),
-        .CE(u_fifo_n_1),
-        .D(u_fifo_n_4),
+        .CE(u_fifo_n_11),
+        .D(u_fifo_n_14),
         .Q(\credit_reg_n_0_[3] ),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \credit_reg[4] 
        (.C(clk),
-        .CE(u_fifo_n_1),
-        .D(u_fifo_n_3),
+        .CE(u_fifo_n_11),
+        .D(u_fifo_n_13),
         .Q(\credit_reg_n_0_[4] ),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \credit_reg[5] 
        (.C(clk),
-        .CE(u_fifo_n_1),
-        .D(u_fifo_n_2),
+        .CE(u_fifo_n_11),
+        .D(u_fifo_n_12),
         .Q(credit_reg),
         .R(\g_exp.u_exp_n_0 ));
   FDRE done_reg
@@ -18621,16 +18615,20 @@ module softmax_top
         .D(u_fifo_n_18),
         .Q(done),
         .R(\g_exp.u_exp_n_0 ));
-  LUT6 #(
-    .INIT(64'hFFFFFFFFFFFFFFFE)) 
+  LUT2 #(
+    .INIT(4'hE)) 
     err_sat_i_2
-       (.I0(p_0_in1_in),
-        .I1(\FSM_onehot_state_reg_n_0_[4] ),
-        .I2(recip_start),
-        .I3(acc),
-        .I4(s_axis_tready),
-        .I5(st_out),
+       (.I0(s_axis_tready),
+        .I1(acc),
         .O(err_sat_i_2_n_0));
+  LUT4 #(
+    .INIT(16'h0001)) 
+    err_sat_i_3
+       (.I0(p_0_in1_in),
+        .I1(st_out),
+        .I2(\FSM_onehot_state_reg_n_0_[4] ),
+        .I3(recip_start),
+        .O(err_sat_i_3_n_0));
   FDRE err_sat_reg
        (.C(clk),
         .CE(1'b1),
@@ -18638,13 +18636,13 @@ module softmax_top
         .Q(err_sat),
         .R(\g_exp.u_exp_n_0 ));
   LUT6 #(
-    .INIT(64'h3D557D553C002800)) 
+    .INIT(64'h3755DD553200C800)) 
     err_tlast_i_1
        (.I0(\mode_full_q[1]_i_1_n_0 ),
-        .I1(s_axis_tlast),
-        .I2(wr_is_last),
+        .I1(wr_is_last),
+        .I2(s_axis_tvalid),
         .I3(s_axis_tready),
-        .I4(s_axis_tvalid),
+        .I4(s_axis_tlast),
         .I5(err_tlast),
         .O(err_tlast_i_1_n_0));
   FDRE err_tlast_reg
@@ -18656,35 +18654,32 @@ module softmax_top
   softmax_exp_unit \g_exp.u_exp 
        (.CO(\g_exp.u_exp_n_1 ),
         .D(mul_b[16:0]),
-        .DI(u_in_buf_n_10),
-        .E(\g_exp.u_exp_n_28 ),
-        .\FSM_onehot_state_reg[0] (n_last),
-        .\FSM_onehot_state_reg[0]_0 (\mode_full_q[1]_i_1_n_0 ),
-        .\FSM_onehot_state_reg[0]_1 (\g_online_nat.u_on_nat_n_25 ),
-        .O(\g_exp.u_exp_n_2 ),
+        .DI(u_in_buf_n_1),
+        .E(\g_exp.u_exp_n_27 ),
+        .\FSM_onehot_state_reg[0] (u_fifo_n_1),
+        .\FSM_onehot_state_reg[0]_0 (n_last),
+        .\FSM_onehot_state_reg[0]_1 (\g_online_nat.u_on_nat_n_40 ),
+        .O({\g_exp.u_exp_n_2 ,\g_exp.u_exp_n_3 ,\g_exp.u_exp_n_4 ,\g_exp.u_exp_n_5 }),
         .Q(x_max[6:0]),
         .S({u_max_n_12,u_max_n_13,u_max_n_14,u_max_n_15}),
-        .acc0(acc0),
-        .\acc_reg[0] (u_recip_n_25),
-        .\acc_reg[0]_0 ({\FSM_onehot_state_reg_n_0_[4] ,st_out}),
-        .\acc_reg[19] ({\g_exp.u_exp_n_19 ,\g_exp.u_exp_n_20 ,\g_exp.u_exp_n_21 ,\g_exp.u_exp_n_22 }),
-        .\acc_reg[23] ({\g_exp.u_exp_n_23 ,\g_exp.u_exp_n_24 ,\g_exp.u_exp_n_25 ,\g_exp.u_exp_n_26 }),
-        .\acc_reg[24] (\g_exp.u_exp_n_27 ),
+        .\acc_reg[19] ({\g_exp.u_exp_n_18 ,\g_exp.u_exp_n_19 ,\g_exp.u_exp_n_20 ,\g_exp.u_exp_n_21 }),
+        .\acc_reg[23] ({\g_exp.u_exp_n_22 ,\g_exp.u_exp_n_23 ,\g_exp.u_exp_n_24 ,\g_exp.u_exp_n_25 }),
+        .\acc_reg[24] (\g_exp.u_exp_n_26 ),
+        .\acc_reg[24]_0 (u_recip_n_25),
+        .\acc_reg[24]_1 ({\FSM_onehot_state_reg_n_0_[4] ,st_out}),
         .any_valid(any_valid),
         .\c1_reg[16] (nat_e_q),
         .\c1_reg[16]_0 (recip_b[16:0]),
         .clk(clk),
-        .d1_reg({buf_q[8],buf_q[6:0]}),
         .iss_run(iss_run),
         .l1(l1),
-        .\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\g_exp.u_exp_n_33 ),
+        .\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\g_exp.u_exp_n_32 ),
         .\ml_reg[3] (\ml_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r_n_0 ),
-        .\mode_full_q_reg[1] ({\g_exp.u_exp_n_3 ,\g_exp.u_exp_n_4 ,\g_exp.u_exp_n_5 ,\g_exp.u_exp_n_6 }),
-        .\mode_full_q_reg[1]_0 ({\g_exp.u_exp_n_7 ,\g_exp.u_exp_n_8 ,\g_exp.u_exp_n_9 ,\g_exp.u_exp_n_10 }),
-        .\mode_full_q_reg[1]_1 ({\g_exp.u_exp_n_11 ,\g_exp.u_exp_n_12 ,\g_exp.u_exp_n_13 ,\g_exp.u_exp_n_14 }),
-        .\mode_full_q_reg[1]_2 ({\g_exp.u_exp_n_15 ,\g_exp.u_exp_n_16 ,\g_exp.u_exp_n_17 ,\g_exp.u_exp_n_18 }),
+        .\mode_full_q_reg[1] ({\g_exp.u_exp_n_6 ,\g_exp.u_exp_n_7 ,\g_exp.u_exp_n_8 ,\g_exp.u_exp_n_9 }),
+        .\mode_full_q_reg[1]_0 ({\g_exp.u_exp_n_10 ,\g_exp.u_exp_n_11 ,\g_exp.u_exp_n_12 ,\g_exp.u_exp_n_13 }),
+        .\mode_full_q_reg[1]_1 ({\g_exp.u_exp_n_14 ,\g_exp.u_exp_n_15 ,\g_exp.u_exp_n_16 ,\g_exp.u_exp_n_17 }),
         .mv0(mv0),
-        .\mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\g_exp.u_exp_n_32 ),
+        .\mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r (\g_exp.u_exp_n_31 ),
         .\mv_reg[3] (\mv_reg[2]_g_exp.u_exp_g_iexp.u_iexp_last_3_reg_r_n_0 ),
         .\n_reg[12] ({u_max_n_8,u_max_n_9,u_max_n_10,u_max_n_11}),
         .nat_e_last(nat_e_last),
@@ -18693,47 +18688,35 @@ module softmax_top
         .p_2_out(p_2_out),
         .rst_n(rst_n),
         .rst_n_0(\g_exp.u_exp_n_0 ),
+        .sel(\g_exp.u_exp_n_28 ),
         .\t_a_reg[5] (h_q),
         .\u_reg[11] ({u_in_buf_n_27,u_in_buf_n_28,u_in_buf_n_29,u_in_buf_n_30}),
         .\u_reg[8] ({u_in_buf_n_31,u_in_buf_n_32,u_in_buf_n_33,u_in_buf_n_34}),
         .v1(v1),
         .vld_a_reg(mode_full_q),
-        .zero_reg(u_in_buf_n_0));
+        .zero_reg({buf_q[8],buf_q[6:0]}),
+        .zero_reg_0(u_in_buf_n_0));
   softmax_online_nat \g_online_nat.u_on_nat 
        (.ADDRBWRADDR({rom_addr[7],u_in_buf_n_13,u_in_buf_n_14,rom_addr[4],u_in_buf_n_16,rom_addr[2:0]}),
-        .D(\g_seed_lut.idx_c ),
-        .\FSM_onehot_state_reg[0] (u_fifo_n_7),
+        .D({acc_p[16],acc_p[9:0]}),
+        .\FSM_onehot_state_reg[5] (\g_online_nat.u_on_nat_n_40 ),
         .Q({s_axis_tready,acc,recip_start,st_out}),
-        .\acc_reg[14] (\g_online_nat.u_on_nat_n_15 ),
-        .\acc_reg[15] (\g_online_nat.u_on_nat_n_17 ),
-        .\acc_reg[16] (\g_online_nat.u_on_nat_n_36 ),
-        .\acc_reg[18] (\g_online_nat.u_on_nat_n_12 ),
-        .\acc_reg[19] (\g_online_nat.u_on_nat_n_20 ),
-        .\acc_reg[20] (\g_online_nat.u_on_nat_n_19 ),
-        .\acc_reg[21] (\g_online_nat.u_on_nat_n_18 ),
-        .\acc_reg[22] (\g_online_nat.u_on_nat_n_21 ),
-        .\acc_reg[23] (\g_online_nat.u_on_nat_n_22 ),
-        .\acc_reg[24] ({\g_online_nat.u_on_nat_n_38 ,\g_online_nat.u_on_nat_n_39 ,\g_online_nat.u_on_nat_n_40 }),
+        .\acc_reg[14] (\g_online_nat.u_on_nat_n_32 ),
+        .\acc_reg[15] (\g_online_nat.u_on_nat_n_35 ),
+        .\acc_reg[18] (\g_online_nat.u_on_nat_n_26 ),
+        .\acc_reg[19] (\g_online_nat.u_on_nat_n_29 ),
+        .\acc_reg[20] (\g_online_nat.u_on_nat_n_31 ),
+        .\acc_reg[20]_0 (\g_seed_lut.sh_c ),
+        .\acc_reg[21] (\g_seed_lut.idx_c ),
+        .\acc_reg[21]_0 (\g_online_nat.u_on_nat_n_34 ),
+        .\acc_reg[22] (\g_online_nat.u_on_nat_n_27 ),
+        .\acc_reg[23] (\g_online_nat.u_on_nat_n_25 ),
         .acc_sel(acc_sel),
         .any_valid(any_valid),
-        .any_valid_reg(\g_online_nat.u_on_nat_n_26 ),
-        .any_valid_reg_0(\g_online_nat.u_on_nat_n_27 ),
-        .any_valid_reg_1(\g_online_nat.u_on_nat_n_28 ),
-        .any_valid_reg_2(\g_online_nat.u_on_nat_n_29 ),
-        .any_valid_reg_3(\g_online_nat.u_on_nat_n_30 ),
-        .any_valid_reg_4(\g_online_nat.u_on_nat_n_31 ),
-        .any_valid_reg_5(\g_online_nat.u_on_nat_n_32 ),
-        .any_valid_reg_6(\g_online_nat.u_on_nat_n_33 ),
-        .any_valid_reg_7(\g_online_nat.u_on_nat_n_34 ),
-        .any_valid_reg_8(\g_online_nat.u_on_nat_n_35 ),
         .clk(clk),
         .first_a_reg_0(u_recip_n_25),
         .guard(guard),
         .l1(l1),
-        .\mode_full_q_reg[0] (\g_online_nat.u_on_nat_n_5 ),
-        .\mode_full_q_reg[0]_0 (\g_online_nat.u_on_nat_n_13 ),
-        .\mode_full_q_reg[0]_1 (\g_online_nat.u_on_nat_n_14 ),
-        .\mode_full_q_reg[0]_2 (\g_online_nat.u_on_nat_n_16 ),
         .nat_e_last(nat_e_last),
         .nat_e_vld(nat_e_vld),
         .out(acc_reg),
@@ -18747,12 +18730,15 @@ module softmax_top
         .\rom_k_q_reg[3]_0 (u_in_buf_n_24),
         .\rom_k_q_reg[3]_1 (u_in_buf_n_23),
         .\rom_k_q_reg[3]_2 (u_in_buf_n_25),
-        .\s20_reg[21]_0 (\g_online_nat.u_on_nat_n_24 ),
+        .\s20_reg[14]_0 (\g_online_nat.u_on_nat_n_17 ),
+        .\s20_reg[15]_0 (\g_online_nat.u_on_nat_n_28 ),
+        .\s20_reg[16]_0 (\g_online_nat.u_on_nat_n_30 ),
+        .\s20_reg[17]_0 (\g_online_nat.u_on_nat_n_33 ),
+        .\s20_reg[21]_0 (\g_online_nat.u_on_nat_n_36 ),
         .s_axis_tuser(s_axis_tuser),
         .s_axis_tvalid(s_axis_tvalid),
         .\s_q_reg[0] (mode_full_q),
-        .v1(v1),
-        .v_a_reg_0(\g_online_nat.u_on_nat_n_25 ));
+        .v1(v1));
   FDRE \h_q_reg[0] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
@@ -18768,7 +18754,7 @@ module softmax_top
   FDRE iss_run_reg
        (.C(clk),
         .CE(1'b1),
-        .D(u_recip_n_60),
+        .D(u_recip_n_61),
         .Q(iss_run_reg_n_0),
         .R(\g_exp.u_exp_n_0 ));
   FDRE \iters_q_reg[0] 
@@ -18790,13 +18776,13 @@ module softmax_top
         .Q(iters_q[2]),
         .R(1'b0));
   LUT5 #(
-    .INIT(32'h88880080)) 
+    .INIT(32'hA2A00000)) 
     l1_i_1__0
-       (.I0(rd_is_last),
-        .I1(iss_run_reg_n_0),
-        .I2(st_out),
-        .I3(credit_reg),
-        .I4(\FSM_onehot_state_reg_n_0_[4] ),
+       (.I0(rd_is_last_reg_n_0),
+        .I1(credit_reg),
+        .I2(\FSM_onehot_state_reg_n_0_[4] ),
+        .I3(st_out),
+        .I4(iss_run_reg_n_0),
         .O(iss_run0));
   FDRE l1_reg
        (.C(clk),
@@ -18824,7 +18810,7 @@ module softmax_top
   FDRE \ml_reg[3] 
        (.C(clk),
         .CE(1'b1),
-        .D(\g_exp.u_exp_n_33 ),
+        .D(\g_exp.u_exp_n_32 ),
         .Q(ml),
         .R(\g_exp.u_exp_n_0 ));
   LUT2 #(
@@ -18865,180 +18851,193 @@ module softmax_top
   FDRE \mv_reg[3] 
        (.C(clk),
         .CE(1'b1),
-        .D(\g_exp.u_exp_n_32 ),
+        .D(\g_exp.u_exp_n_31 ),
         .Q(mv),
         .R(\g_exp.u_exp_n_0 ));
   LUT4 #(
-    .INIT(16'h8880)) 
+    .INIT(16'hC080)) 
     \n_last[7]_i_1 
-       (.I0(s_axis_tvalid),
+       (.I0(s_axis_tlast),
         .I1(s_axis_tready),
-        .I2(wr_is_last),
-        .I3(s_axis_tlast),
+        .I2(s_axis_tvalid),
+        .I3(wr_is_last),
         .O(n_last));
-  LUT3 #(
-    .INIT(8'h15)) 
-    \n_last_cfg[0]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(\n_last_cfg[7]_i_4_n_0 ),
-        .I2(cfg_N[0]),
-        .O(\n_last_cfg[0]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair95" *) 
   LUT4 #(
-    .INIT(16'h4155)) 
+    .INIT(16'hFDDC)) 
+    \n_last_cfg[0]_i_1 
+       (.I0(cfg_N[0]),
+        .I1(cfg_N[9]),
+        .I2(cfg_N[8]),
+        .I3(\n_last_cfg[6]_i_2_n_0 ),
+        .O(n_last_c[0]));
+  LUT4 #(
+    .INIT(16'hBAAB)) 
     \n_last_cfg[1]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[1]),
+       (.I0(\n_last_cfg[1]_i_2_n_0 ),
+        .I1(\n_last_cfg[6]_i_3_n_0 ),
         .I2(cfg_N[0]),
-        .I3(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[1]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair95" *) 
-  LUT5 #(
-    .INIT(32'h55511115)) 
+        .I3(cfg_N[1]),
+        .O(n_last_c[1]));
+  LUT3 #(
+    .INIT(8'hEA)) 
+    \n_last_cfg[1]_i_2 
+       (.I0(cfg_N[9]),
+        .I1(cfg_N[8]),
+        .I2(\n_last_cfg[6]_i_2_n_0 ),
+        .O(\n_last_cfg[1]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'hFEFEFEECECECECFE)) 
     \n_last_cfg[2]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(\n_last_cfg[7]_i_4_n_0 ),
-        .I2(cfg_N[1]),
-        .I3(cfg_N[0]),
-        .I4(cfg_N[2]),
-        .O(n_last_c));
-  LUT6 #(
-    .INIT(64'h4444444155555555)) 
-    \n_last_cfg[3]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[3]),
-        .I2(cfg_N[1]),
-        .I3(cfg_N[0]),
-        .I4(cfg_N[2]),
-        .I5(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[3]_i_1_n_0 ));
+       (.I0(cfg_N[8]),
+        .I1(cfg_N[9]),
+        .I2(\n_last_cfg[6]_i_2_n_0 ),
+        .I3(cfg_N[1]),
+        .I4(cfg_N[0]),
+        .I5(cfg_N[2]),
+        .O(n_last_c[2]));
   LUT5 #(
-    .INIT(32'h44415555)) 
-    \n_last_cfg[4]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[4]),
-        .I2(\n_last_cfg[5]_i_2_n_0 ),
-        .I3(cfg_N[3]),
-        .I4(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[4]_i_1_n_0 ));
+    .INIT(32'hFEECECFE)) 
+    \n_last_cfg[3]_i_1 
+       (.I0(cfg_N[8]),
+        .I1(cfg_N[9]),
+        .I2(\n_last_cfg[6]_i_2_n_0 ),
+        .I3(\n_last_cfg[4]_i_2_n_0 ),
+        .I4(cfg_N[3]),
+        .O(n_last_c[3]));
   LUT6 #(
-    .INIT(64'h4444444155555555)) 
-    \n_last_cfg[5]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[5]),
-        .I2(cfg_N[4]),
-        .I3(cfg_N[3]),
-        .I4(\n_last_cfg[5]_i_2_n_0 ),
-        .I5(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[5]_i_1_n_0 ));
+    .INIT(64'hFFFEFFE0FFF1FF10)) 
+    \n_last_cfg[4]_i_1 
+       (.I0(cfg_N[3]),
+        .I1(\n_last_cfg[4]_i_2_n_0 ),
+        .I2(\n_last_cfg[6]_i_2_n_0 ),
+        .I3(cfg_N[9]),
+        .I4(cfg_N[8]),
+        .I5(cfg_N[4]),
+        .O(n_last_c[4]));
   LUT3 #(
     .INIT(8'hFE)) 
+    \n_last_cfg[4]_i_2 
+       (.I0(cfg_N[0]),
+        .I1(cfg_N[1]),
+        .I2(cfg_N[2]),
+        .O(\n_last_cfg[4]_i_2_n_0 ));
+  LUT5 #(
+    .INIT(32'hFDF4FEF8)) 
+    \n_last_cfg[5]_i_1 
+       (.I0(\n_last_cfg[5]_i_2_n_0 ),
+        .I1(\n_last_cfg[6]_i_2_n_0 ),
+        .I2(cfg_N[9]),
+        .I3(cfg_N[8]),
+        .I4(cfg_N[5]),
+        .O(n_last_c[5]));
+  LUT5 #(
+    .INIT(32'h00000001)) 
     \n_last_cfg[5]_i_2 
+       (.I0(cfg_N[3]),
+        .I1(cfg_N[4]),
+        .I2(cfg_N[2]),
+        .I3(cfg_N[1]),
+        .I4(cfg_N[0]),
+        .O(\n_last_cfg[5]_i_2_n_0 ));
+  LUT6 #(
+    .INIT(64'h00000000F8FFFFF8)) 
+    \n_last_cfg[6]_i_1 
+       (.I0(\n_last_cfg[6]_i_2_n_0 ),
+        .I1(cfg_N[8]),
+        .I2(cfg_N[9]),
+        .I3(cfg_N[6]),
+        .I4(\n_last_cfg[7]_i_2_n_0 ),
+        .I5(\n_last_cfg[6]_i_3_n_0 ),
+        .O(n_last_c[6]));
+  LUT6 #(
+    .INIT(64'hFFFFFFFFFFFFFFFE)) 
+    \n_last_cfg[6]_i_2 
+       (.I0(\n_last_cfg[6]_i_4_n_0 ),
+        .I1(cfg_N[7]),
+        .I2(cfg_N[6]),
+        .I3(cfg_N[5]),
+        .I4(cfg_N[4]),
+        .I5(cfg_N[3]),
+        .O(\n_last_cfg[6]_i_2_n_0 ));
+  LUT3 #(
+    .INIT(8'h01)) 
+    \n_last_cfg[6]_i_3 
+       (.I0(cfg_N[8]),
+        .I1(cfg_N[9]),
+        .I2(\n_last_cfg[6]_i_2_n_0 ),
+        .O(\n_last_cfg[6]_i_3_n_0 ));
+  LUT3 #(
+    .INIT(8'hFE)) 
+    \n_last_cfg[6]_i_4 
        (.I0(cfg_N[2]),
         .I1(cfg_N[0]),
         .I2(cfg_N[1]),
-        .O(\n_last_cfg[5]_i_2_n_0 ));
+        .O(\n_last_cfg[6]_i_4_n_0 ));
   LUT5 #(
-    .INIT(32'h41445555)) 
-    \n_last_cfg[6]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[6]),
-        .I2(cfg_N[5]),
-        .I3(\n_last_cfg[7]_i_3_n_0 ),
-        .I4(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[6]_i_1_n_0 ));
-  LUT6 #(
-    .INIT(64'h4444414455555555)) 
+    .INIT(32'hFEFFEEEE)) 
     \n_last_cfg[7]_i_1 
-       (.I0(\n_last_cfg[7]_i_2_n_0 ),
-        .I1(cfg_N[7]),
+       (.I0(cfg_N[9]),
+        .I1(cfg_N[8]),
         .I2(cfg_N[6]),
-        .I3(\n_last_cfg[7]_i_3_n_0 ),
-        .I4(cfg_N[5]),
-        .I5(\n_last_cfg[7]_i_4_n_0 ),
-        .O(\n_last_cfg[7]_i_1_n_0 ));
+        .I3(\n_last_cfg[7]_i_2_n_0 ),
+        .I4(cfg_N[7]),
+        .O(n_last_c[7]));
   LUT6 #(
     .INIT(64'h0000000000000001)) 
     \n_last_cfg[7]_i_2 
-       (.I0(\n_last_cfg[7]_i_5_n_0 ),
-        .I1(\n_last_cfg[5]_i_2_n_0 ),
-        .I2(cfg_N[4]),
-        .I3(cfg_N[3]),
-        .I4(cfg_N[8]),
-        .I5(cfg_N[9]),
-        .O(\n_last_cfg[7]_i_2_n_0 ));
-  LUT5 #(
-    .INIT(32'h00000001)) 
-    \n_last_cfg[7]_i_3 
-       (.I0(cfg_N[1]),
-        .I1(cfg_N[0]),
+       (.I0(cfg_N[0]),
+        .I1(cfg_N[1]),
         .I2(cfg_N[2]),
-        .I3(cfg_N[3]),
-        .I4(cfg_N[4]),
-        .O(\n_last_cfg[7]_i_3_n_0 ));
-  LUT6 #(
-    .INIT(64'h1111111311111111)) 
-    \n_last_cfg[7]_i_4 
-       (.I0(cfg_N[8]),
-        .I1(cfg_N[9]),
-        .I2(cfg_N[7]),
-        .I3(cfg_N[5]),
-        .I4(cfg_N[6]),
-        .I5(\n_last_cfg[7]_i_3_n_0 ),
-        .O(\n_last_cfg[7]_i_4_n_0 ));
-  LUT3 #(
-    .INIT(8'hFE)) 
-    \n_last_cfg[7]_i_5 
-       (.I0(cfg_N[6]),
-        .I1(cfg_N[5]),
-        .I2(cfg_N[7]),
-        .O(\n_last_cfg[7]_i_5_n_0 ));
+        .I3(cfg_N[4]),
+        .I4(cfg_N[3]),
+        .I5(cfg_N[5]),
+        .O(\n_last_cfg[7]_i_2_n_0 ));
   FDRE \n_last_cfg_reg[0] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[0]_i_1_n_0 ),
+        .D(n_last_c[0]),
         .Q(n_last_cfg[0]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[1] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[1]_i_1_n_0 ),
+        .D(n_last_c[1]),
         .Q(n_last_cfg[1]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[2] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(n_last_c),
+        .D(n_last_c[2]),
         .Q(n_last_cfg[2]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[3] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[3]_i_1_n_0 ),
+        .D(n_last_c[3]),
         .Q(n_last_cfg[3]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[4] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[4]_i_1_n_0 ),
+        .D(n_last_c[4]),
         .Q(n_last_cfg[4]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[5] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[5]_i_1_n_0 ),
+        .D(n_last_c[5]),
         .Q(n_last_cfg[5]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[6] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[6]_i_1_n_0 ),
+        .D(n_last_c[6]),
         .Q(n_last_cfg[6]),
         .R(1'b0));
   FDRE \n_last_cfg_reg[7] 
        (.C(clk),
         .CE(\mode_full_q[1]_i_1_n_0 ),
-        .D(\n_last_cfg[7]_i_1_n_0 ),
+        .D(n_last_c[7]),
         .Q(n_last_cfg[7]),
         .R(1'b0));
   FDRE \n_last_reg[0] 
@@ -19093,241 +19092,195 @@ module softmax_top
     .INIT(2'h1)) 
     \rd_cnt[0]_i_1 
        (.I0(raddr[0]),
-        .O(\rd_cnt[0]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair106" *) 
+        .O(rd_cnt0__0[0]));
   LUT2 #(
     .INIT(4'h6)) 
     \rd_cnt[1]_i_1 
        (.I0(raddr[0]),
         .I1(raddr[1]),
-        .O(\rd_cnt[1]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair106" *) 
+        .O(rd_cnt0__0[1]));
   LUT3 #(
     .INIT(8'h6A)) 
     \rd_cnt[2]_i_1 
        (.I0(raddr[2]),
+        .I1(raddr[1]),
+        .I2(raddr[0]),
+        .O(rd_cnt0__0[2]));
+  LUT4 #(
+    .INIT(16'h6AAA)) 
+    \rd_cnt[3]_i_1 
+       (.I0(raddr[3]),
         .I1(raddr[0]),
         .I2(raddr[1]),
-        .O(\rd_cnt[2]_i_1_n_0 ));
-  LUT4 #(
-    .INIT(16'h7F80)) 
-    \rd_cnt[3]_i_1 
-       (.I0(raddr[1]),
-        .I1(raddr[0]),
-        .I2(raddr[2]),
-        .I3(raddr[3]),
-        .O(\rd_cnt[3]_i_1_n_0 ));
+        .I3(raddr[2]),
+        .O(rd_cnt0__0[3]));
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
     \rd_cnt[4]_i_1 
        (.I0(raddr[4]),
-        .I1(raddr[1]),
-        .I2(raddr[0]),
-        .I3(raddr[2]),
+        .I1(raddr[2]),
+        .I2(raddr[1]),
+        .I3(raddr[0]),
         .I4(raddr[3]),
-        .O(\rd_cnt[4]_i_1_n_0 ));
+        .O(rd_cnt0__0[4]));
   LUT6 #(
     .INIT(64'h6AAAAAAAAAAAAAAA)) 
     \rd_cnt[5]_i_1 
        (.I0(raddr[5]),
         .I1(raddr[3]),
-        .I2(raddr[2]),
-        .I3(raddr[0]),
-        .I4(raddr[1]),
+        .I2(raddr[0]),
+        .I3(raddr[1]),
+        .I4(raddr[2]),
         .I5(raddr[4]),
-        .O(\rd_cnt[5]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair97" *) 
-  LUT4 #(
-    .INIT(16'h6AAA)) 
+        .O(rd_cnt0__0[5]));
+  LUT5 #(
+    .INIT(32'h6AAAAAAA)) 
     \rd_cnt[6]_i_1 
        (.I0(raddr[6]),
         .I1(raddr[4]),
         .I2(\rd_cnt[7]_i_3_n_0 ),
-        .I3(raddr[5]),
-        .O(\rd_cnt[6]_i_1_n_0 ));
-  (* SOFT_HLUTNM = "soft_lutpair97" *) 
-  LUT5 #(
-    .INIT(32'h7FFF8000)) 
+        .I3(raddr[3]),
+        .I4(raddr[5]),
+        .O(rd_cnt0__0[6]));
+  LUT6 #(
+    .INIT(64'h7FFFFFFF80000000)) 
     \rd_cnt[7]_i_2 
        (.I0(raddr[6]),
         .I1(raddr[4]),
         .I2(\rd_cnt[7]_i_3_n_0 ),
-        .I3(raddr[5]),
-        .I4(raddr[7]),
-        .O(\rd_cnt[7]_i_2_n_0 ));
-  LUT4 #(
-    .INIT(16'h8000)) 
+        .I3(raddr[3]),
+        .I4(raddr[5]),
+        .I5(raddr[7]),
+        .O(rd_cnt0__0[7]));
+  LUT3 #(
+    .INIT(8'h80)) 
     \rd_cnt[7]_i_3 
-       (.I0(raddr[3]),
-        .I1(raddr[2]),
+       (.I0(raddr[2]),
+        .I1(raddr[1]),
         .I2(raddr[0]),
-        .I3(raddr[1]),
         .O(\rd_cnt[7]_i_3_n_0 ));
   FDRE \rd_cnt_reg[0] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[0]_i_1_n_0 ),
+        .D(rd_cnt0__0[0]),
         .Q(raddr[0]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[1] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[1]_i_1_n_0 ),
+        .D(rd_cnt0__0[1]),
         .Q(raddr[1]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[2] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[2]_i_1_n_0 ),
+        .D(rd_cnt0__0[2]),
         .Q(raddr[2]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[3] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[3]_i_1_n_0 ),
+        .D(rd_cnt0__0[3]),
         .Q(raddr[3]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[4] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[4]_i_1_n_0 ),
+        .D(rd_cnt0__0[4]),
         .Q(raddr[4]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[5] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[5]_i_1_n_0 ),
+        .D(rd_cnt0__0[5]),
         .Q(raddr[5]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[6] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[6]_i_1_n_0 ),
+        .D(rd_cnt0__0[6]),
         .Q(raddr[6]),
-        .R(rd_cnt0));
+        .R(rd_cnt));
   FDRE \rd_cnt_reg[7] 
        (.C(clk),
         .CE(issue),
-        .D(\rd_cnt[7]_i_2_n_0 ),
+        .D(rd_cnt0__0[7]),
         .Q(raddr[7]),
-        .R(rd_cnt0));
-  LUT4 #(
-    .INIT(16'hFFFE)) 
+        .R(rd_cnt));
+  LUT6 #(
+    .INIT(64'hE77BB77BBDDEEDDE)) 
     rd_is_last_i_10
-       (.I0(\n_last_reg_n_0_[4] ),
-        .I1(\n_last_reg_n_0_[0] ),
-        .I2(\n_last_reg_n_0_[6] ),
-        .I3(\n_last_reg_n_0_[2] ),
-        .O(rd_is_last_i_10_n_0));
-  LUT6 #(
-    .INIT(64'h8000000000000000)) 
-    rd_is_last_i_11
-       (.I0(raddr[5]),
-        .I1(raddr[3]),
-        .I2(raddr[2]),
-        .I3(raddr[0]),
-        .I4(raddr[1]),
-        .I5(raddr[4]),
-        .O(rd_is_last_i_11_n_0));
-  LUT6 #(
-    .INIT(64'h0000000040040440)) 
-    rd_is_last_i_2
-       (.I0(rd_is_last_i_6_n_0),
-        .I1(rd_is_last_i_7_n_0),
-        .I2(rd_is_last_i_8_n_0),
-        .I3(raddr[3]),
-        .I4(\n_last_reg_n_0_[3] ),
-        .I5(rd_is_last_i_9_n_0),
-        .O(rd_is_last_i_2_n_0));
-  LUT5 #(
-    .INIT(32'h00000001)) 
-    rd_is_last_i_3
        (.I0(\n_last_reg_n_0_[1] ),
-        .I1(\n_last_reg_n_0_[5] ),
-        .I2(\n_last_reg_n_0_[3] ),
-        .I3(\n_last_reg_n_0_[7] ),
-        .I4(rd_is_last_i_10_n_0),
-        .O(rd_is_last_i_3_n_0));
+        .I1(raddr[3]),
+        .I2(raddr[0]),
+        .I3(raddr[1]),
+        .I4(raddr[2]),
+        .I5(\n_last_reg_n_0_[3] ),
+        .O(rd_is_last_i_10_n_0));
   LUT4 #(
-    .INIT(16'h45FF)) 
-    rd_is_last_i_4
-       (.I0(\FSM_onehot_state_reg_n_0_[4] ),
-        .I1(credit_reg),
-        .I2(st_out),
-        .I3(iss_run_reg_n_0),
-        .O(rd_is_last_i_4_n_0));
-  LUT6 #(
-    .INIT(64'hFB7FFEDFEFF7BFFD)) 
-    rd_is_last_i_6
+    .INIT(16'h0001)) 
+    rd_is_last_i_5
        (.I0(\n_last_reg_n_0_[0] ),
         .I1(\n_last_reg_n_0_[2] ),
+        .I2(\n_last_reg_n_0_[3] ),
+        .I3(\n_last_reg_n_0_[1] ),
+        .O(rd_is_last_i_5_n_0));
+  LUT6 #(
+    .INIT(64'h9555555555555555)) 
+    rd_is_last_i_7
+       (.I0(raddr[7]),
+        .I1(raddr[5]),
+        .I2(raddr[3]),
+        .I3(\rd_cnt[7]_i_3_n_0 ),
+        .I4(raddr[4]),
+        .I5(raddr[6]),
+        .O(rd_is_last_i_7_n_0));
+  LUT5 #(
+    .INIT(32'h80000000)) 
+    rd_is_last_i_9
+       (.I0(raddr[4]),
+        .I1(raddr[2]),
         .I2(raddr[1]),
         .I3(raddr[0]),
-        .I4(raddr[2]),
-        .I5(\n_last_reg_n_0_[1] ),
-        .O(rd_is_last_i_6_n_0));
-  LUT5 #(
-    .INIT(32'h09906009)) 
-    rd_is_last_i_7
-       (.I0(raddr[5]),
-        .I1(\n_last_reg_n_0_[5] ),
-        .I2(raddr[4]),
-        .I3(\rd_cnt[7]_i_3_n_0 ),
-        .I4(\n_last_reg_n_0_[4] ),
-        .O(rd_is_last_i_7_n_0));
-  LUT3 #(
-    .INIT(8'h7F)) 
-    rd_is_last_i_8
-       (.I0(raddr[1]),
-        .I1(raddr[0]),
-        .I2(raddr[2]),
-        .O(rd_is_last_i_8_n_0));
-  LUT5 #(
-    .INIT(32'hE77BBDDE)) 
-    rd_is_last_i_9
-       (.I0(\n_last_reg_n_0_[6] ),
-        .I1(raddr[7]),
-        .I2(rd_is_last_i_11_n_0),
-        .I3(raddr[6]),
-        .I4(\n_last_reg_n_0_[7] ),
+        .I4(raddr[3]),
         .O(rd_is_last_i_9_n_0));
   FDRE rd_is_last_reg
        (.C(clk),
         .CE(1'b1),
-        .D(u_recip_n_61),
-        .Q(rd_is_last),
+        .D(u_recip_n_60),
+        .Q(rd_is_last_reg_n_0),
         .R(1'b0));
   LUT4 #(
-    .INIT(16'h7FFF)) 
+    .INIT(16'h8000)) 
     \sat_cnt[15]_i_3 
-       (.I0(sat_cnt[11]),
-        .I1(sat_cnt[2]),
-        .I2(sat_cnt[15]),
-        .I3(sat_cnt[4]),
+       (.I0(sat_cnt[15]),
+        .I1(sat_cnt[14]),
+        .I2(sat_cnt[13]),
+        .I3(sat_cnt[12]),
         .O(\sat_cnt[15]_i_3_n_0 ));
   LUT4 #(
-    .INIT(16'h7FFF)) 
+    .INIT(16'h8000)) 
     \sat_cnt[15]_i_4 
-       (.I0(sat_cnt[14]),
-        .I1(sat_cnt[0]),
-        .I2(sat_cnt[12]),
-        .I3(sat_cnt[3]),
+       (.I0(sat_cnt[11]),
+        .I1(sat_cnt[10]),
+        .I2(sat_cnt[9]),
+        .I3(sat_cnt[8]),
         .O(\sat_cnt[15]_i_4_n_0 ));
   LUT4 #(
     .INIT(16'h8000)) 
     \sat_cnt[15]_i_5 
-       (.I0(sat_cnt[6]),
-        .I1(sat_cnt[5]),
-        .I2(sat_cnt[9]),
-        .I3(sat_cnt[8]),
+       (.I0(sat_cnt[1]),
+        .I1(sat_cnt[0]),
+        .I2(sat_cnt[3]),
+        .I3(sat_cnt[2]),
         .O(\sat_cnt[15]_i_5_n_0 ));
   LUT4 #(
-    .INIT(16'h7FFF)) 
+    .INIT(16'h8000)) 
     \sat_cnt[15]_i_6 
-       (.I0(sat_cnt[13]),
-        .I1(sat_cnt[10]),
-        .I2(sat_cnt[7]),
-        .I3(sat_cnt[1]),
+       (.I0(sat_cnt[7]),
+        .I1(sat_cnt[6]),
+        .I2(sat_cnt[5]),
+        .I3(sat_cnt[4]),
         .O(\sat_cnt[15]_i_6_n_0 ));
   LUT1 #(
     .INIT(2'h1)) 
@@ -19463,48 +19416,48 @@ module softmax_top
         .Q(sat_cnt[9]),
         .R(\g_exp.u_exp_n_0 ));
   softmax_out_fifo u_fifo
-       (.D({u_fifo_n_2,u_fifo_n_3,u_fifo_n_4,u_fifo_n_5,u_fifo_n_6}),
-        .E(u_fifo_n_1),
-        .Q({credit_reg,\credit_reg_n_0_[4] ,\credit_reg_n_0_[3] ,\credit_reg_n_0_[2] ,\credit_reg_n_0_[1] ,\credit_reg_n_0_[0] }),
+       (.D({u_fifo_n_12,u_fifo_n_13,u_fifo_n_14,u_fifo_n_15,u_fifo_n_16}),
+        .E(u_fifo_n_11),
+        .\FSM_onehot_state_reg[0] (u_fifo_n_1),
+        .Q({\FSM_onehot_state_reg_n_0_[4] ,st_out,p_0_in2_in}),
         .busy(busy),
         .busy_reg(\mode_full_q[1]_i_1_n_0 ),
         .clk(clk),
-        .\credit_reg[5] (iss_run_reg_n_0),
-        .\credit_reg[5]_0 ({\FSM_onehot_state_reg_n_0_[4] ,st_out}),
+        .\credit_reg[5] ({credit_reg,\credit_reg_n_0_[4] ,\credit_reg_n_0_[3] ,\credit_reg_n_0_[2] ,\credit_reg_n_0_[1] ,\credit_reg_n_0_[0] }),
+        .\credit_reg[5]_0 (iss_run_reg_n_0),
         .done(done),
         .dout({m_axis_tlast,m_axis_tdata}),
-        .\dout_reg[8]_0 (u_fifo_n_17),
-        .\dout_reg[8]_1 (u_fifo_n_18),
         .dout_vld_reg_0(m_axis_tvalid),
-        .dout_vld_reg_1(\g_exp.u_exp_n_0 ),
+        .dout_vld_reg_1(u_fifo_n_17),
+        .dout_vld_reg_2(u_fifo_n_18),
+        .dout_vld_reg_3(\g_exp.u_exp_n_0 ),
         .m_axis_tready(m_axis_tready),
-        .m_axis_tready_0(u_fifo_n_7),
+        .start(start),
         .wr_data(wr_data),
         .\wr_ptr_reg[5]_0 (vld_o));
   softmax_in_buf u_in_buf
        (.ADDRBWRADDR({rom_addr[7],u_in_buf_n_13,u_in_buf_n_14,rom_addr[4],u_in_buf_n_16,rom_addr[2:0]}),
         .CO(\g_exp.u_exp_n_1 ),
-        .DI(u_in_buf_n_10),
+        .DI(u_in_buf_n_1),
         .E(issue),
-        .O(\g_exp.u_exp_n_2 ),
         .Q(raddr),
         .any_valid(any_valid),
         .any_valid_reg(u_in_buf_n_26),
         .clk(clk),
-        .mem_reg_192_255_3_5_0(waddr),
-        .mem_reg_192_255_3_5_1({s_axis_tready,\FSM_onehot_state_reg_n_0_[4] ,st_out}),
+        .mem_reg_192_255_6_8_0(waddr),
+        .mem_reg_192_255_6_8_1({s_axis_tready,\FSM_onehot_state_reg_n_0_[4] ,st_out}),
         .out_m0(out_m0),
         .out_m0_reg(mode_full_q),
         .out_sel_q(out_sel_q),
-        .\rdata_reg[0]_0 (iss_run_reg_n_0),
-        .\rdata_reg[0]_1 (credit_reg),
+        .\rdata_reg[0]_0 (credit_reg),
+        .\rdata_reg[0]_1 (iss_run_reg_n_0),
         .\rdata_reg[3]_0 (u_in_buf_n_25),
         .\rdata_reg[3]_1 ({u_in_buf_n_31,u_in_buf_n_32,u_in_buf_n_33,u_in_buf_n_34}),
         .\rdata_reg[5]_0 (u_in_buf_n_24),
-        .\rdata_reg[6]_0 (u_in_buf_n_23),
+        .\rdata_reg[6]_0 (u_in_buf_n_0),
+        .\rdata_reg[6]_1 (u_in_buf_n_23),
         .\rdata_reg[7]_0 ({u_in_buf_n_27,u_in_buf_n_28,u_in_buf_n_29,u_in_buf_n_30}),
-        .\rdata_reg[8]_0 (u_in_buf_n_0),
-        .\rdata_reg[8]_1 (buf_q),
+        .\rdata_reg[8]_0 (buf_q),
         .rom_addr({rom_addr[6:5],rom_addr[3]}),
         .rom_mf_q_reg(\g_online_nat.u_on_nat_n_4 ),
         .s_axis_tdata(s_axis_tdata),
@@ -19534,54 +19487,48 @@ module softmax_top
         .out(rm),
         .p_hi_reg_0({mul_p[47:24],mul_p[16]}));
   softmax_recip u_recip
-       (.D({acc_sel,\g_online_nat.u_on_nat_n_38 ,\g_online_nat.u_on_nat_n_39 ,\g_online_nat.u_on_nat_n_40 }),
-        .\FSM_onehot_state_reg[4] (u_recip_n_60),
+       (.D({rd_cnt0__0[4],rd_cnt0__0[2]}),
         .\FSM_sequential_st_reg[0]_0 (\g_exp.u_exp_n_0 ),
         .Q({acc,\FSM_onehot_state_reg_n_0_[4] ,recip_start,p_0_in1_in,st_out}),
-        .SR(rd_cnt0),
         .clk(clk),
         .first_a_reg(mode_full_q),
         .\g_seed_lut.idx_r_reg[5]_0 (\g_seed_lut.idx_c ),
+        .\g_seed_lut.sh_r_reg[3]_0 ({acc_sel,\g_seed_lut.sh_c }),
         .guard(guard),
         .in6(in6),
         .iss_run(iss_run),
-        .iss_run_reg(credit_reg),
-        .iss_run_reg_0(iss_run_reg_n_0),
+        .iss_run_reg(u_recip_n_61),
+        .iss_run_reg_0(credit_reg),
+        .iss_run_reg_1(iss_run_reg_n_0),
         .\it_cnt_reg[2]_0 (iters_q),
         .\mode_full_q_reg[1] (u_recip_n_25),
         .mul_b(mul_b[24:17]),
         .\mul_b_reg[24]_0 (recip_b),
+        .\n_last_reg[2] (u_recip_n_60),
         .out(rm),
-        .rd_is_last(rd_is_last),
-        .rd_is_last_reg(u_recip_n_61),
-        .rd_is_last_reg_0(rd_is_last_i_2_n_0),
-        .rd_is_last_reg_1(rd_is_last_i_3_n_0),
-        .rd_is_last_reg_2(rd_is_last_i_4_n_0),
+        .rd_cnt(rd_cnt),
+        .rd_is_last_i_3_0({raddr[6:5],raddr[0]}),
+        .rd_is_last_i_3_1(rd_is_last_i_9_n_0),
+        .rd_is_last_i_6_0(rd_is_last_i_10_n_0),
+        .rd_is_last_reg({\n_last_reg_n_0_[7] ,\n_last_reg_n_0_[6] ,\n_last_reg_n_0_[5] ,\n_last_reg_n_0_[4] ,\n_last_reg_n_0_[2] ,\n_last_reg_n_0_[0] }),
+        .rd_is_last_reg_0(rd_is_last_i_7_n_0),
+        .rd_is_last_reg_1(rd_is_last_i_5_n_0),
+        .rd_is_last_reg_2(rd_is_last_reg_n_0),
         .rm0_carry__4_0({mul_p[47:24],mul_p[16]}),
-        .\s_q_reg[0]_0 (\g_online_nat.u_on_nat_n_26 ),
-        .\s_q_reg[10]_0 (\g_online_nat.u_on_nat_n_5 ),
-        .\s_q_reg[11]_0 (\g_online_nat.u_on_nat_n_13 ),
-        .\s_q_reg[12]_0 (\g_online_nat.u_on_nat_n_14 ),
-        .\s_q_reg[13]_0 (\g_online_nat.u_on_nat_n_16 ),
-        .\s_q_reg[14]_0 (\g_online_nat.u_on_nat_n_15 ),
-        .\s_q_reg[15]_0 (\g_online_nat.u_on_nat_n_17 ),
-        .\s_q_reg[16]_0 (\g_online_nat.u_on_nat_n_36 ),
-        .\s_q_reg[17]_0 (\g_online_nat.u_on_nat_n_24 ),
-        .\s_q_reg[18]_0 (\g_online_nat.u_on_nat_n_12 ),
-        .\s_q_reg[19]_0 (\g_online_nat.u_on_nat_n_20 ),
-        .\s_q_reg[1]_0 (\g_online_nat.u_on_nat_n_27 ),
-        .\s_q_reg[20]_0 (\g_online_nat.u_on_nat_n_19 ),
-        .\s_q_reg[21]_0 (\g_online_nat.u_on_nat_n_18 ),
-        .\s_q_reg[22]_0 (\g_online_nat.u_on_nat_n_21 ),
-        .\s_q_reg[23]_0 (\g_online_nat.u_on_nat_n_22 ),
-        .\s_q_reg[2]_0 (\g_online_nat.u_on_nat_n_28 ),
-        .\s_q_reg[3]_0 (\g_online_nat.u_on_nat_n_29 ),
-        .\s_q_reg[4]_0 (\g_online_nat.u_on_nat_n_30 ),
-        .\s_q_reg[5]_0 (\g_online_nat.u_on_nat_n_31 ),
-        .\s_q_reg[6]_0 (\g_online_nat.u_on_nat_n_32 ),
-        .\s_q_reg[7]_0 (\g_online_nat.u_on_nat_n_33 ),
-        .\s_q_reg[8]_0 (\g_online_nat.u_on_nat_n_34 ),
-        .\s_q_reg[9]_0 (\g_online_nat.u_on_nat_n_35 ));
+        .\s_q_reg[10]_0 (\g_online_nat.u_on_nat_n_17 ),
+        .\s_q_reg[11]_0 (\g_online_nat.u_on_nat_n_28 ),
+        .\s_q_reg[12]_0 (\g_online_nat.u_on_nat_n_30 ),
+        .\s_q_reg[13]_0 (\g_online_nat.u_on_nat_n_33 ),
+        .\s_q_reg[14]_0 (\g_online_nat.u_on_nat_n_32 ),
+        .\s_q_reg[15]_0 (\g_online_nat.u_on_nat_n_35 ),
+        .\s_q_reg[16]_0 ({acc_p[16],acc_p[9:0]}),
+        .\s_q_reg[17]_0 (\g_online_nat.u_on_nat_n_36 ),
+        .\s_q_reg[18]_0 (\g_online_nat.u_on_nat_n_26 ),
+        .\s_q_reg[19]_0 (\g_online_nat.u_on_nat_n_29 ),
+        .\s_q_reg[20]_0 (\g_online_nat.u_on_nat_n_31 ),
+        .\s_q_reg[21]_0 (\g_online_nat.u_on_nat_n_34 ),
+        .\s_q_reg[22]_0 (\g_online_nat.u_on_nat_n_27 ),
+        .\s_q_reg[23]_0 (\g_online_nat.u_on_nat_n_25 ));
   softmax_requant u_requant
        (.D(mul_p[39:32]),
         .E(mv),
@@ -19590,6 +19537,7 @@ module softmax_top
         .clk(clk),
         .err_sat(err_sat),
         .err_sat_reg(err_sat_i_2_n_0),
+        .err_sat_reg_0(err_sat_i_3_n_0),
         .last_o_reg_0(\g_exp.u_exp_n_0 ),
         .ml(ml),
         .\sat_cnt_reg[15] (\sat_cnt[15]_i_3_n_0 ),
@@ -19597,8 +19545,8 @@ module softmax_top
         .\sat_cnt_reg[15]_1 (\sat_cnt[15]_i_5_n_0 ),
         .\sat_cnt_reg[15]_2 (\sat_cnt[15]_i_6_n_0 ),
         .sat_reg_0(u_requant_n_10),
+        .sat_reg_1(u_requant_n_11),
         .start(start),
-        .start_0(u_requant_n_11),
         .vld_o_reg_0(vld_o),
         .wr_data(wr_data));
   FDRE v1_reg
@@ -19607,6 +19555,7 @@ module softmax_top
         .D(issue),
         .Q(v1),
         .R(\g_exp.u_exp_n_0 ));
+  (* SOFT_HLUTNM = "soft_lutpair105" *) 
   LUT1 #(
     .INIT(2'h1)) 
     \wr_cnt[0]_i_1 
@@ -19619,29 +19568,30 @@ module softmax_top
        (.I0(waddr[0]),
         .I1(waddr[1]),
         .O(wr_cnt0[1]));
-  (* SOFT_HLUTNM = "soft_lutpair105" *) 
+  (* SOFT_HLUTNM = "soft_lutpair97" *) 
   LUT3 #(
     .INIT(8'h6A)) 
     \wr_cnt[2]_i_1 
        (.I0(waddr[2]),
-        .I1(waddr[0]),
-        .I2(waddr[1]),
+        .I1(waddr[1]),
+        .I2(waddr[0]),
         .O(wr_cnt0[2]));
   LUT4 #(
-    .INIT(16'h7F80)) 
+    .INIT(16'h6AAA)) 
     \wr_cnt[3]_i_1 
-       (.I0(waddr[1]),
+       (.I0(waddr[3]),
         .I1(waddr[0]),
-        .I2(waddr[2]),
-        .I3(waddr[3]),
+        .I2(waddr[1]),
+        .I3(waddr[2]),
         .O(wr_cnt0[3]));
+  (* SOFT_HLUTNM = "soft_lutpair97" *) 
   LUT5 #(
     .INIT(32'h6AAAAAAA)) 
     \wr_cnt[4]_i_1 
        (.I0(waddr[4]),
-        .I1(waddr[1]),
-        .I2(waddr[0]),
-        .I3(waddr[2]),
+        .I1(waddr[2]),
+        .I2(waddr[1]),
+        .I3(waddr[0]),
         .I4(waddr[3]),
         .O(wr_cnt0[4]));
   LUT6 #(
@@ -19649,51 +19599,49 @@ module softmax_top
     \wr_cnt[5]_i_1 
        (.I0(waddr[5]),
         .I1(waddr[3]),
-        .I2(waddr[2]),
-        .I3(waddr[0]),
-        .I4(waddr[1]),
+        .I2(waddr[0]),
+        .I3(waddr[1]),
+        .I4(waddr[2]),
         .I5(waddr[4]),
         .O(wr_cnt0[5]));
-  (* SOFT_HLUTNM = "soft_lutpair99" *) 
-  LUT4 #(
-    .INIT(16'h6AAA)) 
+  (* SOFT_HLUTNM = "soft_lutpair104" *) 
+  LUT2 #(
+    .INIT(4'h6)) 
     \wr_cnt[6]_i_1 
        (.I0(waddr[6]),
-        .I1(waddr[4]),
-        .I2(\wr_cnt[7]_i_4_n_0 ),
-        .I3(waddr[5]),
+        .I1(\wr_cnt[7]_i_4_n_0 ),
         .O(wr_cnt0[6]));
   LUT4 #(
-    .INIT(16'h0888)) 
+    .INIT(16'h7000)) 
     \wr_cnt[7]_i_1 
-       (.I0(p_0_in2_in),
-        .I1(start),
-        .I2(s_axis_tvalid),
-        .I3(s_axis_tready),
+       (.I0(s_axis_tvalid),
+        .I1(s_axis_tready),
+        .I2(p_0_in2_in),
+        .I3(start),
         .O(wr_cnt));
   LUT2 #(
     .INIT(4'h8)) 
     \wr_cnt[7]_i_2 
-       (.I0(s_axis_tready),
-        .I1(s_axis_tvalid),
+       (.I0(s_axis_tvalid),
+        .I1(s_axis_tready),
         .O(p_12_in));
-  (* SOFT_HLUTNM = "soft_lutpair99" *) 
-  LUT5 #(
-    .INIT(32'h7FFF8000)) 
+  (* SOFT_HLUTNM = "soft_lutpair104" *) 
+  LUT3 #(
+    .INIT(8'h78)) 
     \wr_cnt[7]_i_3 
        (.I0(waddr[6]),
-        .I1(waddr[4]),
-        .I2(\wr_cnt[7]_i_4_n_0 ),
-        .I3(waddr[5]),
-        .I4(waddr[7]),
+        .I1(\wr_cnt[7]_i_4_n_0 ),
+        .I2(waddr[7]),
         .O(wr_cnt0[7]));
-  LUT4 #(
-    .INIT(16'h8000)) 
+  LUT6 #(
+    .INIT(64'h8000000000000000)) 
     \wr_cnt[7]_i_4 
-       (.I0(waddr[3]),
-        .I1(waddr[2]),
+       (.I0(waddr[5]),
+        .I1(waddr[3]),
         .I2(waddr[0]),
         .I3(waddr[1]),
+        .I4(waddr[2]),
+        .I5(waddr[4]),
         .O(\wr_cnt[7]_i_4_n_0 ));
   FDRE \wr_cnt_reg[0] 
        (.C(clk),
@@ -19744,109 +19692,107 @@ module softmax_top
         .Q(waddr[7]),
         .R(wr_cnt));
   LUT6 #(
-    .INIT(64'hAA0CAAFFAA0CAA00)) 
+    .INIT(64'hFF80FFFFFF800000)) 
     wr_is_last_i_1
        (.I0(wr_is_last_i_2_n_0),
         .I1(wr_is_last_i_3_n_0),
         .I2(wr_is_last_i_4_n_0),
-        .I3(p_12_in),
-        .I4(\mode_full_q[1]_i_1_n_0 ),
+        .I3(wr_is_last_i_5_n_0),
+        .I4(wr_is_last_i_6_n_0),
         .I5(wr_is_last),
         .O(wr_is_last_i_1_n_0));
-  LUT6 #(
-    .INIT(64'h0000000000000001)) 
+  LUT2 #(
+    .INIT(4'h7)) 
     wr_is_last_i_10
-       (.I0(cfg_N[4]),
-        .I1(cfg_N[3]),
-        .I2(cfg_N[2]),
-        .I3(cfg_N[0]),
-        .I4(cfg_N[1]),
-        .I5(cfg_N[5]),
+       (.I0(s_axis_tready),
+        .I1(s_axis_tvalid),
         .O(wr_is_last_i_10_n_0));
   LUT6 #(
-    .INIT(64'h8000000000000000)) 
+    .INIT(64'h955555556AAAAAAA)) 
     wr_is_last_i_11
-       (.I0(waddr[5]),
+       (.I0(n_last_cfg[4]),
         .I1(waddr[3]),
-        .I2(waddr[2]),
-        .I3(waddr[0]),
-        .I4(waddr[1]),
+        .I2(waddr[0]),
+        .I3(waddr[1]),
+        .I4(waddr[2]),
         .I5(waddr[4]),
         .O(wr_is_last_i_11_n_0));
   LUT6 #(
-    .INIT(64'h0000000040040440)) 
+    .INIT(64'hFF07FF00FF00FF07)) 
     wr_is_last_i_2
-       (.I0(wr_is_last_i_5_n_0),
-        .I1(wr_is_last_i_6_n_0),
-        .I2(wr_is_last_i_7_n_0),
-        .I3(waddr[3]),
-        .I4(n_last_cfg[3]),
-        .I5(wr_is_last_i_8_n_0),
+       (.I0(\n_last_cfg[6]_i_2_n_0 ),
+        .I1(cfg_N[8]),
+        .I2(cfg_N[9]),
+        .I3(\n_last_cfg[6]_i_3_n_0 ),
+        .I4(\n_last_cfg[7]_i_2_n_0 ),
+        .I5(cfg_N[6]),
         .O(wr_is_last_i_2_n_0));
   LUT6 #(
-    .INIT(64'hF0F0F0F0F1F0F0F0)) 
+    .INIT(64'h0000000000010101)) 
     wr_is_last_i_3
-       (.I0(cfg_N[3]),
-        .I1(cfg_N[2]),
-        .I2(\n_last_cfg[7]_i_2_n_0 ),
-        .I3(\n_last_cfg[7]_i_4_n_0 ),
-        .I4(cfg_N[0]),
-        .I5(cfg_N[1]),
+       (.I0(n_last_c[5]),
+        .I1(n_last_c[4]),
+        .I2(n_last_c[0]),
+        .I3(s_axis_tvalid),
+        .I4(s_axis_tready),
+        .I5(n_last_c[2]),
         .O(wr_is_last_i_3_n_0));
   LUT6 #(
-    .INIT(64'hBBBBBBBBABBABBBB)) 
+    .INIT(64'h0000000010111110)) 
     wr_is_last_i_4
-       (.I0(wr_is_last_i_9_n_0),
-        .I1(\n_last_cfg[7]_i_2_n_0 ),
-        .I2(cfg_N[6]),
-        .I3(wr_is_last_i_10_n_0),
-        .I4(\n_last_cfg[7]_i_4_n_0 ),
-        .I5(cfg_N[7]),
+       (.I0(n_last_c[3]),
+        .I1(\n_last_cfg[1]_i_2_n_0 ),
+        .I2(\n_last_cfg[6]_i_3_n_0 ),
+        .I3(cfg_N[0]),
+        .I4(cfg_N[1]),
+        .I5(n_last_c[7]),
         .O(wr_is_last_i_4_n_0));
   LUT6 #(
-    .INIT(64'hFFFFDEB77BDEFFFF)) 
+    .INIT(64'h0882200020000882)) 
     wr_is_last_i_5
-       (.I0(n_last_cfg[2]),
-        .I1(waddr[1]),
-        .I2(waddr[2]),
-        .I3(n_last_cfg[1]),
-        .I4(n_last_cfg[0]),
-        .I5(waddr[0]),
-        .O(wr_is_last_i_5_n_0));
-  LUT5 #(
-    .INIT(32'h18844221)) 
-    wr_is_last_i_6
-       (.I0(n_last_cfg[4]),
-        .I1(waddr[5]),
+       (.I0(wr_is_last_i_7_n_0),
+        .I1(n_last_cfg[6]),
         .I2(\wr_cnt[7]_i_4_n_0 ),
-        .I3(waddr[4]),
-        .I4(n_last_cfg[5]),
-        .O(wr_is_last_i_6_n_0));
-  LUT3 #(
-    .INIT(8'h7F)) 
-    wr_is_last_i_7
-       (.I0(waddr[1]),
-        .I1(waddr[0]),
-        .I2(waddr[2]),
-        .O(wr_is_last_i_7_n_0));
-  LUT5 #(
-    .INIT(32'hE77BBDDE)) 
-    wr_is_last_i_8
-       (.I0(n_last_cfg[6]),
-        .I1(waddr[7]),
-        .I2(wr_is_last_i_11_n_0),
         .I3(waddr[6]),
         .I4(n_last_cfg[7]),
+        .I5(waddr[7]),
+        .O(wr_is_last_i_5_n_0));
+  LUT4 #(
+    .INIT(16'hF888)) 
+    wr_is_last_i_6
+       (.I0(p_0_in2_in),
+        .I1(start),
+        .I2(s_axis_tvalid),
+        .I3(s_axis_tready),
+        .O(wr_is_last_i_6_n_0));
+  LUT6 #(
+    .INIT(64'h0000000002000002)) 
+    wr_is_last_i_7
+       (.I0(wr_is_last_i_8_n_0),
+        .I1(wr_is_last_i_9_n_0),
+        .I2(wr_is_last_i_10_n_0),
+        .I3(n_last_cfg[5]),
+        .I4(wr_cnt0[5]),
+        .I5(wr_is_last_i_11_n_0),
+        .O(wr_is_last_i_7_n_0));
+  LUT5 #(
+    .INIT(32'h6AAA9555)) 
+    wr_is_last_i_8
+       (.I0(n_last_cfg[3]),
+        .I1(waddr[2]),
+        .I2(waddr[1]),
+        .I3(waddr[0]),
+        .I4(waddr[3]),
         .O(wr_is_last_i_8_n_0));
   LUT6 #(
-    .INIT(64'h00000000FFFBBBBF)) 
+    .INIT(64'hFEDF7FBFEFFDF7FB)) 
     wr_is_last_i_9
-       (.I0(cfg_N[5]),
-        .I1(\n_last_cfg[7]_i_4_n_0 ),
-        .I2(cfg_N[3]),
-        .I3(\n_last_cfg[5]_i_2_n_0 ),
-        .I4(cfg_N[4]),
-        .I5(\n_last_cfg[7]_i_2_n_0 ),
+       (.I0(n_last_cfg[1]),
+        .I1(n_last_cfg[0]),
+        .I2(waddr[2]),
+        .I3(waddr[1]),
+        .I4(waddr[0]),
+        .I5(n_last_cfg[2]),
         .O(wr_is_last_i_9_n_0));
   FDRE wr_is_last_reg
        (.C(clk),

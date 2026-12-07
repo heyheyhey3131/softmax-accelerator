@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Sun Dec  6 22:12:51 2026
+| Date         : Mon Dec  7 11:08:37 2026
 | Host         : ILFONVTE running 64-bit major release  (build 9200)
 | Command      : report_timing -setup -from {{cfg_N[0]} {cfg_N[1]} {cfg_N[2]} {cfg_N[3]} {cfg_N[4]} {cfg_N[5]} {cfg_N[6]} {cfg_N[7]} {cfg_N[8]} {cfg_N[9]} {cfg_h[0]} {cfg_h[1]} {cfg_h[2]} {cfg_iters[0]} {cfg_iters[1]} {cfg_iters[2]} {cfg_mode[0]} {cfg_mode[1]} m_axis_tready rst_n {s_axis_tdata[0]} {s_axis_tdata[1]} {s_axis_tdata[2]} {s_axis_tdata[3]} {s_axis_tdata[4]} {s_axis_tdata[5]} {s_axis_tdata[6]} {s_axis_tdata[7]} s_axis_tlast s_axis_tuser s_axis_tvalid start} -to [all_registers] -max_paths 5 -nworst 1 -file D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/syn/v2_full/timing_paths_in2reg.rpt
 | Design       : softmax_top
@@ -11,19 +11,19 @@ Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 
 Timing Report
 
-Slack (MET) :             0.785ns  (required time - arrival time)
+Slack (MET) :             0.511ns  (required time - arrival time)
   Source:                 rst_n
                             (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            g_exp.u_exp/g_pla.u_pla/vld_c_reg/R
+  Destination:            g_online_nat.u_on_nat/out_v0_reg/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.322ns  (logic 0.124ns (2.869%)  route 4.198ns (97.131%))
+  Data Path Delay:        4.590ns  (logic 0.124ns (2.702%)  route 4.466ns (97.298%))
   Logic Levels:           1  (LUT1=1)
   Input Delay:            1.000ns
-  Clock Path Skew:        1.572ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.572ns = ( 6.572 - 5.000 ) 
+  Clock Path Skew:        1.565ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.565ns = ( 6.565 - 5.000 ) 
     Source Clock Delay      (SCD):    0.000ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
@@ -38,37 +38,37 @@ Slack (MET) :             0.785ns  (required time - arrival time)
                          input delay                  1.000     1.000    
                                                       0.000     1.000 f  rst_n (IN)
                          net (fo=1, unset)            0.973     1.973    g_exp.u_exp/rst_n
-    SLICE_X41Y59         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
-                         net (fo=99, routed)          3.225     5.322    g_exp.u_exp/g_pla.u_pla/last_o_reg_0
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_c_reg/R
+    SLICE_X30Y44         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=99, routed)          3.493     5.590    g_online_nat.u_on_nat/out_l1_reg_0
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/out_v0_reg/R
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  
                                                       0.000     5.000 r  clk (IN)
-                         net (fo=855, unset)          1.572     6.572    g_exp.u_exp/g_pla.u_pla/clk
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_c_reg/C
-                         clock pessimism              0.000     6.572    
-                         clock uncertainty           -0.035     6.537    
-    SLICE_X27Y45         FDRE (Setup_fdre_C_R)       -0.429     6.108    g_exp.u_exp/g_pla.u_pla/vld_c_reg
+                         net (fo=855, unset)          1.565     6.565    g_online_nat.u_on_nat/clk
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/out_v0_reg/C
+                         clock pessimism              0.000     6.565    
+                         clock uncertainty           -0.035     6.530    
+    SLICE_X29Y34         FDRE (Setup_fdre_C_R)       -0.429     6.101    g_online_nat.u_on_nat/out_v0_reg
   -------------------------------------------------------------------
-                         required time                          6.108    
-                         arrival time                          -5.322    
+                         required time                          6.101    
+                         arrival time                          -5.590    
   -------------------------------------------------------------------
-                         slack                                  0.785    
+                         slack                                  0.511    
 
-Slack (MET) :             0.785ns  (required time - arrival time)
+Slack (MET) :             0.511ns  (required time - arrival time)
   Source:                 rst_n
                             (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            g_exp.u_exp/g_pla.u_pla/vld_d_reg/R
+  Destination:            g_online_nat.u_on_nat/out_v1_reg/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.322ns  (logic 0.124ns (2.869%)  route 4.198ns (97.131%))
+  Data Path Delay:        4.590ns  (logic 0.124ns (2.702%)  route 4.466ns (97.298%))
   Logic Levels:           1  (LUT1=1)
   Input Delay:            1.000ns
-  Clock Path Skew:        1.572ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.572ns = ( 6.572 - 5.000 ) 
+  Clock Path Skew:        1.565ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.565ns = ( 6.565 - 5.000 ) 
     Source Clock Delay      (SCD):    0.000ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
@@ -83,37 +83,37 @@ Slack (MET) :             0.785ns  (required time - arrival time)
                          input delay                  1.000     1.000    
                                                       0.000     1.000 f  rst_n (IN)
                          net (fo=1, unset)            0.973     1.973    g_exp.u_exp/rst_n
-    SLICE_X41Y59         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
-                         net (fo=99, routed)          3.225     5.322    g_exp.u_exp/g_pla.u_pla/last_o_reg_0
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_d_reg/R
+    SLICE_X30Y44         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=99, routed)          3.493     5.590    g_online_nat.u_on_nat/out_l1_reg_0
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/out_v1_reg/R
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  
                                                       0.000     5.000 r  clk (IN)
-                         net (fo=855, unset)          1.572     6.572    g_exp.u_exp/g_pla.u_pla/clk
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_d_reg/C
-                         clock pessimism              0.000     6.572    
-                         clock uncertainty           -0.035     6.537    
-    SLICE_X27Y45         FDRE (Setup_fdre_C_R)       -0.429     6.108    g_exp.u_exp/g_pla.u_pla/vld_d_reg
+                         net (fo=855, unset)          1.565     6.565    g_online_nat.u_on_nat/clk
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/out_v1_reg/C
+                         clock pessimism              0.000     6.565    
+                         clock uncertainty           -0.035     6.530    
+    SLICE_X29Y34         FDRE (Setup_fdre_C_R)       -0.429     6.101    g_online_nat.u_on_nat/out_v1_reg
   -------------------------------------------------------------------
-                         required time                          6.108    
-                         arrival time                          -5.322    
+                         required time                          6.101    
+                         arrival time                          -5.590    
   -------------------------------------------------------------------
-                         slack                                  0.785    
+                         slack                                  0.511    
 
-Slack (MET) :             0.785ns  (required time - arrival time)
+Slack (MET) :             0.511ns  (required time - arrival time)
   Source:                 rst_n
                             (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            g_exp.u_exp/g_pla.u_pla/vld_e_reg/R
+  Destination:            g_online_nat.u_on_nat/v_a_reg/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.322ns  (logic 0.124ns (2.869%)  route 4.198ns (97.131%))
+  Data Path Delay:        4.590ns  (logic 0.124ns (2.702%)  route 4.466ns (97.298%))
   Logic Levels:           1  (LUT1=1)
   Input Delay:            1.000ns
-  Clock Path Skew:        1.572ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.572ns = ( 6.572 - 5.000 ) 
+  Clock Path Skew:        1.565ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.565ns = ( 6.565 - 5.000 ) 
     Source Clock Delay      (SCD):    0.000ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
@@ -128,37 +128,37 @@ Slack (MET) :             0.785ns  (required time - arrival time)
                          input delay                  1.000     1.000    
                                                       0.000     1.000 f  rst_n (IN)
                          net (fo=1, unset)            0.973     1.973    g_exp.u_exp/rst_n
-    SLICE_X41Y59         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
-                         net (fo=99, routed)          3.225     5.322    g_exp.u_exp/g_pla.u_pla/last_o_reg_0
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_e_reg/R
+    SLICE_X30Y44         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=99, routed)          3.493     5.590    g_online_nat.u_on_nat/out_l1_reg_0
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_a_reg/R
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  
                                                       0.000     5.000 r  clk (IN)
-                         net (fo=855, unset)          1.572     6.572    g_exp.u_exp/g_pla.u_pla/clk
-    SLICE_X27Y45         FDRE                                         r  g_exp.u_exp/g_pla.u_pla/vld_e_reg/C
-                         clock pessimism              0.000     6.572    
-                         clock uncertainty           -0.035     6.537    
-    SLICE_X27Y45         FDRE (Setup_fdre_C_R)       -0.429     6.108    g_exp.u_exp/g_pla.u_pla/vld_e_reg
+                         net (fo=855, unset)          1.565     6.565    g_online_nat.u_on_nat/clk
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_a_reg/C
+                         clock pessimism              0.000     6.565    
+                         clock uncertainty           -0.035     6.530    
+    SLICE_X29Y34         FDRE (Setup_fdre_C_R)       -0.429     6.101    g_online_nat.u_on_nat/v_a_reg
   -------------------------------------------------------------------
-                         required time                          6.108    
-                         arrival time                          -5.322    
+                         required time                          6.101    
+                         arrival time                          -5.590    
   -------------------------------------------------------------------
-                         slack                                  0.785    
+                         slack                                  0.511    
 
-Slack (MET) :             0.876ns  (required time - arrival time)
+Slack (MET) :             0.511ns  (required time - arrival time)
   Source:                 rst_n
                             (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            g_online_nat.u_on_nat/out_sel_q_reg/R
+  Destination:            g_online_nat.u_on_nat/v_b2_reg/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.060ns  (logic 0.124ns (3.054%)  route 3.936ns (96.946%))
+  Data Path Delay:        4.590ns  (logic 0.124ns (2.702%)  route 4.466ns (97.298%))
   Logic Levels:           1  (LUT1=1)
   Input Delay:            1.000ns
-  Clock Path Skew:        1.495ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.495ns = ( 6.495 - 5.000 ) 
+  Clock Path Skew:        1.565ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.565ns = ( 6.565 - 5.000 ) 
     Source Clock Delay      (SCD):    0.000ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
@@ -173,37 +173,37 @@ Slack (MET) :             0.876ns  (required time - arrival time)
                          input delay                  1.000     1.000    
                                                       0.000     1.000 f  rst_n (IN)
                          net (fo=1, unset)            0.973     1.973    g_exp.u_exp/rst_n
-    SLICE_X41Y59         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
-                         net (fo=99, routed)          2.963     5.060    g_online_nat.u_on_nat/out_l1_reg_0
-    SLICE_X32Y45         FDRE                                         r  g_online_nat.u_on_nat/out_sel_q_reg/R
+    SLICE_X30Y44         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=99, routed)          3.493     5.590    g_online_nat.u_on_nat/out_l1_reg_0
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_b2_reg/R
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  
                                                       0.000     5.000 r  clk (IN)
-                         net (fo=855, unset)          1.495     6.495    g_online_nat.u_on_nat/clk
-    SLICE_X32Y45         FDRE                                         r  g_online_nat.u_on_nat/out_sel_q_reg/C
-                         clock pessimism              0.000     6.495    
-                         clock uncertainty           -0.035     6.460    
-    SLICE_X32Y45         FDRE (Setup_fdre_C_R)       -0.524     5.936    g_online_nat.u_on_nat/out_sel_q_reg
+                         net (fo=855, unset)          1.565     6.565    g_online_nat.u_on_nat/clk
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_b2_reg/C
+                         clock pessimism              0.000     6.565    
+                         clock uncertainty           -0.035     6.530    
+    SLICE_X29Y34         FDRE (Setup_fdre_C_R)       -0.429     6.101    g_online_nat.u_on_nat/v_b2_reg
   -------------------------------------------------------------------
-                         required time                          5.936    
-                         arrival time                          -5.060    
+                         required time                          6.101    
+                         arrival time                          -5.590    
   -------------------------------------------------------------------
-                         slack                                  0.876    
+                         slack                                  0.511    
 
-Slack (MET) :             0.876ns  (required time - arrival time)
+Slack (MET) :             0.511ns  (required time - arrival time)
   Source:                 rst_n
                             (input port clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            g_online_nat.u_on_nat/out_sel_q_reg_rep/R
+  Destination:            g_online_nat.u_on_nat/v_b_reg/R
                             (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        4.060ns  (logic 0.124ns (3.054%)  route 3.936ns (96.946%))
+  Data Path Delay:        4.590ns  (logic 0.124ns (2.702%)  route 4.466ns (97.298%))
   Logic Levels:           1  (LUT1=1)
   Input Delay:            1.000ns
-  Clock Path Skew:        1.495ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.495ns = ( 6.495 - 5.000 ) 
+  Clock Path Skew:        1.565ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.565ns = ( 6.565 - 5.000 ) 
     Source Clock Delay      (SCD):    0.000ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
@@ -218,23 +218,23 @@ Slack (MET) :             0.876ns  (required time - arrival time)
                          input delay                  1.000     1.000    
                                                       0.000     1.000 f  rst_n (IN)
                          net (fo=1, unset)            0.973     1.973    g_exp.u_exp/rst_n
-    SLICE_X41Y59         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
-                         net (fo=99, routed)          2.963     5.060    g_online_nat.u_on_nat/out_l1_reg_0
-    SLICE_X32Y45         FDRE                                         r  g_online_nat.u_on_nat/out_sel_q_reg_rep/R
+    SLICE_X30Y44         LUT1 (Prop_lut1_I0_O)        0.124     2.097 r  g_exp.u_exp/busy_i_1/O
+                         net (fo=99, routed)          3.493     5.590    g_online_nat.u_on_nat/out_l1_reg_0
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_b_reg/R
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  
                                                       0.000     5.000 r  clk (IN)
-                         net (fo=855, unset)          1.495     6.495    g_online_nat.u_on_nat/clk
-    SLICE_X32Y45         FDRE                                         r  g_online_nat.u_on_nat/out_sel_q_reg_rep/C
-                         clock pessimism              0.000     6.495    
-                         clock uncertainty           -0.035     6.460    
-    SLICE_X32Y45         FDRE (Setup_fdre_C_R)       -0.524     5.936    g_online_nat.u_on_nat/out_sel_q_reg_rep
+                         net (fo=855, unset)          1.565     6.565    g_online_nat.u_on_nat/clk
+    SLICE_X29Y34         FDRE                                         r  g_online_nat.u_on_nat/v_b_reg/C
+                         clock pessimism              0.000     6.565    
+                         clock uncertainty           -0.035     6.530    
+    SLICE_X29Y34         FDRE (Setup_fdre_C_R)       -0.429     6.101    g_online_nat.u_on_nat/v_b_reg
   -------------------------------------------------------------------
-                         required time                          5.936    
-                         arrival time                          -5.060    
+                         required time                          6.101    
+                         arrival time                          -5.590    
   -------------------------------------------------------------------
-                         slack                                  0.876    
+                         slack                                  0.511    
 
 
 
