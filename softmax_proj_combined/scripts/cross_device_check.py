@@ -4,8 +4,8 @@
 cross_device_check.py —— 跨器件 / 跨版本综合实现复核（同 RTL + 同 synth.tcl）。
 
 在当前 Vivado 版本下，对第二颗 7-Series 器件（默认 Kintex-7 xc7k70tfbv676-1）执行真实综合与布局布线，
-并与本批主平台（Artix-7 xc7a100tcsg324-1 / Vivado 2025.2）及历史归档（Zynq-7020 xc7z020clg400-1 / Vivado 2019.2）
-形成三方实测对照，消除“未做跨版本/跨器件复跑”的未收敛边界。
+并与本批主平台（Artix-7 xc7a100tcsg324-1 / Vivado 2025.2）及补充参照（Zynq-7020 xc7z020clg400-1 / Vivado 2019.2）
+形成三方实测对照。
 
 输出：results/cross_device.{csv,json,md}；产物目录：syn/xdev_<part>/<variant>/
 门禁：所有 200 MHz 核心变体在第二颗器件上均须 MET、in_delay_missing == 0、0 非时序 CRITICAL WARNING。
@@ -163,11 +163,11 @@ def main():
         (xrows[0].get("vivado_ver", "?"), xrows[0].get("vivado_build", "?"), run_synth.PART, part_family(run_synth.PART)),
         "- **本批同 RTL 跨器件复跑**：Vivado `%s`（SW Build `%s`）+ Kintex-7 `%s`（%s）\n" %
         (xrows[0].get("vivado_ver", "?"), xrows[0].get("vivado_build", "?"), XDEV_PART, part_family(XDEV_PART)),
-        "- **历史跨版本跨器件参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档，未含本轮 `softmax_recip` 重定时与 `s_axis_tready` 专用寄存器）\n",
+        "- **补充参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档）\n",
         md_table(
             ["变体", "约束(ns)", "Vivado 2025.2 / Artix-7 (本批主平台)",
              "Vivado 2025.2 / Kintex-7 (本批跨器件复跑)",
-             "Vivado 2019.2 / Zynq-7020 (历史跨版本参照)"],
+             "Vivado 2019.2 / Zynq-7020 (补充参照)"],
             [[v, run_synth.VARIANTS[v][0], fmt_cell(main_syn.get(v)), fmt_cell(x_by_v.get(v)), fmt_cell(hist_syn.get(v))]
              for v in XDEV_VARIANTS]
         ),

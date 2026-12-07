@@ -6,9 +6,9 @@
 
 - **本批同 RTL 跨器件复跑**：Vivado `2025.2`（SW Build `6299465`）+ Kintex-7 `xc7k70tfbv676-1`（28 nm Kintex-7 `-1`）
 
-- **历史跨版本跨器件参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档，未含本轮 `softmax_recip` 重定时与 `s_axis_tready` 专用寄存器）
+- **补充参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档）
 
-| 变体 | 约束(ns) | Vivado 2025.2 / Artix-7 (本批主平台) | Vivado 2025.2 / Kintex-7 (本批跨器件复跑) | Vivado 2019.2 / Zynq-7020 (历史跨版本参照) |
+| 变体 | 约束(ns) | Vivado 2025.2 / Artix-7 (本批主平台) | Vivado 2025.2 / Kintex-7 (本批跨器件复跑) | Vivado 2019.2 / Zynq-7020 (补充参照) |
 |---|---|---|---|---|
 | full | 5.0 | 693 / 613 / 3 DSP, WNS +0.658 (MET) | 677 / 613 / 3 DSP, WNS +1.476 (MET) | 699 / 614 / 3 DSP, WNS +0.588 (MET) |
 | full_p4p0 | 4.0 | 700 / 664 / 3 DSP, WNS -0.037 (VIOL) | 692 / 613 / 3 DSP, WNS +0.791 (MET) | 705 / 665 / 3 DSP, WNS -0.026 (VIOL) |

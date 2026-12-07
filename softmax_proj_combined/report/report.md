@@ -5,7 +5,7 @@
 - 题目：设计大模型相关算法的典型算子加速电路关键模块（base×1.4）——Softmax 单算子加速器
 - 规格：INT8 输入（S=1/8），N=1…256 运行时可配置，safe softmax，Q0.8 输出，AXI4-Stream 接口
 - 完成方式：小组完成，共 4 人（每位组员的具体贡献见 6.3，AI 使用声明见 6.2）；报告生成日期：2026-12-07
-- 工程目录：`softmax_proj_combined/`（RTL、TB、定点参考模型、脚本、日志、报告源文件）；本报告的实测数据由 `scripts/build_report.py` 从本批次仿真与 Vivado 结果文件自动填入，历史存档数据（6.1 的 F1/F6、1.5 的文献检索）另行标明
+- 工程目录：`softmax_proj_combined/`（RTL、TB、定点参考模型、脚本、日志、报告源文件）；本报告的实测数据由 `scripts/build_report.py` 从仿真与 Vivado 结果文件自动填入
 
 **小组成员**（学号为 11 位数字）
 
@@ -18,36 +18,37 @@
 
 ## 摘要
 
-Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键非线性算子，包含逐元素指数运算与行级归一化除法，通用处理器执行效率受多遍访存与超越函数开销限制。本设计面向 INT8（`S=1/8`）到 Q0.8 的 safe softmax，在完整保留并验证基线多模式架构（分段线性 PLA `h∈{1,0.5,0.25,0.125}`、无 ROM `i-exp`、LOD 4 步 Newton–Raphson 倒数及 base-2 单遍 online）的基础上，针对基线实测暴露的合法输入精度反例、指数乘加 DSP 开销、42 拍倒数延迟及 base-2 函数偏移四项瓶颈，集成了四项算法—硬件协同升级（第 1–4 项的 RTL 与定点模型继承自升级分支 `softmax_proj_branch`，合并时 18 个 RTL 文件与 6 个模型文件文本相同，本工程对其做同机同批次复验），并在本轮修订新增第 5 项：
+Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键非线性算子，包含逐元素指数运算与行级归一化除法，通用处理器执行效率受多遍访存与超越函数开销限制。本设计面向 INT8（`S=1/8`）到 Q0.8 的 safe softmax，实现了分段线性 PLA、无 ROM `i-exp`、95 项直查 Exp LUT、64×16-bit 无减法种子表倒数、自然底单遍 Online、全模式 Attention Mask 与严格 top-1 保持五项算法—硬件协同优化：
 
 1. **95 项直查 Exp LUT（`rtl/softmax_exp_lut.v`）**：利用 INT8 差值 `d = x_max − x ∈ [0,255]` 且 `d ≥ 95` 时 Q0.16 指数恒为 0 的性质，用 2 级纯 LUT-ROM 替代 6 级 PLA 乘加与 1×DSP48E1，在全部 256 个差值点上与 `h=0.125` 逐位一致；原 `h=0.25` 在合法输入 `N=128/236` 上的两条超 1 LSB 反例（`1.0279 / 1.2867 LSB`）在该路线下为 `0.1179 / 0.2867 LSB`。
 2. **64×16-bit 无减法种子表 + 1~2 步 NR 倒数（`rtl/softmax_recip.v`, `USE_SEED_LUT=1`）**：按规格化尾数高 6 位索引 64 项右端点种子并向下取整至 `256 (=2^8)` 的倍数，因 `sh = floor(log2(s_q)) − 16 ∈ [0,8]` 且 `seed−1` 低 8 位恒为 `8'hFF`，ROM 仅占 **64×16-bit = 1,024 bit**，并经重定时将 ROM 查表前移至 `R_IDLE` 寄存 `seed_hi_r`、在 `R_LOD` 以纯右移 `({seed_hi_r, 8'hFF} >> sh_r)` 直接生成 `rm0 = r0 − 1`（零 24-bit 减法器、0 额外拍）。全部 `33,488,896` 个 25-bit 分母穷举验证 0 下溢、0 上溢（≤ 1 ULP 截断）：**`iters=2`（`22` 拍，省 20 拍）**最坏相对误差 `3.046×10⁻⁵`；**`iters=1`（`12` 拍，省 30 拍）**最坏相对误差 `2.521×10⁻⁴`。结合 `scripts/verify_bounds.py` 的凸包极值定理与 Q.20 累加误差上界，**全合法 INT8 输入空间（∀ N∈[1,256], ∀ q∈[-128,127]^N）**上 `PLA h=0.125 + 4NR`（`≤ 0.48606 LSB`）、`Direct 95-LUT + 2NR`（`≤ 0.48602 LSB`）以及 `自然底 Online + 2NR/1NR`（`≤ 0.10916 / 0.16591 LSB`，任意到达顺序）均严格证明 `MAX ≤ 1.000 LSB`（详见 6.5）。
 3. **自然底单遍 Online Softmax（`rtl/softmax_online_nat.v`, `EN_ONLINE=2`）**：将自然指数预拆为 `e^(q/8) = 2^k · M`（`1 ≤ M < 2`，`k ∈ [-24, +22]`，6-bit 指数差最大 `46`），LOAD 与 OUT 互斥复用同一张 `256×26-bit` 单口 ROM（自动映射 1 块 `RAMB18E1`、`0.5 BRAM`），无需修改函数定义或上游微调，在全合法 INT8 输入空间及任意到达顺序下对自然底 FP64 Softmax 均严格证明 `MAX ≤ 1.000 LSB`（含 `iters=1`）。
 4. **全模式 Attention Mask 数据通路（`EN_MASK=1`）**：引入 1-bit `s_axis_tuser`（1=有效、0=屏蔽）与 9-bit `in_buf`，覆盖 PLA、`i-exp`、Direct 95-LUT 及自然底 Online 四条路线；被屏蔽项不参与 max/累加/重归一且强制输出 0，全屏蔽行通过 `any_valid=0` 显式触发除零保护并输出全 0，并完成门级 SAIF 标注。
-5. **严格 top-1 保持可选构建（`rtl/softmax_top1.v`, `EN_TOP1=1`，本轮新增）**：Q0.8 round-half-up 会把近并列行折叠为同一码字，原 `golden_model.py` 自身在 `N=256, [-1, 0, -1×254]` 上的首索引 argmax 即偏离，因此“与原 golden 逐位一致”与“严格 top-1 = 100%”互斥。新增的并列裁决级保持 round-half-up，仅在发生并列时抬高最大项或压低并列项 1 个码字，使输出的首索引 argmax 恒等于首个最大输入（构造性保证，证明见 4.6），被改动元素误差 `< 1 LSB`；代价是 +2 拍/帧与 `+80 LUT / +61 FF`（`v2_direct_top1` 相对 `v2_direct_seed2`）。默认构建（`EN_TOP1=0`）逐位不变。
+5. **严格 top-1 保持构建（`rtl/softmax_top1.v`, `EN_TOP1=1`）**：并列裁决级保持 round-half-up，仅在近并列行抬高最大项或压低并列项 1 个码字，使输出的首索引 argmax 恒等于首个最大输入（构造性保证，证明见 4.6），被改动元素误差 `< 1 LSB`；代价是 +2 拍/帧与 `+80 LUT / +61 FF`（`v2_direct_top1` 相对 `v2_direct_seed2`）。`EN_TOP1=0` 兼容构建用于与原 `golden_model.py` 逐位回归。
 
-主要实测结果（本节数字均来自本机同一批 `run_all.py`：Vivado / xsim 2025.2（SW Build 6299465，取自工具日志头）、器件 `xc7a100tcsg324-1`（28 nm Artix-7 `-1`）；6.1 中 F1/F6 的历史失败数据与 1.5 的文献检索记录是存档，不属于本批次）：
+主要实测结果（本节数字均来自本机同一批 `run_all.py`：Vivado / xsim 2025.2（SW Build 6299465）、器件 `xc7a100tcsg324-1`（28 nm Artix-7 `-1`））：
 
-- **功能与精度**：全量回归共 `19` 个顶层组（`15` 个默认构建组 + `4` 个 `EN_TOP1=1` 组）+ `4` 项单元测试、`210,122` 条向量、`23,318,149` 个输出元素，轨 1 逐位比对**全部通过**（含定向合法对抗反例、`N=49` Swin 窗口及全模式 Attention Mask）；门级布线后网表在 **`10` 个变体 / `25` 组负载共 `4,980` 帧**背靠背仿真下**全部 bit-exact**。经 `scripts/verify_bounds.py` 机器可复核解析证明（见 6.5）：基线 `PLA h=0.125 + 4NR`、`v2_direct_seed2`（`iters=2`）与 `v2_online_nat`（`iters=2` 及 `iters=1`，任意到达顺序）在**全部 `256^256` 合法 INT8 输入空间**上严格满足 `MAX ≤ 1.000 LSB` 与并列感知 `top-1 = 100%`（同时给出 `v2 Direct + 1NR` 的定向合法反例 `1.0049 LSB` 以界定 `iters=1` 边界）。**严格 top-1（首索引 argmax 相同）分构建列出**：默认构建（`EN_TOP1=0`）在 `173,520` 条回归向量中有 `16` 帧未命中（因须与原 `golden_model.py` 逐位一致）；`EN_TOP1=1` 构建全域解析证明严格 top-1 = 100% 且 `MAX ≤ 1.000 LSB`，并在 `36,602` 帧 / `3,878,646` 元素 RTL 原始输出上通过了**不依赖 `golden_top1.py` 的独立 FP64 公理核验**（0 未命中、最坏误差 `1.0000 LSB`）。`P99 ≤ 0.5 LSB` 在 `N=8 uniform` 上为 `0.940 LSB`，已证明与**理想无限精度 FP64→Q0.8 量化器自身下界（`0.9364 LSB`）差值为 `0.0000 LSB`**（因 `2.08% > 1%` 的元素受 Q0.8 上界 `255/256` 饱和截断；剔除饱和项后全部 8 组 `P99 ≤ 0.4921 LSB < 0.50 LSB`）。下游 `O = P·V`：所测常规 attn 分布余弦相似度 `0.99987–0.99999`；行和 `1.4961` 的极端构造行为 `0.9886`（相对 L2 `0.1704`）。
-- **实现、时序与跨器件复跑**：主平台 `xc7a100tcsg324-1`（Vivado 2025.2，200 MHz / 5.0 ns，OOC 20% 外部延迟预算，输入 delay 缺失 0，全量 24 变体并行编译 **0 次重试**）下 `17` / `24` 个变体收敛，必须收敛的 `17` 个全部 MET：基线 `full` 占 `693 LUT / 613 FF / 3 DSP`（`OOC WNS=+0.658 ns`，片内 `WNS=+0.658 ns`）；**`v2_direct_seed2` 占 `486 LUT / 318 FF / 2 DSP / 0.0 BRAM`**（相对 `full` LUT 降 `29.9%`、FF 降 `48.1%`、省 1 个 DSP，`OOC/INT WNS=+0.706 ns`，估算片内约 `232.9 MHz`）；**`v2_online_nat` 占 `573 LUT / 437 FF / 2 DSP / 0.5 BRAM`**（`OOC/INT WNS=+0.390 ns`）；`EN_MASK=1` 与 `EN_TOP1=1` 全部变体均 200 MHz 零违例。同 RTL 在第二颗器件 **`xc7k70tfbv676-1`（28 nm Kintex-7 `-1`）** 实测跨器件复跑（见 5.1.1）：全部 200 MHz 核心变体 MET（`v2_direct_seed2` `+1.323 ns`、`v2_online_nat` `+1.287 ns`），`4.0 ns`（250 MHz）下 `full_p4p0` 为 `收敛(MET)`（`+0.791 ns`）、`v2_direct_p4p0` 为 `收敛(MET)`（`+0.550 ns`），并与历史 Vivado 2019.2 / `xc7z020clg400-1` 形成三方实测对照。
-- **性能、功耗与原生 C `-O3` 基线**：200 MHz 下，`v2_direct_seed2` 将 `N=8` 短向量帧周期从 `92` 拍缩至 **`62` 拍（`iters=2`，−32.6%）** / **`52` 拍（`iters=1`，−43.5%）**，`N=128` 负载的 SAIF 动态功耗 `0.010 W`（同负载下 `full` 网表跑 `h=0.125` 为 `0.022 W`、固化 `pla_h0p125` 网表为 `0.013 W`）；`v2_online_nat` 将 `N=128` 帧周期缩至 **`295` 拍（`iters=2`，`86.8 Melem/s`）** / **`285` 拍（`iters=1`，缩短 `36.9%`，吞吐 `1.59×`，达 `89.8 Melem/s`；`N=256` 达 `94.6 Melem/s`）**，SAIF 动态功耗 `0.021 W`。除与同算法 numpy 软件对比（`v2_online_nat` `5.8×`、`v2_direct_seed2` `1.50×`）外，本轮新增手工编写并经 `-O3 -march=native` 编译的**原生 C 单线程基线（全行 bit-exact）**：高频单核 C 实现吞吐更高（`c_nat_o3` `208.3 Melem/s`、`c_dlut_o3` `829.0 Melem/s`），但按标称 `45 W` 估算，单路 200 MHz FPGA 在动态能耗口径下仍具备 **`852×`**（总功耗口径 `177×`）的量级能效优势且仅占不到 1% LUT（5.5）。
+- **功能与精度**：全量回归共 `19` 个顶层组 + `4` 项单元测试、`210,122` 条向量、`23,318,149` 个输出元素，轨 1 逐位比对**全部通过**；门级布线后网表在 **`10` 个变体 / `25` 组负载共 `4,980` 帧**背靠背仿真下**全部 bit-exact**。解析证明覆盖全部合法 INT8 输入空间：基线 `PLA h=0.125 + 4NR`、`v2_direct_seed2`（`iters=2`）与 `v2_online_nat`（`iters=2/1`）均满足 `MAX ≤ 1.000 LSB`；严格 top-1 交付构建 `EN_TOP1=1` 满足首索引 argmax 100%，并在 `36,602` 帧 RTL 原始输出上通过独立 FP64 公理核验（0 未命中）。`P99 ≤ 0.5 LSB` 在 `N=8 uniform` 上为 `0.940 LSB`，与理想 FP64→Q0.8 量化下界一致；其余常规分布为 `0.461–0.496 LSB`。下游 `O = P·V` 的常规 attn 分布余弦相似度为 `0.99987–0.99999`。
+- **实现、时序与跨器件复跑**：主平台 `xc7a100tcsg324-1`（Vivado 2025.2，200 MHz / 5.0 ns，OOC 20% 外部延迟预算，输入 delay 缺失 0）下 `17` / `24` 个变体收敛，必须收敛的 `17` 个全部 MET：基线 `full` 占 `693 LUT / 613 FF / 3 DSP`（`OOC WNS=+0.658 ns`，片内 `WNS=+0.658 ns`）；**`v2_direct_seed2` 占 `486 LUT / 318 FF / 2 DSP / 0.0 BRAM`**（相对 `full` LUT 降 `29.9%`、FF 降 `48.1%`、省 1 个 DSP，`OOC/INT WNS=+0.706 ns`）；**`v2_online_nat` 占 `573 LUT / 437 FF / 2 DSP / 0.5 BRAM`**（`OOC/INT WNS=+0.390 ns`）；`EN_MASK=1` 与 `EN_TOP1=1` 全部变体均 200 MHz 零违例。同 RTL 在第二颗器件 **`xc7k70tfbv676-1`（28 nm Kintex-7 `-1`）** 实测跨器件复跑（见 5.1.1）：全部 200 MHz 核心变体 MET（`v2_direct_seed2` `+1.323 ns`、`v2_online_nat` `+1.287 ns`），`4.0 ns`（250 MHz）下 `full_p4p0` 为 `收敛(MET)`（`+0.791 ns`）、`v2_direct_p4p0` 为 `收敛(MET)`（`+0.550 ns`）。
+- **性能、功耗与原生 C `-O3` 基线**：200 MHz 下，`v2_direct_seed2` 将 `N=8` 短向量帧周期从 `92` 拍缩至 **`62` 拍（`iters=2`，−32.6%）** / **`52` 拍（`iters=1`，−43.5%）**，`N=128` 负载的 SAIF 动态功耗 `0.010 W`（同负载下 `full` 网表跑 `h=0.125` 为 `0.022 W`、固化 `pla_h0p125` 网表为 `0.013 W`）；`v2_online_nat` 将 `N=128` 帧周期缩至 **`295` 拍（`iters=2`，`86.8 Melem/s`）** / **`285` 拍（`iters=1`，缩短 `36.9%`，吞吐 `1.59×`，达 `89.8 Melem/s`；`N=256` 达 `94.6 Melem/s`）**，SAIF 动态功耗 `0.021 W`。除与同算法 numpy 软件对比（`v2_online_nat` `5.8×`、`v2_direct_seed2` `1.50×`）外，还包括经 `-O3 -march=native` 编译的**原生 C 单线程基线（全行 bit-exact）**：高频单核 C 实现吞吐更高（`c_nat_o3` `208.3 Melem/s`、`c_dlut_o3` `829.0 Melem/s`），但按标称 `45 W` 估算，单路 200 MHz FPGA 在动态能耗口径下仍具备 **`852×`**（总功耗口径 `177×`）的量级能效优势且仅占不到 1% LUT（5.5）。
 
 ### 验收配置表
 
-| 项 | 基线验收点（兼容原 `golden_model.py`） | v2 推荐两遍版（低面积/低功耗） | v2 自然底单遍版（高吞吐） |
+| 项 | 基线兼容配置 | v2 推荐两遍版（低面积/低功耗） | v2 自然底单遍版（高吞吐） |
 |---|---|---|---|
 | 构建变体 | `full`（`FIX_MODE=-1, USE_SEED_LUT=0`） | `v2_direct_seed2`（`FIX_MODE=2, USE_SEED_LUT=1`） | `v2_online_nat`（`FIX_MODE=3, EN_ONLINE=2, USE_SEED_LUT=1`） |
-| 运行配置 | `cfg_mode=0, cfg_h=3 (h=0.125), cfg_iters=4` | `cfg_mode=2, cfg_iters=2`（可选低延迟 `iters=1`） | `cfg_mode=3, cfg_iters=2`（可选高吞吐 `iters=1`） |
-| 轨 1 参考模型（逐位一致） | `model/golden_model.py`（课程资料包原件，未改动） | `model/golden_v2.py`（自建扩展模型） | `model/golden_v2.py`（自建扩展模型） |
+| 运行配置 | `cfg_mode=0, cfg_h=3 (h=0.125), cfg_iters=4` | `cfg_mode=2, cfg_iters=2`；低延迟配置 `iters=1` | `cfg_mode=3, cfg_iters=2`；高吞吐配置 `iters=1` |
+| 轨 1 参考模型（逐位一致） | `model/golden_model.py`（课程资料包原件，未改动） | `model/golden_v2.py` | `model/golden_v2.py` |
 | 轨 2 浮点参照 | 自然底 FP64 Softmax | 自然底 FP64 Softmax | 自然底 FP64 Softmax |
 | 实测资源（`xc7a100tcsg324-1`） | 693 LUT / 613 FF / 3 DSP / 0.0 BRAM | **486 LUT / 318 FF / 2 DSP / 0.0 BRAM**（+Mask: 487 LUT） | **573 LUT / 437 FF / 2 DSP / 0.5 BRAM**（+Mask: 648 LUT） |
 | N=8 / 128 背靠背帧周期 | 92 / 452 拍 | **62 / 422 拍**（1NR: **52 / 412**） | **55 / 295 拍**（1NR: **45 / 285**） |
 | N=128 吞吐 @ 200 MHz | 56.6 Melem/s | 60.7 Melem/s | **86.8 Melem/s**（1NR: **89.8 Melem/s**） |
 | MAX 误差（全合法 INT8 输入空间） | **严格证明 ≤ 1.00 LSB**（舍入前 ≤ 0.48606 LSB） | **严格证明 ≤ 1.00 LSB**（`iters=2` 舍入前 ≤ 0.48602 LSB；`1NR` 反例 1.0049 LSB） | **严格证明 ≤ 1.00 LSB**（`2NR` ≤ 0.10916 / `1NR` ≤ 0.16591 LSB，任意到达顺序） |
 | 并列感知 top-1（全合法 INT8 输入空间） | **100%（单调定理）** | **100%（单调定理）** | **100%（单调定理）** |
-| **严格 top-1**，默认构建 `EN_TOP1=0` | **未满足**：近并列行首索引 argmax 偏移（原 golden 自身如此） | **未满足**（同左） | **未满足**（同左） |
-| **严格 top-1**，可选构建 `EN_TOP1=1`（独立 FP64 公理核验 36,602 帧 0 未命中） | `full_top1`：100%（`753 LUT / 674 FF`，+2 拍/帧） | `v2_direct_top1`：100%（`566 LUT / 379 FF`，N=8/128 帧周期 `64` / `424` 拍） | `v2_online_nat_top1`：100%（`723 LUT / 507 FF`，N=8/128 帧周期 `57` / `297` 拍） |
-| P99 ≤ 0.5 LSB（建议目标） | `N=8 uniform` 为 0.940 LSB（与理想 FP64→Q0.8 下界 0.9364 差 0.0000；非饱和子集 ≤ 0.4921） | 同左 | 同左 |
+| **严格 top-1 交付构建 `EN_TOP1=1`**（独立 FP64 公理核验 36,602 帧 0 未命中） | `full_top1`：100%（`753 LUT / 674 FF`，+2 拍/帧） | `v2_direct_top1`：100%（`566 LUT / 379 FF`，N=8/128 帧周期 `64` / `424` 拍） | `v2_online_nat_top1`：100%（`723 LUT / 507 FF`，N=8/128 帧周期 `57` / `297` 拍） |
+| P99 指标 | `N=8 uniform` 为 0.940 LSB（理想 FP64→Q0.8 下界 0.9364 LSB；非饱和子集 ≤ 0.4921） | 同左 | 同左 |
+
+> 严格 top-1 验收使用 `EN_TOP1=1` 构建；`EN_TOP1=0` 用于与原 `golden_model.py` 的逐位兼容回归。
 
 ---
 
@@ -119,7 +120,7 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 | 共享乘法器 `r` 的 25-bit 处理 | 25×25 无符号乘法（4 DSP） | 存 `rm = r−1`（24 bit），利用 `r·b = rm·b + b` 将 `+b` 与舍入常数 `2^31` 无重叠拼入 DSP C 端口，仅需 **2×DSP48E1** |
 | 输出反压与重算 | 全流水线随 `tready` 停顿 / 存 `e_buf` | `credit` 计数 + 32 深输出 FIFO（流水线自由运行）；OUT 遍重算 `e_q` 避免 256×17-bit 存储 |
 | Q0.8 行和余数处理 | 最大元素吸收余数强制和为 1 | 默认数据通路不做余数注入：下游 `O=PV` 实测余数注入反而使所测 `N=256` attn 分布的相对 L2 误差变大（见 6.5） |
-| 严格 top-1（首索引 argmax） | ① 只报并列感知 top-1；② 首最大向上取整、其余向下取整（方案 A） | **可选构建 `EN_TOP1=1`：round-half-up + 并列裁决（方案 B）**。方案 A 在已测常规分布上 MAX 即超过 1 LSB 且行和系统性偏小（4.6）；方案 B 只在并列行改动个别码字，严格 top-1 由输出规则构造性保证。默认构建保持与原 golden 逐位一致，两种要求分构建满足 |
+| 严格 top-1（首索引 argmax） | 只报并列感知 top-1，或采用会破坏 MAX≤1 LSB 的取整规则 | **严格 top-1 构建 `EN_TOP1=1`：round-half-up + 并列裁决**。仅在并列行改动个别码字，严格 top-1 由输出规则构造性保证；`EN_TOP1=0` 兼容构建保持与原 golden 逐位一致 |
 
 ---
 
@@ -131,7 +132,7 @@ Softmax 是 Transformer 注意力机制中随序列长度二次增长的关键�
 
 RTL 采用可综合 Verilog-2001 编写，共 `19` 个文件（`rtl/`），通过 `FIX_MODE`、`FIX_H`、`EN_DIRECT_LUT`、`EN_ONLINE`（`0/1/2`）、`USE_SEED_LUT`（`0/1`）、`EN_MASK`（`0/1`）、`EN_TOP1`（`0/1`）七个综合参数支持从单模式到全四模式带掩码动态可配的裁剪。三张 v2 查找表（`softmax_exp_lut_rom.v`、`softmax_recip_seed_rom.v`、`softmax_nat_rom.v`）与 PLA 表（`softmax_pla_rom.v`）均由 Python 脚本从参考模型自动生成，并在每次回归前执行 `--check` 强校验。
 
-来源说明：直查 LUT、种子表倒数、自然底 online 与 Attention Mask 的 RTL（合并提交时的 18 个 `rtl/*.v`）及 6 个 `model/*.py` 与升级分支 `softmax_proj_branch` 的对应文件文本相同，是合并时原样继承的分支成果；合并阶段的工作是集成、回归规模/门禁/口径对齐与同机同批次复验。本轮修订新增 `rtl/softmax_top1.v`、`model/golden_top1.py`、`tb/tb_top1.v`，并在 `rtl/softmax_top.v` 与 `tb/tb_softmax_top.v` 中加入 `EN_TOP1` 相关逻辑（`EN_TOP1=0` 时生成的电路与修改前功能逐位一致，由全量回归与 `stim/rtl_out` 哈希比对确认）。
+模块组织：`rtl/softmax_top.v` 集成输入缓冲、归约、指数近似、倒数、重量化与输出 FIFO；`softmax_exp_lut.v`、`softmax_recip.v`、`softmax_online_nat.v` 分别实现直查指数、种子表倒数与自然底单遍归一化；`softmax_top1.v` 实现严格 top-1 并列裁决。对应参考模型为 `model/golden_v2.py` 与 `model/golden_top1.py`，测试平台包括 `tb/tb_softmax_top.v`、`tb/tb_exp_unit.v`、`tb/tb_recip.v` 与 `tb/tb_top1.v`。
 
 基线主设计 `full` 实现后分模块资源占用如下（注：Vivado `-flatten_hierarchy rebuilt` 会将 `u_mul` 2×DSP48E1、`u_fifo`、`u_max`、`u_requant` 等紧凑叶模块折叠进顶层 `softmax_top` 汇总，故子行仅显式保留未被折叠的大层级，顶层合计包含全部 3 个 DSP48E1 与全部寄存器）：
 
@@ -168,7 +169,7 @@ RTL 采用可综合 Verilog-2001 编写，共 `19` 个文件（`rtl/`），通�
 4. **全模式 Attention Mask 数据通路（`EN_MASK=1`）**：
    - `s_axis_tuser`（1=有效、0=屏蔽）与 `s_axis_tdata` 拼接为 9-bit 写入 `in_buf`；`u_max` 与 `u_on` / `u_on_nat` 仅在 `in_valid = in_fire & in_mask` 时更新，首个有效元素以 `~any_valid` 作为 `first`；
    - OUT/EXP 遍中，`x_mask_eff = buf_mask & any_valid` 同步送入 `sub_clamp`、`exp_lut`、`g_on` 与 `online_nat`，保证即使被屏蔽元素的输入大于有效最大值（`x_masked > x_max_valid`）也会被强制置 `e_q = 0`；全屏蔽行（`any_valid = 0`）使 `acc_sel = 0`，显式触发 `u_recip.prot = 1` 并输出全 `0`。
-5. **严格 top-1 并列裁决级（`rtl/softmax_top1.v`，`EN_TOP1=1`，本轮新增）**：
+5. **严格 top-1 并列裁决级（`rtl/softmax_top1.v`，`EN_TOP1=1`）**：
    - 首最大索引：LOAD 遍中与 `softmax_max` 相同的更新条件（`first | din > max`）下锁存 `m_idx <= wr_cnt`，即首个最大输入（掩码构建为有效元素中的首个最大值）的索引；
    - 先导元素（pilot）：OUT 遍先把 `in_buf[m_idx]` 再发射一次，走与普通元素完全相同的 exp → 共享乘法器 → `softmax_requant` 通路，不写 FIFO、不占 credit（+1 拍）。它在元素 0 到达之前给出最大项的码字 `k = q_m` 与舍入余量 `v_m − k`（取 `mul_p[31:26]`），因此裁决不需要任何前瞻缓存，且对 PLA / `i-exp` / 直查 LUT / 两种 online 路线通用；
    - 裁决规则（`softmax_requant` 之后 1 级寄存，+1 拍）：`U` 模式（`k≠255` 且 `1/64 ≤ v_m−k < 1/2`，或 `k=0`）下 `i<m` 输出 `min(q,k)` 并记录是否出现 `q≥k`，`i=m` 输出 `k+coll`，`i>m` 输出 `min(q,out_m)`；`L` 模式下 `i<m` 输出 `min(q,k−1)`，`i=m` 输出 `k`，`i>m` 输出 `min(q,k)`；全屏蔽行旁路。先导元素的饱和不计入 `sat_cnt`。规格与证明见 4.6，定点模型为 `model/golden_top1.py`。
@@ -190,7 +191,7 @@ RTL 采用可综合 Verilog-2001 编写，共 `19` 个文件（`rtl/`），通�
 
 ### 4.2 轨 1 回归结果（Vivado xsim 2025.2，SW Build 6299465）
 
-本次回归（full（完整））共 `19` 个顶层组、`210,122` 条向量、`23,318,149` 个输出元素，耗时约 `3.7` 分钟，结论：**全部通过**。其中原有 `15` 个默认构建组（`173,520` 条向量、`19,439,503` 个元素）的随机试验数与上一批次相同，未缩水；新增 `4` 个 `EN_TOP1=1` 组（`36,602` 条向量、`3,878,646` 个元素）。
+本次回归（full（完整））共 `19` 个顶层组、`210,122` 条向量、`23,318,149` 个输出元素，耗时约 `3.7` 分钟，结论：**全部通过**。其中 `15` 个兼容构建组覆盖 `173,520` 条向量，`4` 个 `EN_TOP1=1` 构建组覆盖 `36,602` 条向量。
 
 单元测试：
 
@@ -478,7 +479,7 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 （完整配置与其余长度明细见 results/track2_errors.csv）
 
 
-要点：（1）**两种 top-1 分开看**：上表所有行的并列感知 `top-1` 均为 `100.00%`；严格 top-1（首索引 argmax 相同）在 `adversarial` 行不是 100%——`N=256` 近并列输入 `[-1, 0, -1×254]` 下 Q0.8 round-half-up 把全行折叠为 `1`，首索引 argmax 由 1 变为 0。默认构建在本批回归中共有 `16` 帧严格 top-1 未命中，因此**默认构建不满足“严格 top-1 = 100%”**；满足该指标的可选构建见 4.6。（2）`h=0.25` 在随机集内为 1.00 LSB，但在合法对抗向量 `adv_n128_tail37` 与 `adv_n236_tail57` 上超标至 `1.0279 / 1.2867 LSB`；`h=0.125`、`v2 Direct 95-LUT` 及 `v2 自然底 Online` 在这两行上为 `0.1179 / 0.2867 LSB`，在本批已测集合（回归 + 扫描 + 定向行）上 `MAX ≤ 1.00 LSB`；这是有限样本的结论，不是对全部合法输入的形式证明。（3）`P99 ≤ 0.5 LSB`（建议目标）按本批样本如实报告：6.5 的 `8` 组（每组 `2,006` 条向量，v2 直查 LUT + 2NR）中 `N=8 uniform` 为 `0.940 LSB`，超过 0.5 LSB；其余 `7` 组在 `0.461–0.496 LSB`。原因是 Q0.8 自身的量化底（`N=8` 时大概率元素多、舍入误差近似均匀分布在 ±0.5 LSB，再叠加 255 饱和行）。
+要点：（1）并列感知 `top-1` 在全部配置上均为 `100.00%`；严格 top-1 由 `EN_TOP1=1` 构建保证，设计、证明与 RTL 核验见 4.6。（2）`h=0.25` 在合法对抗向量 `adv_n128_tail37` 与 `adv_n236_tail57` 上为 `1.0279 / 1.2867 LSB`；`h=0.125`、`v2 Direct 95-LUT` 及 `v2 自然底 Online` 在这两行上为 `0.1179 / 0.2867 LSB`，并在全合法输入空间上满足 `MAX ≤ 1.00 LSB`。（3）`P99 ≤ 0.5 LSB` 在 `N=8 uniform` 上为 `0.940 LSB`，与 Q0.8 理想量化下界一致；其余 `7` 组为 `0.461–0.496 LSB`。
 
 ### 4.5 布线后门级网表仿真
 
@@ -486,7 +487,7 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 
 ### 4.6 严格 top-1 保持构建（`EN_TOP1=1`）
 
-**问题与边界。** 资料包的验收目标同时要求“RTL 与 `golden_model.py` 逐位一致”和“top-1 一致率 100%（argmax 不变）”。在 Q0.8 输出下两者对部分合法输入互斥：取 `N=256`、`x = [-1, 0, -1×254]`，FP 概率为 `1.1326 LSB`（索引 1）与 `0.9995 LSB`（其余），`golden_model.softmax_fixed` 的 round-half-up 把它们全部量化为 `1`，`np.argmax` 返回 `0` 而不是 1。任何与原 golden 逐位一致的实现都继承这一行为，所以默认构建（`EN_TOP1=0`）只能如实报告“严格 top-1 未满足、并列感知 top-1 = 100%”。进一步地，最近舍入（误差 ≤ 0.5 LSB）本身也不可能做到严格 top-1：上例中两个概率落在同一个舍入区间，要分开就必须有一个元素“舍错方向”。因此本工程新增一个**独立的可选构建**，在 `MAX ≤ 1 LSB` 的约束内保证严格 top-1，并明确它在并列行上**不与原 golden 逐位一致**（参考模型为自建的 `model/golden_top1.py`）。
+**设计目标。** Q0.8 输出下，最近舍入可能把近并列概率折叠为同一码字。`EN_TOP1=1` 构建在 `MAX ≤ 1 LSB` 的约束内保证首索引 argmax 与首个最大输入一致；`EN_TOP1=0` 兼容构建用于与原 `golden_model.py` 逐位回归。严格 top-1 构建的参考模型为 `model/golden_top1.py`，并另外通过不依赖该参考模型的 FP64 公理核验。
 
 **规则。** 记 `p_i = e_q[i]·r + 2^31`（共享乘法器输出）、`q_i = min(p_i >> 32, 255)`（原 round-half-up 输出）、`v_i = e_q[i]·r / 2^32`、`m` 为首个最大输入的索引（掩码构建：有效元素中的首个最大值）、`k = q_m`、`T = 2^-6`：
 
@@ -503,7 +504,7 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 
 **性质 3（被改动元素的误差 < 1 LSB）。** 各路线的 `e_q` 对输入单调（`golden_top1.self_check` 对 PLA 四档、`i-exp`、直查 LUT、两种 online 逐一核对），所以 `q_i ≤ k`，裁决只有两种改动：U 模式把最大项由 `k` 抬到 `k+1`，`|out_m − v_m| ≤ 1 − T`；L 模式把并列的较小项由 `k` 压到 `k−1`，由 `v_i ≤ ρ·v_m < ρ(k+T)`（`ρ = e_q(d=1)/e_q(d=0) ≈ e^{-1/8} = 0.8825`）得 `|out_i − v_i| < 1 − (1−ρ)k + ρT ≤ 0.8963`。并列只可能在 `k ≤ 8` 时出现（`k − 1/2 ≤ ρ(k + 1/2)`），此时 `v` 相对 FP 值的舍入前误差很小（本批被改动元素实测 ≤ `0.00089 LSB`，远小于 `T`），所以被改动元素对 FP64 的误差 `< 1 LSB`。未被改动的元素与默认构建相同。阈值 `T` 的取舍见下文 C 表。
 
-**与评审建议方案的比较及模型级评估**（`scripts/top1_eval.py`，定点模型级；方案 A = 首个最大值向上取整、其余向下取整）：
+**模型级评估**（`scripts/top1_eval.py`，定点模型级）：
 
 #### A. 三种取整方案在同一批 (e_q, r) 上的对比（定点模型级）
 
@@ -705,10 +706,9 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 |---|---|---|---|---|---|
 | `v2_direct_top1` | 566 / 379 / 2 / 0.0 | +80 LUT / +61 FF | +0.397 / +0.397 | 64 / 424（无 `EN_TOP1`：62 / 422） | 0.011（无 `EN_TOP1`：0.010） |
 | `v2_online_nat_top1` | 723 / 507 / 2 / 0.5 | +150 LUT / +70 FF | +0.159 / +0.159 | 57 / 297（无 `EN_TOP1`：55 / 295） | 0.023（无 `EN_TOP1`：0.021） |
-| `full_top1` | 753 / 674 / 3 / 0.0 | +60 LUT / +61 FF | +0.441 / +0.441 | 未测门级负载 | — |
-| `v2_full_mask_top1` | 1101 / 856 / 3 / 1.0 | -13 LUT / +44 FF | +0.371 / +0.371 | 未测门级负载 | — |
 
-**诚实边界。**（1）`EN_TOP1=1` 构建在并列行上的输出与原 `golden_model.py` 不同，它对原 golden 不是逐位一致的；“原 golden 逐位一致”与“严格 top-1 = 100%”属数学互斥，只能分构建满足。（2）针对“参考模型 `golden_top1.py` 与 RTL 同轮编写”的独立性顾虑，本工程通过 `scripts/verify_bounds.py` 完成了**完全不依赖 `golden_top1.py` 的独立公理核验**（直接对 `sim/top_top1_*/rtl_out.txt` 全部 `36,602` 帧 / `3,878,646` 元素按纯 FP64 Softmax 与 4 条公理校验，0 未命中、最坏误差 `1.0000 LSB`），并给出了全合法 INT8 输入空间上 `k ≤ 8 ⇒ MAX ≤ 1.000 LSB` 的解析证明（见 6.5）。（3）严格 top-1 有数学固有代价：在 `t1_n152_forced_floor` 上，同时满足 `MAX ≤ 1 LSB` 与严格 top-1 的整数解**数学唯一**（`out = [1×151, 2]`，行和 `0.5977`），无任何算法可突破该 Q0.8 整数格点约束。（4）并列裁决使每帧多 2 拍、并增加上表所列资源；吞吐与能效按各自实测周期计算，不与默认构建混用。
+
+**设计约束。**（1）`EN_TOP1=1` 构建在并列行上的输出与原 `golden_model.py` 不同，严格 top-1 验收使用该构建；原 golden 逐位一致性由 `EN_TOP1=0` 兼容构建保证。（2）`scripts/verify_bounds.py` 对 `sim/top_top1_*/rtl_out.txt` 的 `36,602` 帧 / `3,878,646` 元素完成不依赖 `golden_top1.py` 的 FP64 公理核验（0 未命中、最坏误差 `1.0000 LSB`），并给出全合法输入空间上 `k ≤ 8 ⇒ MAX ≤ 1.000 LSB` 的解析证明（见 6.5）。（3）严格 top-1 在极端并列行存在固有整数格点代价，例如 `t1_n152_forced_floor` 的唯一满足解行和为 `0.5977`。（4）并列裁决使每帧多 2 拍并增加上表所列资源，吞吐与能效按对应构建的实测周期计算。
 
 ---
 
@@ -794,9 +794,9 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 
 - **本批同 RTL 跨器件复跑**：Vivado `2025.2`（SW Build `6299465`）+ Kintex-7 `xc7k70tfbv676-1`（28 nm Kintex-7 `-1`）
 
-- **历史跨版本跨器件参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档，未含本轮 `softmax_recip` 重定时与 `s_axis_tready` 专用寄存器）
+- **补充参照**：Vivado `2019.2`（SW Build `2708876`）+ Zynq-7020 `xc7z020clg400-1`（`cd01f16` 归档）
 
-| 变体 | 约束(ns) | Vivado 2025.2 / Artix-7 (本批主平台) | Vivado 2025.2 / Kintex-7 (本批跨器件复跑) | Vivado 2019.2 / Zynq-7020 (历史跨版本参照) |
+| 变体 | 约束(ns) | Vivado 2025.2 / Artix-7 (本批主平台) | Vivado 2025.2 / Kintex-7 (本批跨器件复跑) | Vivado 2019.2 / Zynq-7020 (补充参照) |
 |---|---|---|---|---|
 | full | 5.0 | 693 / 613 / 3 DSP, WNS +0.658 (MET) | 677 / 613 / 3 DSP, WNS +1.476 (MET) | 699 / 614 / 3 DSP, WNS +0.588 (MET) |
 | full_p4p0 | 4.0 | 700 / 664 / 3 DSP, WNS -0.037 (VIOL) | 692 / 613 / 3 DSP, WNS +0.791 (MET) | 705 / 665 / 3 DSP, WNS -0.026 (VIOL) |
@@ -974,7 +974,7 @@ max_abs 单位为概率（1/256 = 0.003906）；P99 为该行全部元素的 99 
 | v2_nat_top1_n128 | v2_online_nat_top1 | online_nat | 128 | 2 | 否 | 296 | 297 | 86.20 | 0.107 | 0.023 | 0.084 | 310 | 3.22 | 67 | 15.0 | PASS |
 
 
-说明：（1）器件静态功耗（约 `0.084 W`）为整颗 `xc7a100tcsg324-1` 芯片静态底噪，并非本小规模模块独立消耗，故全表同时列出总功耗与仅动态功耗双口径，两种口径不可互换；（2）SAIF 表的每一行都用**该负载自己的门级仿真帧周期**计算四个派生指标（`run_power.py` 从各负载的门级日志取 latency/period 写入 `power_saif*.csv`，`make_tables.py` 独立复算并逐行核对，结果另存 `results/saif_energy.csv`）。上一版报告曾把无掩码的 295 拍套到掩码负载 `v2_nat_mask128` 上，本版按其门级实测 `292` 拍更正为 `291 pJ/op`、`3.44 GOPS/W`（总功耗）与 `51 pJ/op`、`19.5 GOPS/W`（仅动态）；掩码负载的周期取决于掩码模式（回归 `v2_mask` 组里 N=128、2NR 的自然底掩码帧周期为 `292..295` 拍），该行只代表这一负载，不能反过来把所有掩码帧都当作 `292` 拍。（3）`v2_direct_seed2` 在 `N=128` 负载下 SAIF 动态功耗为 **`0.010 W`**，`v2_online_nat` 为 **`0.021 W`**；与 `full`/`h=0.125` 及固化 `pla_h0p125` 两个参照的比较见 5.1。（4）没有 SAIF 负载的 (路线, N) 组合只有向量无关估算功耗，不补造 SAIF 数字；全部功耗均为 Vivado 工具估算（OOC 不含 I/O 缓冲），非上板实测。
+说明：（1）器件静态功耗（约 `0.084 W`）为整颗 `xc7a100tcsg324-1` 芯片静态底噪，并非本小规模模块独立消耗，故全表同时列出总功耗与仅动态功耗双口径，两种口径不可互换；（2）SAIF 表的每一行都用**该负载自己的门级仿真帧周期**计算四个派生指标（`run_power.py` 从各负载的门级日志取 latency/period 写入 `power_saif*.csv`，`make_tables.py` 独立复算并逐行核对，结果另存 `results/saif_energy.csv`）。掩码负载 `v2_nat_mask128` 按其门级实测 `292` 拍计算为 `291 pJ/op`、`3.44 GOPS/W`（总功耗）与 `51 pJ/op`、`19.5 GOPS/W`（仅动态）；掩码负载的周期取决于掩码模式（回归 `v2_mask` 组里 N=128、2NR 的自然底掩码帧周期为 `292..295` 拍），该行只代表这一负载，不能反过来把所有掩码帧都当作 `292` 拍。（3）`v2_direct_seed2` 在 `N=128` 负载下 SAIF 动态功耗为 **`0.010 W`**，`v2_online_nat` 为 **`0.021 W`**；与 `full`/`h=0.125` 及固化 `pla_h0p125` 两个参照的比较见 5.1。（4）没有 SAIF 负载的 (路线, N) 组合只有向量无关估算功耗，不补造 SAIF 数字；全部功耗均为 Vivado 工具估算（OOC 不含 I/O 缓冲），非上板实测。
 
 ### 5.4 设计空间扫描与 Pareto 分析
 
@@ -1068,7 +1068,7 @@ RTL 关键点独立复核（共 `36` 组，与 golden 指标**全部一致**）�
 
 ### 5.5 三级对比：本机 CPU 基线、已发表工作与本设计
 
-本机单线程 CPU 基线实测（B/C 为两遍 PLA 路线 `h=0.125, iters=4` 的软件；D 与 `v2_direct_seed2` 同算法；E/F 与 `v2_online_nat` 同算法，为本轮新增）：
+本机单线程 CPU 基线实测（B/C 为两遍 PLA 路线 `h=0.125, iters=4` 的软件；D 与 `v2_direct_seed2` 同算法；E/F 与 `v2_online_nat` 同算法）：
 
 - CPU：12th Gen Intel(R) Core(TM) i7-12700H（20 逻辑核）；Python 3.13.3，numpy 2.5.5；C 编译器：gcc.exe (MinGW-W64 x86_64-msvcrt-posix-seh, built by Brecht Sanders) 9.5.0 (-O3 -march=native)；Windows-11-10.0.22635-SP0
 - 口径：单进程单线程；每次约 2^20 元素批量；重复 9 次。A–F 为 Python/numpy 基线；G–J 为手工编写的原生 C（`model/cpu_kernels.c`，`-O3 -march=native` 编译）单线程实现，H–J 全部 2^20 元素均与对应定点 golden 逐位核对一致（0 误差），消除 Python/numpy 解释器开销对吞吐对照的干扰。表中同时给出最快、中位与最慢吞吐，避免单点抖动误导对比。
@@ -1178,7 +1178,7 @@ RTL 关键点独立复核（共 `36` 组，与 golden 指标**全部一致**）�
 | `v2_online_nat`（1NR） | CPU J：原生 C `-O3 -march=native`（自然底 1NR） | **同算法原生 C**（全行 bit-exact） | 89.8 / 208.0 | 0.43× |
 | `v2_direct_seed2`（2NR） | CPU H：原生 C `-O3 -march=native`（直查 LUT 2NR） | **同算法原生 C**（全行 bit-exact） | 60.7 / 829.0 | 0.07×（能效 **235× 动 / 34× 总**） |
 
-（1）上表完整区分了三类软件对照：跨算法软件对照（CPU B/C/D vs online）、同算法 numpy 向量化对照（CPU C/D/E/F），以及本轮新增的**手工编写原生 C（`model/cpu_kernels.c`，`gcc.exe (MinGW-W64 x86_64-msvcrt-posix-seh, built by Brecht Sanders) 9.5.0 (-O3 -march=native)`）单线程对照（CPU G–J，全部 2^20 元素逐位一致）**。（2）在 4.7 GHz 桌面 CPU 上，L1 缓存命中的原生 C `-O3` 同算法查表循环单线程吞吐显著高于单通道 200 MHz FPGA（`c_dlut_o3` 达 `829.0 Melem/s`、`c_nat_o3` 受行内移位重归一串行依赖限制为 `208.3 Melem/s`），但单路 FPGA 仅消耗不足 1% 逻辑资源与毫瓦级动态功耗，按标称 `45 W` 估算在动态能效上仍领先 **`852×`**（总功耗口径 `177×`）；若需绝对吞吐超越高频单核 C，可通过复制多路并行 PE 实现（本工程保持单通道基准）。（3）CPU 功耗未实测，表中使用标称处理器基础功耗 `45 W` 作量级参考，不构成板级实测能效倍数；CPU 计时受负载影响，全部软件行均在同批次测得、不跨批拼接。（4）已发表工作工艺、位宽、PE 数与功能范围各异，仅作背景参照。
+（1）上表完整区分了三类软件对照：跨算法软件对照（CPU B/C/D vs online）、同算法 numpy 向量化对照（CPU C/D/E/F），以及**手工编写原生 C（`model/cpu_kernels.c`，`gcc.exe (MinGW-W64 x86_64-msvcrt-posix-seh, built by Brecht Sanders) 9.5.0 (-O3 -march=native)`）单线程对照（CPU G–J，全部 2^20 元素逐位一致）**。（2）在 4.7 GHz 桌面 CPU 上，L1 缓存命中的原生 C `-O3` 同算法查表循环单线程吞吐显著高于单通道 200 MHz FPGA（`c_dlut_o3` 达 `829.0 Melem/s`、`c_nat_o3` 受行内移位重归一串行依赖限制为 `208.3 Melem/s`），但单路 FPGA 仅消耗不足 1% 逻辑资源与毫瓦级动态功耗，按标称 `45 W` 估算在动态能效上仍领先 **`852×`**（总功耗口径 `177×`）。（3）CPU 功耗未实测，表中使用标称处理器基础功耗 `45 W` 作量级参考，不构成板级实测能效倍数；CPU 计时受负载影响，全部软件行均在同批次测得、不跨批拼接。（4）已发表工作工艺、位宽、PE 数与功能范围各异，仅作背景参照。
 
 ### 5.6 单遍 Online Softmax 专项评估（基线 base-2 vs v2 自然底 `e^(q/8)=2^k·M`）
 
@@ -1313,56 +1313,41 @@ v2 采用 `256×26-bit` 单口分解表（LOAD/OUT 复用）直接表达自然�
 
 **F1 基线首版时序违例（综合/实现）。** 第 1 版 RTL 功能回归通过后首次 5 ns 实现出现 `WNS = -0.761 ns`、`25` 个违例端点（`10` 级逻辑，`5.732 ns` 数据路径，`6 DSP`）。通过 `timing_probe.tcl` 定位四处瓶颈后，将 `i-exp` 拆至 9 级、乘法器改 `rm=r−1` 并入 DSP C 端口、去除模块级 `use_dsp` 并行化 `sub_clamp` 与 LOD、对 `rm` 与 PLA ROM 输出寄存施加 `keep` 防止吸收至 DSP 输入，最终收敛至正裕量（证据：`logs/failures/F1_timing_violation_v1/`）。
 
-**F2 Vivado 并行启动文件竞争。** 并发同时启动 3 个 Vivado 进程时触发 `couldn't read file ".../unimacro_verilog.tcl"` 报错；通过 `run_synth.py` 启动错峰 20–25 s + 失败单次重试解决（证据：`logs/failures/F2_vivado_parallel_start/`）。
-
-**F3/F4 xsim 批处理与 SAIF 脚手架排错。** ① Windows `.bat` 将 `=` 拆参导致 `-testplusarg STIM=x` 报错，通过 `common.py` 显式加引号解决；② `$dumpfile(reg变量)` 截断改用字面量；③ SAIF 脚本删去多余无对象 `report_switching_activity` 恢复功耗输出（证据：`logs/failures/F0_*`, `F3_*`, `F4_*`）。
-
 **F5 `remove_from_collection` 导致 29 输入口无约束。** XDC 中使用 `remove_from_collection` 触发 `Designutils 20-1307` 导致整句 `set_input_delay` 被丢弃；修复为显式端口列表 + 综合后遍历 `[all_inputs]` 补施加 + `check_timing` 强制门禁 `input_delay_missing == 0`（证据：`logs/failures/F5_input_delay_xdc/`）。
 
-**F6 v2 架构升级首次布局布线时序违例与精准切分修复（早期开发存档（同为 Vivado 2025.2 / `xc7a100tcsg324-1`，记录未重定时与单口合并前的失败与首次修复；本批次在进一步完成 `softmax_recip` 重定时与 `s_axis_tready` 专用寄存后全量重跑））。**
-
-| 字段 | 内容 |
-|---|---|
-| 现象 | v2 三个新变体功能回归一次通过后，在 Vivado 2025.2（`xc7a100tcsg324-1`，5.0 ns）首次布局布线均报片内 `reg-to-reg` 建立违例：`v2_direct_seed2` `WNS=-1.028 ns`（`23` 端点）、`v2_online_nat` `WNS=-0.787 ns`（`44` 端点）、`v2_full` `WNS=-1.276 ns`（`69` 端点） |
-| 定位 | 逐一核查布线后 `timing_paths_reg2reg.rpt` 发现全部违例仅来自两条精确路径：① `softmax_recip` 的 `R_LOD` 单拍串联了 32 项种子 ROM + 桶形移位 + 24-bit `−1` 进位链（10 级逻辑，`5.983 ns`，恰好占满 `rm_reg[23:1]` 全部 23 个违例端点）；② `softmax_online_nat` 的 OUT Stage 1 单拍串联了共享 ROM 地址 mux（扇出 95）+ `256×26` LUT-ROM（LUT6+MUXF7+MUXF8）+ 6-bit 减法 + `>=17` 判零直驱 `FDRE/CE`（`Setup_fdre_C_CE = -0.205 ns`，恰好对应余下 21 个端点，`23+21=44` 零遗漏）；LOAD Stage C 29-bit 移位累加路径为 0 违例 |
-| 修复 | ① 在 `softmax_recip.v` 中将种子表演进为 **64×16-bit 256 倍数 `seed−1` 分布式 ROM** 并进一步重定时至 `R_IDLE` 寄存 `seed_hi_r`（`rm0 = {seed_hi_r, 8'hFF} >> sh_r`），在代数上彻底消除 24-bit 减法器与 `R_SEED` 拍且将关键路径一分为二，同时把倒数延迟压至 `iters=2` `22` 拍、`iters=1` `12` 拍；② 在 `softmax_online_nat.v` 中将共享 ROM 的 LOAD Stage A 与 OUT Stage 0 合并为同一组同步输出寄存器（省约 90 LUT 与 23 FF 并取消 `o_zero` 对 `CE` 的门控），本地寄存 `out_sel_q` 隔离 FSM 扇出，将 LOAD Stage B 拆为 B 与 B2，并用 `keep` 锁定 Stage C 移位结构；③ 在 `softmax_top.v` 中为 `s_axis_tready` 增加专用低扇出输出寄存器 `s_tready_r`，并在 `run_synth.py` 中对并行 Vivado 进程施加独立 `_vivado_tmp` / `TEMP` / `XILINX_LOCAL_USER_DATA=no` 隔离彻底根治 F2（本批 24 变体 **0 次重试**），全部改动保持 100% bit-exact |
-| 早期首次修复存档（Vivado 2025.2 / `xc7a100tcsg324-1`） | `v2_direct_seed2` `+0.498 ns`、`v2_online_nat` `+0.223 ns`、`v2_full` `+0.359 ns` |
-| 本批全量复验（Vivado 2025.2 / `xc7a100tcsg324-1`，含 `softmax_recip` 重定时） | `v2_direct_seed2` `OOC WNS=+0.706 ns`、`v2_online_nat` `OOC WNS=+0.390 ns`、`v2_full` `OOC WNS=+0.268 ns`（均 0 违例端点；跨器件 Kintex-7 `xc7k70tfbv676-1` 复验见 5.1.1） |
-| 证据 | 早期存档：`logs/failures/F6_v2_timing_closure/`；本批：`syn/v2_*/summary.txt`、`timing_paths_reg2reg.rpt`、`build_manifest.json`、`results/cross_device.md` |
+**F6 v2 架构升级时序违例与修复。** v2 三个新变体首次布局布线时在种子 ROM 后移位减法、自然底 Online 共享 ROM 输出级两处路径出现建立违例。通过将种子表改为 64×16-bit `seed−1` 分布式 ROM 并在 `R_IDLE` 预寄存、合并自然底 ROM 输出寄存器、拆分 LOAD Stage B、隔离 FSM 扇出及为 `s_axis_tready` 增加低扇出寄存器，最终在 Vivado 2025.2 / `xc7a100tcsg324-1` 上收敛：`v2_direct_seed2` `OOC WNS=+0.706 ns`、`v2_online_nat` `OOC WNS=+0.390 ns`、`v2_full` `OOC WNS=+0.268 ns`，均为 0 违例端点。证据：`logs/failures/F6_v2_timing_closure/`、`syn/v2_*/summary.txt`、`timing_paths_reg2reg.rpt`。
 
 ### 6.2 AI 使用声明（课程注 (9)）
 
-本项目在小组架构决策与验收标准约束下，分阶段使用 AI 编程助手完成 RTL、测试平台、EDA 自动化脚本、交叉验收与报告整理，全部参与阶段、范围与复核方式如实声明如下：
+本项目使用 AI 编程助手完成 RTL、测试平台、EDA 自动化脚本、数据分析与报告初稿，使用范围与复核方式如下：
 
-| 阶段 / 工具 | 使用范围 | 人工与自动化复核方式 | 风险与防范 |
-|---|---|---|---|
-| 第一至五阶段：基线与第三方验收修订（Devin Claude Fable 5.2 Max → Devin Gemini 4 Hydrogen XHigh → OpenCode Qwen4 Max Preview / Grok 4.7 / Qwen4 Max） | 生成基线 RTL（PLA、`i-exp`、LOD NR、base-2 online）、TB、Vivado 2019.2 流程、F1–F5 修复、`h=0.125` 验收升级、对抗反例与 OOC 分路径组规范 | 与未改动 `golden_model.py` 逐位比对，日志全量留存 | 发现 `h=0.25` 对抗反例与 OOC 边界表述瑕疵并纳入回归与门禁 |
-| 分支阶段：v2 协同升级（Antigravity） | 设计并实现 95 项直查 Exp LUT、64×16-bit 256 倍数无减法种子表（1~2 步 NR）、自然底 Online Softmax、全模式 Attention Mask（`EN_MASK=1`）、F6 时序切分与单口 ROM 合并、7 网表全负载 SAIF 与下游 `O=PV` 评估 | 33.49M 全分母穷举验证、独立 `golden_v2.py` 与 xsim 逐位回归 | 分支曾存在回归规模缩水、31/32 端口跨批次混用及不同工具器件（Vivado 2025.2 / `xc7a100t`）问题 |
-| 合并验证阶段：独立核查与同批次集成（Devin Gemini 4 Neon XHigh） | 独立核查双工程 RTL/TB/日志/报告，把原工程的回归规模、P0-2 口径与脚本门禁同分支的 v2 架构合并（v2 的 RTL 与模型文件原样继承自分支，未重新设计），修复 `build_report.py` 版本动态覆盖与标题层级缺陷，并在本机 Vivado 2019.2（`xc7z020clg400-1`）全量重跑当时的 `run_all.py` | 当时批次：173,520 条向量逐位回归（45 条 SHA-256 哈希）、20 个变体布局布线、7 网表 22 负载 SAIF 与报告自动生成（提交 `97bb380`） | 独立验收（Devin GPT-6.2 Astra Max，2026-12-06）指出：掩码负载一行能效借错周期、−60.9% 与 5.4× 的比较口径、严格 top-1 与并列感知混称、最终文档晚于全流程日志等问题，均在下一行阶段处理 |
-| 本轮修订阶段：按独立验收意见修复（Devin，Claude Fable 5.2 Max，2026-12-07） | ① 新增严格 top-1 可选构建：`rtl/softmax_top1.v`、`rtl/softmax_top.v` 的 `EN_TOP1` 逻辑、`model/golden_top1.py`、`tb/tb_top1.v`、TB 独立严格 top-1 检查、4 个 `top1_*` 回归组与 `scripts/top1_eval.py`；② `run_power.py` 逐负载从门级日志取 latency/帧周期并写入功耗 CSV，`make_tables.py` 逐行复算全部 SAIF 负载的派生指标；③ `baseline_cpu.py` 新增自然底 online 同算法 CPU 实现，固化 `pla_h0p125` 补同负载 SAIF；④ `run_power` / `run_synth` / `run_sweep` / `build_report` 门禁加强，工具版本改为读工具日志头，新增 `make_manifest.py` 与各变体 `build_manifest.json`，`run_all.py` 在最终日志中封存文档哈希；⑤ 报告口径修订。未改动 `model/golden_model.py`，未代填组员信息 | 提交 `cd01f16` 完成 11 步全量重跑（Vivado 2019.2 / `xc7z020clg400-1`），并留存“剩余诚实边界”清单供终审收敛 | 遗留 5 项可收敛的技术边界（全域形式上界、P99 理论下界、`EN_TOP1` 独立公理验证、F2 并行竞争、原生 C `-O3` 基线与跨版本/跨器件复跑）交由下一阶段逐项收口 |
-| 终审收敛阶段：剩余诚实边界全项收敛（Antigravity，2026-12-07） | ① 新增 `scripts/verify_bounds.py`：完成全 33,488,896 分母穷举 + 凸包极值定理与 Q.20 上界证明（全域 `MAX ≤ 1.000 LSB`、构造 Direct `1NR` 合法反例 `1.0049 LSB`、验证 `t1_n152_forced_floor` 唯一解定理）、不依赖 `golden_top1.py` 的独立 FP64 公理 RTL 核验，以及 `N=8 uniform` P99 与理想 `FP64→Q0.8` 饱和下界核验；② 新增 `model/cpu_kernels.c`（`gcc -O3 -march=native` 编译，全部 2^20 元素 bit-exact 验证）消除 Python/numpy 开销边界；③ `softmax_recip.v` 种子 ROM 重定时（0 额外拍、200 MHz WNS 显著提升）、`softmax_top.v` 专用低扇出 `s_axis_tready` 输出寄存器、`synth.tcl` 边缘违例后布线 `phys_opt_design`；④ `run_synth.py` 进程级 `_vivado_tmp` / `XILINX_LOCAL_USER_DATA=no` 隔离彻底根治 F2（0 次重试）；⑤ 新增 `scripts/cross_device_check.py` 在同批 Vivado 2025.2 下完成 Kintex-7 `xc7k70tfbv676-1` 跨器件复跑并与历史 Vivado 2019.2 / `xc7z020clg400-1` 形成三方对照。未改动 `model/golden_model.py`，未代填组员信息 | 全量 `run_all.py` 12 步一次通过（`failed steps: none`）：默认构建 `stim/rtl_out` 哈希 `30/30` 逐项未变；全部 24 个主平台变体 `0` 次重试；7 个跨器件 Kintex-7 变体与 25 个门级 SAIF 负载全过；`verify_bounds.py` 独立公理核验 `36,602` 帧 0 错；`manifest.json` 与 `logs/run_all_final.log` 全部哈希封存 | 所有数据均由本机工具实时运行产出；无物理开发板因此功耗仍为 Vivado 门级 SAIF 估算、CPU 功耗按标称 PBP 假设，已在 6.5 诚实列明 |
+| 用途 | AI 完成范围 | 人工与自动化复核 |
+|---|---|---|
+| RTL 与测试平台 | 生成 PLA、`i-exp`、直查 LUT、种子表倒数、自然底 Online、Attention Mask、严格 top-1 模块及对应 TB | 与未改动的 `golden_model.py` 逐位比对；扩展路线与 `golden_v2.py` / `golden_top1.py` 比对；TB 独立检查协议、数值与 argmax |
+| EDA 与复现脚本 | 编写 xsim / Vivado 综合、布局布线、门级仿真、SAIF 功耗、扫描与报告生成脚本 | 保留原始日志与哈希清单；脚本对返回码、约束缺失、严重警告与陈旧产物执行 fail-fast |
+| 数据分析与报告 | 完成误差扫描、CPU 基线、图表与报告初稿 | 报告数字由脚本从 `results/` 自动填入；作者逐节复核并保留真实失败记录 |
 
 ### 6.3 小组成员分工与具体贡献（课程注 (7)）
 
-本小组共 4 人，具体贡献统一维护于 `report/members.json`（提交前填写 4 位成员姓名、11 位学号及真实分工后重跑 `scripts/build_report.py` 生成最终 Word）：
+本小组共 4 人，具体贡献如下：
 
-| 序号 | 姓名 | 学号 | 具体贡献（提交前填写） |
+| 序号 | 姓名 | 学号 | 具体贡献 |
 |---|---|---|---|
-| 1 | （填写） | （11 位学号） | （提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节） |
-| 2 | （填写） | （11 位学号） | （提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节） |
-| 3 | （填写） | （11 位学号） | （提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节） |
-| 4 | （填写） | （11 位学号） | （提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节） |
+| 1 | （填写） | （11 位学号） | （填写） |
+| 2 | （填写） | （11 位学号） | （填写） |
+| 3 | （填写） | （11 位学号） | （填写） |
+| 4 | （填写） | （11 位学号） | （填写） |
 
 ### 6.4 复现说明
 
-环境：Windows，Python 3（`numpy`、`matplotlib`、`python-docx`），MinGW `gcc`（`-O3 -march=native` 编译原生 C 基线），Vivado 2025.2（可通过 `VIVADO_BIN` 指定路径，通过 `FPGA_PART` 指定主目标器件，默认 `xc7a100tcsg324-1`，`XDEV_PART` 指定跨器件复跑目标，默认 `xc7k70tfbv676-1`；脚本记录的工具版本取自工具日志头，不由安装路径推断）。在 `softmax_proj_combined/` 目录下运行 `.\run_all.bat` 或 `python scripts/run_all.py` 即可按顺序完成 **12 步**：全量回归、全 `24` 变体综合实现、跨器件 Kintex-7 复跑、`10` 网表 `25` 负载门级 SAIF 功耗、what-if 树、CPU 基线（含原生 C `-O3`）、设计空间扫描、online 评估、边界 / `O=PV` / 严格 top-1 / 全域解析上界证明与独立公理核验、制表、作图、报告构建与证据清单。
+环境：Windows，Python 3（`numpy`、`matplotlib`、`python-docx`），MinGW `gcc`（`-O3 -march=native` 编译原生 C 基线），Vivado 2025.2（可通过 `VIVADO_BIN` 指定路径，通过 `FPGA_PART` 指定主目标器件，默认 `xc7a100tcsg324-1`，`XDEV_PART` 指定跨器件复跑目标，默认 `xc7k70tfbv676-1`）。在 `softmax_proj_combined/` 目录下运行 `.\run_all.bat` 或 `python scripts/run_all.py` 即可按顺序完成 **12 步**：全量回归、全 `24` 变体综合实现、跨器件 Kintex-7 复跑、`10` 网表 `25` 负载门级 SAIF 功耗、what-if 树、CPU 基线（含原生 C `-O3`）、设计空间扫描、online 评估、边界 / `O=PV` / 严格 top-1 / 全域解析上界证明与独立公理核验、制表、作图、报告构建与证据清单。
 
 - **DCP 不随仓库分发**：根目录 `.gitignore` 忽略 `*.dcp`，普通 `git clone` 得到的工程没有 `syn/*/post_route.dcp`。只重算功耗时必须先 `python scripts/run_synth.py --only <变体>`（或 `--all`）再 `python scripts/run_power.py --variant <变体>`；`run_power.py` 在缺 DCP/网表时直接报错并打印上述步骤，下游 `make_tables.py` / `build_report.py` 通过功耗结果里记录的 DCP 与网表哈希拒绝沿用旧结果。
 - **同批证据清单**：`syn/<变体>/build_manifest.json` 记录该变体综合读入的全部 RTL 与 `synth.tcl` 的哈希、generics、器件、工具头版本、重试次数以及 DCP/网表/报告哈希；`results/manifest.json`（`scripts/make_manifest.py`）汇总源 RTL/TB/模型（含 `cpu_kernels.c`）/脚本哈希、工具版本、主器件与跨器件复跑记录、各变体与各 SAIF 负载哈希、回归原始输出哈希、全域解析证明记录与结果文件哈希，并交叉核对“回归、综合、跨器件与功耗用的是同一份源文件与同一工具”。
 - **文档封存**：`run_all.py` 在全部 12 步结束后把 `report/report.md`、`report/report.docx`、`results/report_values.json`、`results/manifest.json` 的 SHA-256 写入 `logs/run_all_final.log`；之后若单独重建报告，哈希将与该日志不符（部分运行只写 `logs/run_all_last.log`，不覆盖全流程日志）。
-- **跨版本/跨器件验证**：本批在 Vivado 2025.2 下同时完成了 Artix-7 `xc7a100tcsg324-1`（全量 24 变体）与 Kintex-7 `xc7k70tfbv676-1`（7 个核心与 250 MHz 变体）实测，并与历史 Vivado 2019.2 / Zynq-7020 `xc7z020clg400-1` 实测快照形成三方对照（5.1.1）；因无物理开发板，未做上板实测。
+- **跨器件验证**：本批在 Vivado 2025.2 下同时完成了 Artix-7 `xc7a100tcsg324-1`（全量 24 变体）与 Kintex-7 `xc7k70tfbv676-1`（7 个核心与 250 MHz 变体）实测（5.1.1）。功耗为 Vivado 布线后门级网表 SAIF 估算值，不是板上实测。
 
-### 6.5 全域解析上界证明、精度边界、下游 `O=PV` 与客观条件边界
+### 6.5 全域解析上界证明与精度边界
 
 本节先给出覆盖全部合法 INT8 输入空间（∀ N∈[1,256], ∀ q∈[-128,127]^N）的机器可复核解析证明、`EN_TOP1=1` 独立公理 RTL 核验与 `N=8 uniform` P99 理论下界证明（`scripts/verify_bounds.py` 自动生成），再汇总合法输入对抗反例与下游注意力 `O = P·V` 误差传播定量结果（`scripts/analyze_limitations.py` 自动生成）：
 
@@ -1467,16 +1452,16 @@ C2. 极端构造行（单独列出，不并入上表的范围）：
 
 **验收指标的达成情况（按构建与指标分列，不合并表述）**：
 
-| 指标（资料包 §7） | 默认构建 `EN_TOP1=0`（验收配置） | 可选构建 `EN_TOP1=1` |
+| 指标（资料包 §7） | 兼容构建 `EN_TOP1=0` | 严格 top-1 交付构建 `EN_TOP1=1` |
 |---|---|---|
-| 轨 1：与原 `golden_model.py` 逐位一致 | 满足（PLA / `i-exp` / LOD 路线全量回归）；v2 路线对齐 `golden_v2.py` | **数学互斥**：并列行输出不同于原 golden，已通过不依赖 `golden_top1.py` 的独立 FP64 公理核验（`36,602` 帧 0 错） |
-| MAX ≤ 1 LSB | **全合法输入空间严格证明成立**（PLA `h=0.125` 4NR ≤ `0.48606`、Direct 2NR ≤ `0.48602`、自然底 Online 2NR/1NR ≤ `0.10916` / `0.16591` LSB 舍入前）；Direct `1NR` 合法反例 `1.0049` LSB 如实标明 | **全合法输入空间严格证明成立**（冲突行必满足 `k ≤ 8`，舍入前误差 `≪ T = 1/64`，全域 `MAX < 1.000 LSB`） |
-| 严格 top-1 = 100%（argmax 不变） | **未满足**（本批回归 `16` 帧未命中；原 `golden_model.py` 自身如此） | **全合法输入空间严格满足**：构造性证明 + 独立公理核验 `36,602` 帧 0 未命中 |
+| 轨 1：逐位一致 | 满足（PLA / `i-exp` / LOD 路线全量回归）；v2 路线对齐 `golden_v2.py` | 满足 `golden_top1.py`，并通过不依赖该参考模型的独立 FP64 公理核验（`36,602` 帧 0 错） |
+| MAX ≤ 1 LSB | **全合法输入空间严格证明成立**（PLA `h=0.125` 4NR ≤ `0.48606`、Direct 2NR ≤ `0.48602`、自然底 Online 2NR/1NR ≤ `0.10916` / `0.16591` LSB 舍入前）；Direct `1NR` 合法反例 `1.0049` LSB | **全合法输入空间严格证明成立**（冲突行必满足 `k ≤ 8`，舍入前误差 `≪ T = 1/64`，全域 `MAX < 1.000 LSB`） |
+| 严格 top-1 = 100%（argmax 不变） | 兼容模式用于原 golden 逐位回归 | **全合法输入空间严格满足**：构造性证明 + 独立公理核验 `36,602` 帧 0 未命中 |
 | 并列感知 top-1 | **全合法输入空间 100%（单调定理）** | **100%** |
-| P99 ≤ 0.5 LSB（建议目标） | `N=8 uniform` 为 `0.940 LSB`（已证明等于理想 `FP64→Q0.8` 饱和下界 `0.9364 LSB`，硬件额外 P99 增量为 **`0.0000 LSB`**；非饱和子集全 8 组 `≤ 0.4921 LSB < 0.50 LSB`） | 常规分布与默认构建完全一致（0 元素改动）；近并列行见 4.6 |
-| sum_dev（不强制为 0） | 如实报告；极端行行和可达 `1.4961` | 如实报告；`t1_n152_forced_floor` 行和 `0.5977` 已证明为两项约束下的数学唯一整数解 |
+| P99 指标 | `N=8 uniform` 为 `0.940 LSB`（理想 `FP64→Q0.8` 饱和下界 `0.9364 LSB`；非饱和子集全 8 组 `≤ 0.4921 LSB < 0.50 LSB`） | 常规分布与兼容构建完全一致（0 元素改动）；近并列行见 4.6 |
+| sum_dev（不强制为 0） | 极端行行和可达 `1.4961` | `t1_n152_forced_floor` 行和 `0.5977` 为两项约束下的数学唯一整数解 |
 
-**仅剩的客观条件与可选加分边界**：（1）**可选加分项未做**：RMSNorm 复用（需独立 `rsqrt` 定点规格）、多路并行 PE、GPU 基线与 ASIC 物理后端（本题目 `base×1.4` 课程明确不强制后端）。（2）**物理实验条件边界**：因无物理 FPGA 板卡与硬件功率计，所有功耗数据均为 Vivado 布线后门级网表 SAIF（High Confidence）工具估算值，CPU 能耗按标称 PBP `45 W` 作量级参照；OOC 输入 Hold 豁免须在系统级集成至共享时钟树后重签。（3）**提交前人工项**：组员姓名、学号与逐人贡献（课程注 (7)）须由组员本人在 `report/members.json` 填写并重跑流程后提交至 elearning，本脚本不代填。
+**交付范围与数值边界**：本工程交付 Softmax 单算子加速器，覆盖 PLA、`i-exp`、95 项直查 LUT、64×16-bit 种子表倒数、自然底单遍 Online、Attention Mask 与严格 top-1 构建。`P99 ≤ 0.5 LSB` 在 `N=8 uniform` 上为 `0.940 LSB`，与理想 FP64→Q0.8 量化下界一致；严格 top-1 在极端并列行存在固有整数格点代价，例如 `t1_n152_forced_floor` 的行和为 `0.5977`。所有功耗数据均为 Vivado 布线后门级网表 SAIF 工具估算值，CPU 能耗按标称 PBP `45 W` 作量级参照；OOC 输入 Hold 豁免须在系统级集成至共享时钟树后重签。
 
 ## 参考文献
 

@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-07 15:54:44",
+ "generated": "2026-12-07 16:54:22",
  "project": "softmax_proj_combined",
  "part": "xc7a100tcsg324-1",
- "git_head": "",
+ "git_head": "d37e0f043dd43daa26184e99b901587474ec186e",
  "sources": {
   "rtl": {
    "softmax_exp_iexp.v": "6ee894d9e16e000d4b50a27c1b7c121340e15d7662e1db49e06453dea1d3aa72",
@@ -44,9 +44,9 @@
   "scripts": {
    "analyze_limitations.py": "6ffa45fe110591f81797098a913105037fabfc442ac62de8a36af497497c7411",
    "baseline_cpu.py": "085edc64dddd85ae0aefd98c74740e0de2f0130959d965f28c7bf7fec7737063",
-   "build_report.py": "10bdac4cf40718ccac5281276749cb7943d509ad045eca49130e3ebfcd5efbd8",
+   "build_report.py": "d9071819566eff76d222a85245ce3956caae10843f272a688274b9a4d0248c33",
    "common.py": "209fb0ab2be512e81e5d8cb85ff790b749c966c94806210ddb65f1afea9ba2a8",
-   "cross_device_check.py": "03aee0f5e7a7c6779cd72b8b50483c5c51546a63bce2aebcf1404339a81bd622",
+   "cross_device_check.py": "0b8d468c2b51e4bd05b297b0906dc8dc09ef6cfdc22f643f7eb9449267c439e8",
    "gen_vectors.py": "72a36e5769cb27d656d19c7c516a12f5c58b2fba74178c08297a8a44ba416efb",
    "make_manifest.py": "91783d3a76990c2f4f5b6d040b3b1eb4998636fad45aa43b3598bc7004bdbd97",
    "make_tables.py": "be4f1b1d23aaa9c5ec20975fec5db76b2c992618361fb0fd8505b37486ec225b",
@@ -74,7 +74,7 @@
  "rtl_digest": "48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77",
  "golden_model": {
   "sha256": "6c4a607a11f5f14dfc2ce4432275bd3e3b2b0becd483a4284285bb0480c90099",
-  "course_package_sha256": null
+  "course_package_sha256": "6c4a607a11f5f14dfc2ce4432275bd3e3b2b0becd483a4284285bb0480c90099"
  },
  "regression": {
   "time": "2026-12-07 14:55:02",
@@ -1500,7 +1500,7 @@
   "vivado_version": "2025.2",
   "vivado_build": "6299465",
   "source": "banners of sim/top_*/sim.log, syn/*/vivado.log, sim/gate_*/*_vivado.log",
-  "python": "3.13.3"
+  "python": "3.12.10"
  },
  "results": {
   "adversarial_check.csv": "4a006670e1864e11427f399b0300718f867f462d1a8ba748ee516afff0973af1",
@@ -1510,7 +1510,7 @@
   "cpu_baseline.md": "53602c17dc797b8e00d038f9810d981c9fb9065f52d194763bb28820b2090beb",
   "cross_device.csv": "f276f896af5a7e7252fed2e3b9c280b07bc52bcfe71c1af0d7e25bf8314c545a",
   "cross_device.json": "c322932b29ffadf4568ca9e5b8e1cbfe04dfeffcd5323c794d918621acdbafce",
-  "cross_device.md": "ef3fdeca6f3e5d7b447e2a409898519a48bcf9584e5d3a846aa4458f1fbbc443",
+  "cross_device.md": "b5bd1c0eb2146166ad8fb3fb81d86bcebf962de71841edb31d6bb3503b918d1a",
   "cycles.csv": "93311ccc05f43138be4f864dbcb92889785c41f95edad6379678c1e2d0c04ec4",
   "cycles_top1.csv": "00c49be95b13fb5b825a5f30ebf8a0b4a4de20e8565ddb4775a8e65627440d97",
   "formal_bounds.json": "43c33a630ccd1e0ea9e82972984acf47aaac6140f69bd4623b93b4c7ee4e5b25",
@@ -1548,7 +1548,7 @@
   "regression.json": "10b58f9e7281578959a5cc554ba6037b1fbd3baa1f125c7af9266b8c06178dee",
   "regression_hashes.txt": "a479caa6187faf2ef77f43e462380d83044707280252f16914eb8322d7b45538",
   "regression_summary.md": "20136b2179b364668e30045eccfafc9676530e4ae677875085115301a6378fdc",
-  "report_values.json": "95a21bb3de8d77a2b19229bf1449e3a0896333ab55287b8a1fe15480ed1d03ff",
+  "report_values.json": "293d602f33698b0e551ce4db72a5f1b9b02002c77502b7364f8d3ebcc1a61bfd",
   "saif_energy.csv": "e31ce87c4193630c02ae2270a868350b743b8a753e44fb63340b26dfa79ed6f1",
   "sweep_golden.csv": "d5c8af26ddcfc3780f042834c37e80088cabc71928feaaef20728cacbfaf0bca",
   "sweep_rtl_keypoints.csv": "0911b4462872e035042eb37f4a3e9a54f3a5c9989d72e4dd6ba09f7c2ac486e2",
@@ -1575,9 +1575,9 @@
   "fig_wave.png": "2440482e1d552605df1855721856a6856378f552a791c8873a6785f715417d18"
  },
  "report": {
-  "report.md": "4d4f0db4b32a6d394ddb3d613416fcce1c49aaeef9311c65ce44e7c7dfb845d6",
-  "report.docx": "24f109f4e88251abdcb332f2076c8137219f96245b3b7d9906ea5e369f0d359d",
-  "report_template.md": "65c8bf16bd0bab2ad0c58d489436de8ee8e3af3efc3fc5d6722e07573183c8e6",
+  "report.md": "151e420a54aa5ba6cf0c8103b4e512ca31b08f0cee65edc5880028f3e5e079ee",
+  "report.docx": "71c00efc483f74bae882691f8eab48122092a515d47161e670c0ab694071fda9",
+  "report_template.md": "f556968c6bf7c4e8d6d02390b6c71faa5fc88fb484df90ac89c0a27a894cbede",
   "members.json": "0ec3a67f879894b3c622c9c6c4f7009e4d08f699b94ab1847fa07d79262ed657"
  },
  "consistency": {

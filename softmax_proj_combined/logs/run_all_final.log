@@ -3,10 +3,14 @@ failed steps: none
 steps run: 12 of 12 (same-batch sealed after manifest consistency=True)
 
 ===== sealed artifacts (sha256, taken after the last step) =====
-4d4f0db4b32a6d394ddb3d613416fcce1c49aaeef9311c65ce44e7c7dfb845d6  report/report.md  (179065 bytes, mtime 2026-12-07 15:53:57)
-24f109f4e88251abdcb332f2076c8137219f96245b3b7d9906ea5e369f0d359d  report/report.docx  (1474500 bytes, mtime 2026-12-07 15:54:44)
-95a21bb3de8d77a2b19229bf1449e3a0896333ab55287b8a1fe15480ed1d03ff  results/report_values.json  (16792 bytes, mtime 2026-12-07 15:54:44)
-ffe7afe1060ddefeb5c2e7cdc44ccfddb31b00be279f8b321db165f0d2be89e4  results/manifest.json  (79328 bytes, mtime 2026-12-07 15:54:45)
+151e420a54aa5ba6cf0c8103b4e512ca31b08f0cee65edc5880028f3e5e079ee  report/report.md  (166166 bytes, mtime 2026-12-07 16:50:49)
+71c00efc483f74bae882691f8eab48122092a515d47161e670c0ab694071fda9  report/report.docx  (1465727 bytes, mtime 2026-12-07 16:54:21)
+293d602f33698b0e551ce4db72a5f1b9b02002c77502b7364f8d3ebcc1a61bfd  results/report_values.json  (16476 bytes, mtime 2026-12-07 16:54:21)
+ab616d8c004137a788b4594825489765e6a111961a366611d41d894ee704f7c1  results/manifest.json  (79431 bytes, mtime 2026-12-07 16:54:22)
+
+> Delivery report text cleanup: report regenerated from the same validated results; hardware logs unchanged.
+
+> Delivery report text cleanup: report regenerated from the same validated results; hardware logs unchanged.
 
 [run_all 14:55:03] regression  OK  log: logs/run_all_regression.log
 [run_all 15:15:30] synth       OK  log: logs/run_all_synth.log

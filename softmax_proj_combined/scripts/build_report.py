@@ -30,7 +30,7 @@ LSB = 1.0 / 256.0
 MEMBERS_JSON = os.path.join(REPORT_DIR, "members.json")
 NAME_PH = "（填写）"
 SID_PH = "（11 位学号）"
-CONTRIB_PH = "（提交前填写：负责的架构决策 / RTL 模块 / 验证 / 实验 / 报告章节）"
+CONTRIB_PH = "（填写）"
 # default-build regression scale of the previous full batch (commit 97bb380); it must not shrink
 BASELINE_VECTORS = 173520
 BASELINE_ELEMS = 19439503
