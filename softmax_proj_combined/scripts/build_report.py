@@ -256,6 +256,7 @@ def collect():
     V["syn_variants"] = str(len(syn))
     V["syn_met"] = str(sum(1 for r in syn.values() if r["ok"] == "True"))
     V["syn_must"] = str(len(run_synth.MUST_MET))
+    V["syn_retries_total"] = str(sum(max(0, int(r.get("attempts") or 1) - 1) for r in syn.values()))
     f = syn["full"]
     V["fpga_part"] = f.get("part", FPGA_PART)
     V["fpga_family"] = part_family(V["fpga_part"])
@@ -425,6 +426,24 @@ def collect():
     V["v2n_vs_int"] = ratio(r_v2n, "golden_int")
     V["v2n_vs_v2int"] = ratio(r_v2n, "v2_dlut_int", "%.2f")
     V["v2n_vs_fp32"] = ratio(r_v2n, "fp32", "%.2f")
+    V["cpu_c_compiler"] = cpu["info"].get("c_compiler", "none")
+    need(("c_dlut_o3", 128) in cr and ("c_nat_o3", 128) in cr and ("c_nat_it1_o3", 128) in cr and ("c_fp32_o3", 128) in cr,
+         "cpu_baseline.json lacks native C -O3 rows (c_fp32_o3/c_dlut_o3/c_nat_o3/c_nat_it1_o3)")
+    for impl, tag in (("c_fp32_o3", "cfp32"), ("c_dlut_o3", "cdlut"), ("c_nat_o3", "cnat"), ("c_nat_it1_o3", "cnat1")):
+        V["cpu_%s_128" % tag] = "%.1f" % (cr[(impl, 128)]["elem_per_s"] / 1e6)
+        V["cpu_%s_128_med" % tag] = "%.1f" % cr[(impl, 128)]["melem_median"]
+    V["v2d_vs_cdlut"] = ratio(r_v2d, "c_dlut_o3", "%.2f")
+    V["v2n_vs_cnat"] = ratio(r_v2n, "c_nat_o3", "%.2f")
+    V["v2n1_vs_cnat1"] = ratio(r_v2n1, "c_nat_it1_o3", "%.2f")
+    # Energy efficiency ratio (vector-less dynamic FPGA vs PBP-assumed native C -O3)
+    c_nat_pj = m["cpu_power_assumed_w"] / (cr[("c_nat_o3", 128)]["elem_per_s"] * 4) * 1e12
+    c_dlut_pj = m["cpu_power_assumed_w"] / (cr[("c_dlut_o3", 128)]["elem_per_s"] * 4) * 1e12
+    V["cpu_cnat_pj"] = "%.0f" % c_nat_pj
+    V["cpu_cdlut_pj"] = "%.0f" % c_dlut_pj
+    V["v2n_vs_cnat_eff_dyn"] = "%.0f" % (c_nat_pj / r_v2n["pj_op_dyn"])
+    V["v2n_vs_cnat_eff_tot"] = "%.0f" % (c_nat_pj / r_v2n["pj_op_total"])
+    V["v2d_vs_cdlut_eff_dyn"] = "%.0f" % (c_dlut_pj / r_v2d["pj_op_dyn"])
+    V["v2d_vs_cdlut_eff_tot"] = "%.0f" % (c_dlut_pj / r_v2d["pj_op_total"])
     g = cpu.get("gemm", {})
     need(g, "sgemm reference missing in cpu_baseline.json")
     V["gemm_ns"] = "%.4f" % g["ns_per_mac"]
@@ -485,6 +504,41 @@ def collect():
     V["t1_reg_rows"] = "{:,}".format(t1["regular_rows_per_config"])
     V["t1_reg_changed"] = str(t1["regular_changed_elems_B"])
 
+    # ---------------- formal bounds & independent axiom check (scripts/verify_bounds.py)
+    fb = load_json(os.path.join(RES_DIR, "formal_bounds.json"))
+    need(fb.get("top1_independent_rtl", {}).get("available") is True,
+         "formal_bounds.json missing independent RTL axiom check on sim/top_top1_*", batch=True)
+    gb = fb["global_bounds"]
+    V["fb_dens"] = "{:,}".format(fb["denominators_scanned"])
+    V["fb_pre_pla"] = "%.5f" % gb["pla_h0125_4nr"]["pre_lsb"]
+    V["fb_pre_dlut2"] = "%.5f" % gb["dlut_2nr"]["pre_lsb"]
+    V["fb_pre_nat2"] = "%.5f" % gb["nat_2nr"]["pre_lsb"]
+    V["fb_pre_nat1"] = "%.5f" % gb["nat_1nr"]["pre_lsb"]
+    V["fb_ce1_err"] = "%.4f" % gb["dlut_1nr"]["counterexample"]["dlut_1nr_err"]
+    ax = fb["top1_independent_rtl"]
+    V["fb_t1_frames"] = "{:,}".format(ax.get("frames", 0))
+    V["fb_t1_elems"] = "{:,}".format(ax.get("elems", 0))
+    V["fb_t1_worst"] = "%.4f" % ax.get("worst_err_lsb", 0.0)
+    p99_f = fb["p99_q08_floor"]
+    n8u_f = [r for r in p99_f if r["n"] == 8 and r["dist"] == "uniform"][0]
+    V["fb_p99_ideal_n8"] = "%.4f" % n8u_f["p99_ideal"]
+    V["fb_p99_sat_n8"] = "%.2f%%" % n8u_f["sat_pct"]
+    V["fb_p99_nonsat_max"] = "%.4f" % max(r["p99_nonsat"] for r in p99_f)
+    V["fb_p99_pre_max"] = "%.4f" % max(r["p99_pre"] for r in p99_f)
+    V["fb_p99_exact_min"] = "%.2f%%" % min(r["exact_match_pct"] for r in p99_f)
+
+    # ---------------- cross-device check (scripts/cross_device_check.py)
+    xd = load_json(os.path.join(RES_DIR, "cross_device.json"))
+    need(xd.get("rtl_digest") == rtl_digest, "cross_device.json was built from a different RTL snapshot", batch=True)
+    xby = {r["variant"]: r for r in xd["rows"]}
+    V["xdev_part"] = xd["part"]
+    V["xdev_family"] = part_family(xd["part"])
+    for vname, tag in (("full", "full"), ("full_p4p0", "full4"), ("v2_direct_seed2", "v2d"),
+                       ("v2_direct_p4p0", "v2d4"), ("v2_online_nat", "v2n")):
+        xr = xby[vname]
+        V["xdev_%s_wns" % tag] = "%+.3f" % float(xr["wns_ns"])
+        V["xdev_%s_ok" % tag] = "收敛(MET)" if xr["ok"] else "违例(VIOLATED)"
+
     # ---------------- what-if tree
     wt = {r["case"]: r for r in load_csv("whatif_tree.csv")}
     V.update(tree_max_lut=wt["whatif_max_tree"]["lut"], tree_max_ff=wt["whatif_max_tree"]["ff"],
@@ -515,8 +569,17 @@ def collect():
             f6_tools.add(mm.group(1) if mm else None)
     need(len(f6_tools) == 1 and None not in f6_tools, "F6 archive reports do not carry one tool version")
     V["f6_tool"] = f6_tools.pop()
-    need(V["f6_tool"] != V["vivado_ver"] and V["f6_part"] != V["fpga_part"],
-         "template presents F6 as an archive from another tool/device, but it matches the current batch")
+    if V["f6_tool"] == V["vivado_ver"] and V["f6_part"] == V["fpga_part"]:
+        V["f6_scope_note"] = (
+            "早期开发存档（同为 Vivado %s / `%s`，记录未重定时与单口合并前的失败与首次修复；"
+            "本批次在进一步完成 `softmax_recip` 重定时与 `s_axis_tready` 专用寄存后全量重跑）"
+            % (V["f6_tool"], V["f6_part"])
+        )
+    else:
+        V["f6_scope_note"] = (
+            "历史存档（升级分支在 Vivado %s / `%s` 上的失败与修复；本批次 Vivado %s / `%s` 的结果单独列在“本批复验”一行，不混用）"
+            % (V["f6_tool"], V["f6_part"], V["vivado_ver"], V["fpga_part"])
+        )
     return V
 
 

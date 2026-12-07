@@ -1,43 +1,43 @@
-# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xvlog.bat --nolog D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_in_buf.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_max.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_sub_clamp.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_pla_rom.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_exp_pla.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_exp_iexp.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_exp_lut_rom.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_exp_lut.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_exp_unit.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_mul25.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_recip_seed_rom.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_recip.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_requant.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_top1.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_out_fifo.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_online_acc.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_nat_rom.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_online_nat.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\rtl\softmax_top.v D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\tb\tb_softmax_top.v
-# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\top_top1_direct
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_in_buf.v" into library work
+# cmd: E:\AMDDesignTools\2025.2\Vivado\bin\xvlog.bat --nolog E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_in_buf.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_max.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_sub_clamp.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_pla_rom.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_exp_pla.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_exp_iexp.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_exp_lut_rom.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_exp_lut.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_exp_unit.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_mul25.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_recip_seed_rom.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_recip.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_requant.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_top1.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_out_fifo.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_online_acc.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_nat_rom.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_online_nat.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\rtl\softmax_top.v E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\tb\tb_softmax_top.v
+# cwd: E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\sim\top_top1_direct
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_in_buf.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_in_buf
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_max.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_max.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_max
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_sub_clamp.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_sub_clamp.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_sub_clamp
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_pla_rom.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_pla_rom.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_pla_rom
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_pla.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_exp_pla.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_exp_pla
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_iexp.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_exp_iexp.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_exp_iexp
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_lut_rom.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_exp_lut_rom.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_exp_lut_rom
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_lut.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_exp_lut.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_exp_lut
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_exp_unit.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_exp_unit.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_exp_unit
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_mul25.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_mul25.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_mul25
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip_seed_rom.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_recip_seed_rom.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_recip_seed_rom
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_recip.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_recip.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_recip
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_requant.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_requant.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_requant
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top1.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_top1.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_top1
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_out_fifo.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_out_fifo.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_out_fifo
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_online_acc.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_online_acc.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_online_acc
 INFO: [VRFC 10-311] analyzing module softmax_exp2_lut
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_nat_rom.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_nat_rom.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_nat_rom
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_online_nat.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_online_nat.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_online_nat
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/rtl/softmax_top.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/rtl/softmax_top.v" into library work
 INFO: [VRFC 10-311] analyzing module softmax_top
-INFO: [VRFC 10-2263] Analyzing Verilog file "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/tb/tb_softmax_top.v" into library work
 INFO: [VRFC 10-311] analyzing module tb_softmax_top

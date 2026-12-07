@@ -29,13 +29,20 @@ def _default_vivado_bin():
     return r"D:\Applications\Xilinx\Vivado\2019.2\bin"
 
 VIVADO_BIN = os.environ.get("VIVADO_BIN", _default_vivado_bin())
-# Target FPGA part (Zynq-7020 WebPACK, matching baseline softmax_proj);
-# override with FPGA_PART environment variable if needed.
-FPGA_PART = os.environ.get("FPGA_PART", "xc7z020clg400-1")
+# Target FPGA part: auto-select xc7a100tcsg324-1 on Vivado 2025.2 (Artix-7 -1) when
+# Zynq-7020 is not installed; override with FPGA_PART environment variable if needed.
+def _default_part():
+    if "2025.2" in VIVADO_BIN or "AMDDesignTools" in VIVADO_BIN:
+        return "xc7a100tcsg324-1"
+    return "xc7z020clg400-1"
+
+FPGA_PART = os.environ.get("FPGA_PART", _default_part())
 
 # The tool version is never derived from the install path: it is read from the banner the
 # tools print themselves ("Vivado v2019.2 (64-bit)" / "SW Build 2708876 on ...").
-_BANNER_RE = re.compile(r"(?:Vivado|xsim) v(\d+\.\d+(?:\.\d+)?) \(64-bit\)\s*\n[ #*]*SW Build (\d+)")
+_BANNER_RE = re.compile(
+    r"(?:[Vv]ivado|xsim) v(\d+\.\d+(?:\.\d+)?) \(64-bit\)(?:\s*\n[ #*]*Tool Version Limit:[^\n]*)?\s*\n[ #*]*SW Build (\d+)"
+)
 
 
 def tool_banner(text):
@@ -88,7 +95,7 @@ def digest_of(mapping):
 def source_hashes():
     """Hashes of every design / verification / flow source of the project."""
     return dict(rtl=sha256_dir(RTL_DIR, (".v",)), tb=sha256_dir(TB_DIR, (".v",)),
-                model=sha256_dir(MODEL_DIR, (".py",)),
+                model=sha256_dir(MODEL_DIR, (".py", ".c")),
                 scripts=sha256_dir(os.path.join(ROOT, "scripts"), (".py", ".tcl")),
                 whatif=sha256_dir(os.path.join(ROOT, "whatif"), (".v",)))
 
@@ -112,6 +119,8 @@ def part_family(part):
         return "28 nm Zynq-7000 PL `-1`"
     if p.startswith("xc7a"):
         return "28 nm Artix-7 `-1`"
+    if p.startswith("xc7k"):
+        return "28 nm Kintex-7 `-1`"
     return "Xilinx 7-Series `-1`"
 
 RTL_FILES = [
@@ -144,7 +153,7 @@ def cmdline(cmd):
     return " ".join(out)
 
 
-def run_cmd(cmd, cwd, log_path, timeout=None):
+def run_cmd(cmd, cwd, log_path, timeout=None, env=None):
     """Run a command, tee stdout+stderr into log_path, return (returncode, seconds)."""
     t0 = time.time()
     line = cmdline(cmd)
@@ -152,7 +161,7 @@ def run_cmd(cmd, cwd, log_path, timeout=None):
         f.write("# cmd: %s\n# cwd: %s\n" % (line, cwd))
         f.flush()
         p = subprocess.run(line if os.name == "nt" else cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT,
-                           timeout=timeout)
+                           timeout=timeout, env=env)
     return p.returncode, time.time() - t0
 
 

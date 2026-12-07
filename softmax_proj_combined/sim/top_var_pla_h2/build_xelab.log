@@ -1,9 +1,10 @@
-# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xelab.bat --nolog -timescale 1ns/1ps -s snap_top -generic_top "FIX_MODE=0" -generic_top "FIX_H=2" tb_softmax_top
-# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\top_var_pla_h2
-Vivado Simulator 2019.2
-Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
-Running: D:/Applications/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -s snap_top -generic_top FIX_MODE=0 -generic_top FIX_H=2 tb_softmax_top 
-Multi-threading is on. Using 14 slave threads.
+# cmd: E:\AMDDesignTools\2025.2\Vivado\bin\xelab.bat --nolog -timescale 1ns/1ps -s snap_top -generic_top "FIX_MODE=0" -generic_top "FIX_H=2" tb_softmax_top
+# cwd: E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\sim\top_var_pla_h2
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: E:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -s snap_top -generic_top FIX_MODE=0 -generic_top FIX_H=2 tb_softmax_top 
+Multi-threading is on. Using 18 slave threads.
 Starting static elaboration
 Pass Through NonSizing Optimizer
 Completed static elaboration

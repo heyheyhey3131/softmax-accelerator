@@ -110,9 +110,11 @@ module softmax_top #(
     reg        wr_is_last;                    // next beat is element cfg_N-1 (registered compare)
     reg  [7:0] n_last;                        // index of the last element of this frame
     reg        any_valid;                     // EN_MASK: >= 1 unmasked element seen in this frame
+    (* max_fanout = 1, keep = "true" *)
+    reg        s_tready_r;                    // dedicated low-fanout output copy of (state == S_LOAD)
 
-    assign s_axis_tready = (state == S_LOAD);
-    wire in_fire  = s_axis_tvalid & s_axis_tready;
+    assign s_axis_tready = s_tready_r;
+    wire in_fire  = s_axis_tvalid & (state == S_LOAD);
     wire in_end   = in_fire & (s_axis_tlast | wr_is_last);
     wire in_mask  = (EN_MASK != 0) ? s_axis_tuser : 1'b1;
     wire in_valid = in_fire & in_mask;
@@ -209,8 +211,9 @@ module softmax_top #(
     wire        e_vld   = mode_on_nat ? nat_e_vld  : exp_e_vld;
     wire        e_last  = mode_on_nat ? nat_e_last : exp_e_last;
     wire [16:0] e_q     = mode_on_nat ? nat_e_q    : exp_e_q;
-    wire [24:0] on_acc  = (EN_MASK != 0) ? (any_valid ? on_s20[28:4] : 25'd0) : on_s20[28:4];
-    wire [24:0] acc_sel = mode_on ? on_acc : acc;   // right-shift truncation by 4 bits
+    // Registered into acc during S_MAX (when mode_on & !on_busy) so u_recip sees a pure FF
+    // with zero mode_on/any_valid combinational mux ahead of LOD/seed lookup.
+    wire [24:0] acc_sel = acc;
 
     // ------------------------------------------- recip + shared multiplier
     wire        recip_start = (state == S_SUM);
@@ -294,8 +297,9 @@ module softmax_top #(
     // ------------------------------------------------------- control (reset)
     always @(posedge clk) begin
         if (!rst_n) begin
-            state     <= S_IDLE;
-            busy      <= 1'b0;
+            state      <= S_IDLE;
+            s_tready_r <= 1'b0;
+            busy       <= 1'b0;
             done      <= 1'b0;
             err_sat   <= 1'b0;
             err_tlast <= 1'b0;
@@ -325,17 +329,19 @@ module softmax_top #(
             case (state)
                 S_IDLE: begin
                     if (start) begin
-                        busy      <= 1'b1;
-                        done      <= 1'b0;
-                        err_sat   <= 1'b0;
-                        err_tlast <= 1'b0;
-                        state     <= S_LOAD;
+                        busy       <= 1'b1;
+                        done       <= 1'b0;
+                        err_sat    <= 1'b0;
+                        err_tlast  <= 1'b0;
+                        s_tready_r <= 1'b1;
+                        state      <= S_LOAD;
                     end
                 end
                 S_LOAD: begin
                     if (in_end) begin
-                        err_tlast <= (s_axis_tlast != wr_is_last);
-                        state     <= S_MAX;
+                        err_tlast  <= (s_axis_tlast != wr_is_last);
+                        s_tready_r <= 1'b0;
+                        state      <= S_MAX;
                     end
                 end
                 S_MAX: begin
@@ -402,7 +408,7 @@ module softmax_top #(
         end
 
         if (state == S_MAX)
-            acc <= 25'd0;
+            acc <= (mode_on & ((EN_MASK != 0) ? any_valid : 1'b1)) ? on_s20[28:4] : 25'd0;
         else if (st_exp & e_vld)
             acc <= acc + {8'd0, e_q};
     end

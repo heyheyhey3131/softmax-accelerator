@@ -70,19 +70,21 @@ module softmax_recip #(
                 endcase
             end
 
-            reg [3:0]  sh_r;
-            reg [5:0]  idx_r;
-            wire [15:0] seed_hi;
-            softmax_recip_seed_rom u_seed_rom (.idx(idx_r), .seed_hi(seed_hi));
+            reg  [3:0]  sh_r;
+            wire [15:0] seed_hi_c;
+            reg  [15:0] seed_hi_r;
+            // Retimed seed lookup: index 64x16 LUT-ROM in R_IDLE and register seed_hi_r
+            // alongside sh_r, breaking ROM+barrel-shifter critical path with 0 extra cycles.
+            softmax_recip_seed_rom u_seed_rom (.idx(idx_c), .seed_hi(seed_hi_c));
 
             always @(posedge clk) begin
                 if ((st == R_IDLE) & start) begin
-                    sh_r  <= sh_c;
-                    idx_r <= idx_c;
+                    sh_r      <= sh_c;
+                    seed_hi_r <= seed_hi_c;
                 end
             end
-            // Pure shift with zero decrementer: ({seed_hi, 8'hFF} >> sh_r) == (seed >> sh_r) - 1
-            assign rm0 = {seed_hi, 8'hFF} >> sh_r;
+            // Pure shift with zero decrementer: ({seed_hi_r, 8'hFF} >> sh_r) == (seed >> sh_r) - 1
+            assign rm0 = {seed_hi_r, 8'hFF} >> sh_r;
         end else begin : g_lod_legacy
             // Legacy LOD: k = ceil(log2(s_q)) - 16, seed rm0 = 2^(24-k) - 1
             wire      lo16 = |acc[15:0];

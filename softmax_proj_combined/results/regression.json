@@ -2,9 +2,9 @@
  "ok": true,
  "quick": false,
  "partial": false,
- "time": "2026-12-07 10:45:16",
- "vivado_ver": "2019.2",
- "vivado_build": "2708876",
+ "time": "2026-12-07 14:55:02",
+ "vivado_ver": "2025.2",
+ "vivado_build": "6299465",
  "tool_source": "xsim banner of sim/top_*/sim.log",
  "vectors": 210122,
  "elems": 23318149,
@@ -113,7 +113,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 62.7023138999939
+   "sim_seconds": 16.378236055374146
   },
   {
    "name": "n64",
@@ -141,7 +141,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 215.37696504592896
+   "sim_seconds": 45.36295795440674
   },
   {
    "name": "n128",
@@ -169,7 +169,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 382.36465406417847
+   "sim_seconds": 84.46684002876282
   },
   {
    "name": "n256",
@@ -197,7 +197,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 725.0639736652374
+   "sim_seconds": 140.71151304244995
   },
   {
    "name": "misc",
@@ -225,7 +225,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 20.654182195663452
+   "sim_seconds": 7.146212100982666
   },
   {
    "name": "var_pla_h0",
@@ -256,7 +256,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 23.75088143348694
+   "sim_seconds": 7.918777227401733
   },
   {
    "name": "var_pla_h1",
@@ -287,7 +287,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 27.441444396972656
+   "sim_seconds": 8.275740146636963
   },
   {
    "name": "var_pla_h2",
@@ -318,7 +318,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 25.708847761154175
+   "sim_seconds": 8.226212739944458
   },
   {
    "name": "var_pla_h3",
@@ -349,7 +349,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 23.55988836288452
+   "sim_seconds": 8.372257232666016
   },
   {
    "name": "var_iexp",
@@ -379,7 +379,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 29.567890167236328
+   "sim_seconds": 8.634519338607788
   },
   {
    "name": "online",
@@ -409,7 +409,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 106.83510112762451
+   "sim_seconds": 27.155831336975098
   },
   {
    "name": "v2_direct",
@@ -440,7 +440,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 41.164828062057495
+   "sim_seconds": 13.690922737121582
   },
   {
    "name": "v2_online_nat",
@@ -472,7 +472,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 43.577701568603516
+   "sim_seconds": 17.70504379272461
   },
   {
    "name": "v2_full",
@@ -504,7 +504,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 6.206797122955322
+   "sim_seconds": 4.2090723514556885
   },
   {
    "name": "v2_mask",
@@ -537,7 +537,7 @@
    "is_top1": false,
    "t1_fix_rows": 0,
    "t1_fix_elems": 0,
-   "sim_seconds": 23.809834241867065
+   "sim_seconds": 8.854811429977417
   },
   {
    "name": "top1_direct",
@@ -569,7 +569,7 @@
    "is_top1": true,
    "t1_fix_rows": 1098,
    "t1_fix_elems": 1975,
-   "sim_seconds": 59.6714723110199
+   "sim_seconds": 15.295805931091309
   },
   {
    "name": "top1_online_nat",
@@ -602,7 +602,7 @@
    "is_top1": true,
    "t1_fix_rows": 1113,
    "t1_fix_elems": 1991,
-   "sim_seconds": 61.85069441795349
+   "sim_seconds": 21.65683889389038
   },
   {
    "name": "top1_v2_full_mask",
@@ -636,7 +636,7 @@
    "is_top1": true,
    "t1_fix_rows": 1522,
    "t1_fix_elems": 3131,
-   "sim_seconds": 66.65843152999878
+   "sim_seconds": 18.24512267112732
   },
   {
    "name": "top1_legacy",
@@ -667,7 +667,7 @@
    "is_top1": true,
    "t1_fix_rows": 2196,
    "t1_fix_elems": 5064,
-   "sim_seconds": 133.11655950546265
+   "sim_seconds": 25.687358379364014
   }
  ],
  "cycles": [
@@ -5203,28 +5203,29 @@
    "softmax_online_nat.v": "299144e983830d2eaae959a45ed075f8330964052019cab49e5f592e048fa32e",
    "softmax_out_fifo.v": "e0e5237945ae8a369e9cc6e888f42f757e125c4f6b2b11ff5c09d4406767541e",
    "softmax_pla_rom.v": "8fe493fea9345c25becb56a2cfbcc84759d567b8660bce1e29eae8ce22d0e528",
-   "softmax_recip.v": "8eac55a5f7832db93e59e03c06ff13d4b940ffd59976265ee7f014326abc826d",
+   "softmax_recip.v": "6d87f50cd1e0ecbab5446981683a8cbbb5629a78c06bc513d4e0917edde9a406",
    "softmax_recip_seed_rom.v": "015052d66fb9d11ec00a2fbb1658045436a65ab7e3ed540f79468d856d252137",
    "softmax_requant.v": "7d6580faf460eef59efacedd8ab098fab5427e54472efbb8a9d34c5d2876be80",
    "softmax_sub_clamp.v": "a72b8fa4b654348079bcf11fc992368a10b0eacb157b896b70e6cb8331eb2dca",
-   "softmax_top.v": "39e9549f18674950be1dbb3ecd7697df34c130e6dc84e2369221276e750f523e",
-   "softmax_top1.v": "ba217d484ff5c307a17fae6c60696b24a9b3cadb49b40d5688d657137f700f5c"
+   "softmax_top.v": "20b7f2fc2a096db2f3c0fdf29227124a937566e146a9ba70b73c2b978b4d2529",
+   "softmax_top1.v": "583719f852615f3342a576041da25cd46fec5d50d6b2c3d7e5cd69e6ce055b58"
   },
   "tb": {
    "tb_exp_unit.v": "d9803ffcff1573d76af2f4e7047033d92042726b4542bfb764d508aeaec214bc",
    "tb_recip.v": "44a1b9405022988250674bbad09b3312e879c6ce9d9ca726a9f4544306cb484b",
    "tb_softmax_top.v": "dfa8f474f2de64f855fb8893d8d50c09977a5d47f8258b7d0f324492ee270397",
-   "tb_top1.v": "9d545d0e178056f2be15a8e50d07fe6859d85c1254cc021e70c8be573dfaf6cd"
+   "tb_top1.v": "f66c37f3cf9b59b3e18316c801f83dd96cd0086b27e292bb5b4748d5d5fa2771"
   },
   "model": {
+   "cpu_kernels.c": "83c0a9c94325581b5096c7829ab70600ea19c33b4d53aa9b705a999d0a20d10d",
    "gen_pla_rom.py": "db7d3a29d8d61827e34a77ee30641e98d195a93b97f1968b77b053624b3b602b",
    "gen_v2_roms.py": "2c8c704bf314e53b73bac4c123982cbc44bf98daa3a569070b1185a4be341805",
    "golden_ext.py": "3999af6ba1e49496671f408fd6ec31505a53126d236380d7f45aa64550268212",
    "golden_model.py": "6c4a607a11f5f14dfc2ce4432275bd3e3b2b0becd483a4284285bb0480c90099",
-   "golden_top1.py": "0a697ef8e97efc221cd82e4a4713fed77650549b824b3b8bba6f1681ab5a46b4",
+   "golden_top1.py": "07ef21fb88bf39a2a3ed20cf09ee9e60a388275099851848053d114d6b50b901",
    "golden_v2.py": "6c298ea879a95053701d066e2f6fe264ea09c2a66618fd022e6737a7ff8f0038",
    "softmax_ref.py": "fc144663817d5bfa9ee7619cd2b19e14b6774b58562030cefde3616f4399f354"
   }
  },
- "wall_seconds": 1013.4481616020203
+ "wall_seconds": 223.38733100891113
 }

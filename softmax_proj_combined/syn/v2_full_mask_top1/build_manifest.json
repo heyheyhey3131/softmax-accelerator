@@ -8,14 +8,15 @@
   "EN_TOP1=1"
  ],
  "period_ns": 5.0,
- "part": "xc7z020clg400-1",
+ "part": "xc7a100tcsg324-1",
  "max_dsp": -1,
  "io_delay_ns": 1.0,
- "vivado_version": "2019.2",
- "vivado_build": "2708876",
- "started": "2026-12-07 11:12:58",
- "finished": "2026-12-07 11:16:49",
+ "vivado_version": "2025.2",
+ "vivado_build": "6299465",
+ "started": "2026-12-07 15:13:24",
+ "finished": "2026-12-07 15:15:29",
  "rc": 0,
+ "attempts": 1,
  "inputs": {
   "rtl": {
    "softmax_exp_iexp.v": "6ee894d9e16e000d4b50a27c1b7c121340e15d7662e1db49e06453dea1d3aa72",
@@ -31,30 +32,30 @@
    "softmax_online_nat.v": "299144e983830d2eaae959a45ed075f8330964052019cab49e5f592e048fa32e",
    "softmax_out_fifo.v": "e0e5237945ae8a369e9cc6e888f42f757e125c4f6b2b11ff5c09d4406767541e",
    "softmax_pla_rom.v": "8fe493fea9345c25becb56a2cfbcc84759d567b8660bce1e29eae8ce22d0e528",
-   "softmax_recip.v": "8eac55a5f7832db93e59e03c06ff13d4b940ffd59976265ee7f014326abc826d",
+   "softmax_recip.v": "6d87f50cd1e0ecbab5446981683a8cbbb5629a78c06bc513d4e0917edde9a406",
    "softmax_recip_seed_rom.v": "015052d66fb9d11ec00a2fbb1658045436a65ab7e3ed540f79468d856d252137",
    "softmax_requant.v": "7d6580faf460eef59efacedd8ab098fab5427e54472efbb8a9d34c5d2876be80",
    "softmax_sub_clamp.v": "a72b8fa4b654348079bcf11fc992368a10b0eacb157b896b70e6cb8331eb2dca",
-   "softmax_top.v": "39e9549f18674950be1dbb3ecd7697df34c130e6dc84e2369221276e750f523e",
-   "softmax_top1.v": "ba217d484ff5c307a17fae6c60696b24a9b3cadb49b40d5688d657137f700f5c"
+   "softmax_top.v": "20b7f2fc2a096db2f3c0fdf29227124a937566e146a9ba70b73c2b978b4d2529",
+   "softmax_top1.v": "583719f852615f3342a576041da25cd46fec5d50d6b2c3d7e5cd69e6ce055b58"
   },
-  "rtl_digest": "6cd96e354343d0915b616bf3925ea299e3d4588071259df9f0063545f62f2618",
-  "synth_tcl": "adbb8188c6bcf59c5dc58cf578670e7d22c98ea62f42e67d5ff834be6da6379b"
+  "rtl_digest": "48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77",
+  "synth_tcl": "057d083b0b5a5bf16a48b0f9fac1c2ba5478db76fe58457ed2d0c1ca4f3d35a4"
  },
  "inputs_unchanged": true,
  "outputs": {
-  "post_synth.dcp": "ee59b5c839ddda9d9062eff93c01b85fa60eaadad49bdcb55ca983cba59e3382",
-  "post_route.dcp": "dff2d31e162d167f85b89e1ff89acd0dbba8ab0544cede94219defa487209d99",
-  "softmax_top_funcsim.v": "c5dcf3e2d70b55aad4e6d996f240bae4b97d391ffdd138569b785485492c84e3",
-  "summary.txt": "ddc3f92718cf2a62253fd0885950c8d392bbc54f5f2659c39970e9c5547bbbdf",
+  "post_synth.dcp": "ca48d0533b0d91bba0251cde8803f2986ce9e7d34756383637b8b353458728ad",
+  "post_route.dcp": "3656931773c503d209388ef8145cd01c4635ae92cb20cf1126f6929e65e2d8ff",
+  "softmax_top_funcsim.v": "04faba0cf2dc706acd46acc9a964ae738b4443ac7a1702a1d9282c46c486e071",
+  "summary.txt": "6cb2cf16ffc190cbcd25047b7d768a65199bab61252805c811ee3732fa243b31",
   "constraints.xdc": "59fc1db345efe59bd6291b68228f7d74abd2794c904f89f1e16d4e61e7ef947c",
-  "timing_route.rpt": "335f98cf5160b0dee08529052d767469130df0e07d7f94b249cb89de4399c14c",
-  "timing_paths_reg2reg.rpt": "a12d86bcf56e40fe342c8103baef91747b668c4f350439e3348fd9f08261e0de",
-  "util_route.rpt": "06154e4e2eb0bbef3449f71a352fa82ace86109aa74b055931d1a9a9ff2e6a7e",
-  "util_route_hier.rpt": "c71ff40043c09d5c4031415aeebdfe4e9f95d08be3f3ca379651393d9bf918b9",
-  "check_timing.rpt": "76ed19729a61309f415d459c507a3bab37775c3c33d55c8372b926f0fd537699",
-  "route_status.rpt": "7210c95b2db858881e137bec12aa89073ef6691b734cda94cc112ebe001fbc6b",
-  "power.rpt": "30e2dd2e3a1ed22490b4155962d0a295ef523192fc200ad2234bcaa193fe3416",
-  "vivado.log": "b25295014f62624e42166530d5f108e89ae50f18f71cd36e3ff4f2ea7bb63976"
+  "timing_route.rpt": "1411b24b806766d7a70640cf1072b569ce60336ca536ffbee6c3c8d3621e0fbb",
+  "timing_paths_reg2reg.rpt": "02b7e09e5ad549635c88a014b795b6eb91233992f810d8a6b69908f3dd954b40",
+  "util_route.rpt": "716add1111ec5efdcfd8247c0e9f4cd72693eb94e6ecbeb4a5aea5825312e533",
+  "util_route_hier.rpt": "1e2813e0dcd7b13adfe979455520ec1ceff73434602b6165420b7ff3fc8840ac",
+  "check_timing.rpt": "2338e92b588474766bc3bbf6392e97877b254e9300b93115b1f7d60c05b79ce8",
+  "route_status.rpt": "151b520dae67dc6cc0487a1bd6d4f255f4c42570552416827c7f537a643e5f1d",
+  "power.rpt": "3541e518fd2d56f8684d68a803845a20623ee9488ef2fff699a18d0893a0b6d7",
+  "vivado.log": "f43e3f8206cdcc5cb654b526607301a6bfb7c9c4515cd87a241bc0e95d39c207"
  }
 }

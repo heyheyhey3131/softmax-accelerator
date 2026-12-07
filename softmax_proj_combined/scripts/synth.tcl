@@ -74,6 +74,12 @@ opt_design
 place_design
 phys_opt_design
 route_design
+set wns_pre [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
+if {$wns_pre < 0.0 && $wns_pre > -0.6} {
+    puts "POST_ROUTE_PHYS_OPT triggered (wns_pre=$wns_pre ns)"
+    phys_opt_design -directive AggressiveExplore
+    route_design -directive Explore
+}
 
 write_checkpoint -force [file join $outdir post_route.dcp]
 report_utilization                 -file [file join $outdir util_route.rpt]

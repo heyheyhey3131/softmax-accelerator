@@ -1,0 +1,8 @@
+variant,part,period_ns,generics,wns_ns,whs_ns,int_wns_ns,fail_endpoints,out_fail_endpoints,int_fail_endpoints,in_delay_missing,lut,ff,dsp,bram_tile,p_total_w,p_dynamic_w,crit_warnings,errors,route_errors,constraint_ok,ok,vivado_ver,vivado_build,rtl_digest
+full,xc7k70tfbv676-1,5.0,,1.476,0.044,1.476,0,0,0,0,677,613,3,0.0,0.101,0.022,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+full_p4p0,xc7k70tfbv676-1,4.0,,0.791,0.086,0.841,0,0,0,0,692,613,3,0.0,0.107,0.027,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+v2_direct_seed2,xc7k70tfbv676-1,5.0,FIX_MODE=2 USE_SEED_LUT=1,1.323,0.051,1.323,0,0,0,0,442,294,2,0.5,0.093,0.013,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+v2_direct_p4p0,xc7k70tfbv676-1,4.0,FIX_MODE=2 USE_SEED_LUT=1,0.55,0.056,0.55,0,0,0,0,483,318,2,0.0,0.097,0.017,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+v2_online_nat,xc7k70tfbv676-1,5.0,FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1,1.287,0.046,1.287,0,0,0,0,558,437,2,0.5,0.101,0.022,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+v2_online_nat_top1,xc7k70tfbv676-1,5.0,FIX_MODE=3 EN_ONLINE=2 USE_SEED_LUT=1 EN_TOP1=1,1.539,0.061,1.664,0,0,0,0,707,507,2,0.5,0.104,0.024,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77
+v2_full_mask_top1,xc7k70tfbv676-1,5.0,EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 EN_TOP1=1,1.29,0.081,1.29,0,0,0,0,1082,856,3,1.0,0.11,0.031,0,0,0,True,True,2025.2,6299465,48fcf5a7ad9cbe25af34b2e32b37b502b2ec3d51d702ba9101452ebcf93e5b77

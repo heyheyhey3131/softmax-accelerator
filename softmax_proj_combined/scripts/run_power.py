@@ -234,6 +234,15 @@ def main():
         rpt = os.path.join(wd, "power_%s.rpt" % name)
         vlog = os.path.join(wd, name + "_vivado.log")
         if gate_ok and cyc and os.path.exists(saif):
+            # Vivado 2025.2 xsim writes Verilog escaped identifiers in SAIF as \\name\  which
+            # Vivado 2025.2 read_saif fails to unescape (dropping generate-block & internal nets
+            # from ~99% down to ~65%). Normalize \\ident\  -> ident before read_saif & hashing.
+            if not reuse:
+                raw_saif = read_text(saif)
+                norm_saif = re.sub(r'\\\\([^ \r\n()]+)\\ ', lambda m: m.group(1).replace(r'\.', '.'), raw_saif)
+                if norm_saif != raw_saif:
+                    with open(saif, "w", encoding="utf-8", newline="\n") as sf:
+                        sf.write(norm_saif)
             for stale in (rpt, vlog):
                 if os.path.exists(stale):
                     os.remove(stale)

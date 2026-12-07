@@ -125,6 +125,26 @@ def main():
                              gate_log_sha256=(sha256_file(glog) if os.path.exists(glog) else None))
     man["power"] = power
 
+    # ---- formal bounds & cross-device check
+    fb_path = os.path.join(RES_DIR, "formal_bounds.json")
+    check(os.path.exists(fb_path), "results/formal_bounds.json missing")
+    if os.path.exists(fb_path):
+        fb = json.load(open(fb_path, encoding="utf-8"))
+        check(fb.get("top1_independent_rtl", {}).get("available") is True,
+              "independent axiom-level RTL check did not run on sim/top_top1_*")
+        man["formal_bounds"] = dict(denominators_scanned=fb.get("denominators_scanned"),
+                                    top1_rtl_frames=fb.get("top1_independent_rtl", {}).get("frames"),
+                                    top1_rtl_elems=fb.get("top1_independent_rtl", {}).get("elems"))
+
+    xd_path = os.path.join(RES_DIR, "cross_device.json")
+    check(os.path.exists(xd_path), "results/cross_device.json missing")
+    if os.path.exists(xd_path):
+        xd = json.load(open(xd_path, encoding="utf-8"))
+        check(xd.get("rtl_digest") == rtl_digest, "cross_device.json was built from a different RTL snapshot")
+        tools.add(("vivado", xd.get("vivado_ver"), xd.get("vivado_build")))
+        man["cross_device"] = dict(part=xd.get("part"), variants=len(xd.get("rows", [])),
+                                   rtl_digest=xd.get("rtl_digest"))
+
     # ---- tool versions: one version / build everywhere
     vers = {(v, b) for _, v, b in tools}
     check(len(vers) == 1 and None not in next(iter(vers)), "tool banners are not identical across steps: %s" % sorted(tools, key=str))

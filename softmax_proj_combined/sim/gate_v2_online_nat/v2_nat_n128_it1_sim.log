@@ -1,14 +1,16 @@
-# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xsim.bat snap_gate --nolog -tclbatch v2_nat_n128_it1.tcl -onfinish stop -testplusarg "STIM=v2_nat_n128_it1.stim" -testplusarg "OUT=v2_nat_n128_it1.out"
-# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_online_nat
+# cmd: E:\AMDDesignTools\2025.2\Vivado\bin\xsim.bat snap_gate --nolog -tclbatch v2_nat_n128_it1.tcl -onfinish stop -testplusarg "STIM=v2_nat_n128_it1.stim" -testplusarg "OUT=v2_nat_n128_it1.out"
+# cwd: E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\sim\gate_v2_online_nat
 
-****** xsim v2019.2 (64-bit)
-  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
-  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
-    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Mon Dec  7 15:37:50 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 
 source xsim.dir/snap_gate/xsim_script.tcl
 # xsim {snap_gate} -testplusarg STIM=v2_nat_n128_it1.stim -testplusarg OUT=v2_nat_n128_it1.out -autoloadwcfg -tclbatch {v2_nat_n128_it1.tcl} -onfinish stop
-Vivado Simulator 2019.2
 Time resolution is 1 ps
 source v2_nat_n128_it1.tcl
 ## open_saif v2_nat_n128_it1.saif
@@ -18,8 +20,8 @@ CYC mode=3 iters=1 len=128 cyc_min=284 cyc_max=284 per_min=285 per_max=285 cnt=1
 COVER sat_events=0 sat_cnt_port=0
 SUMMARY vectors=120 bad_vectors=0 elems=15360 bad_elems=0 acc_errs=0 r_errs=0 nr_fails=0 flag_errs=0 tlast_errs=0 proto_errs=0 top1_miss=0
 RESULT: PASS
-$finish called at time : 171237500 ps : File "D:/Agent_Projects/xyf_final_proj/softmax_proj_combined/tb/tb_softmax_top.v" Line 483
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:14 . Memory (MB): peak = 223.645 ; gain = 0.000
+$finish called at time : 171237500 ps : File "E:/AntigravityOutputs/rtl_projects/softmax_proj_combined/tb/tb_softmax_top.v" Line 483
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:05 . Memory (MB): peak = 227.941 ; gain = 0.000
 ## close_saif
 ## quit
-INFO: [Common 17-206] Exiting xsim at Mon Dec  7 11:38:15 2026...
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 15:37:58 2026...

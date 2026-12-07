@@ -1,9 +1,10 @@
-# cmd: D:\Applications\Xilinx\Vivado\2019.2\bin\xelab.bat --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl
-# cwd: D:\Agent_Projects\xyf_final_proj\softmax_proj_combined\sim\gate_v2_full
-Vivado Simulator 2019.2
-Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
-Running: D:/Applications/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl 
-Multi-threading is on. Using 14 slave threads.
+# cmd: E:\AMDDesignTools\2025.2\Vivado\bin\xelab.bat --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl
+# cwd: E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\sim\gate_v2_full
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: E:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe --nolog -timescale 1ns/1ps -L unisims_ver -L secureip -debug typical -s snap_gate tb_softmax_top glbl 
+Multi-threading is on. Using 18 slave threads.
 Starting static elaboration
 Pass Through NonSizing Optimizer
 Completed static elaboration
@@ -13,16 +14,16 @@ Time Resolution for simulation is 1ps
 Compiling module unisims_ver.LUT4
 Compiling module unisims_ver.x_lut3_mux8
 Compiling module unisims_ver.LUT3
-Compiling module unisims_ver.LUT6
 Compiling module unisims_ver.FDSE_default
 Compiling module unisims_ver.FDRE_default
 Compiling module unisims_ver.x_lut1_mux2
 Compiling module unisims_ver.LUT1
+Compiling module unisims_ver.LUT6
+Compiling module unisims_ver.LUT5
 Compiling module unisims_ver.RB18_INTERNAL_VLOG(DOA_REG=1,RDA...
 Compiling module unisims_ver.RAMB18E1(DOA_REG=1,INITP_00=256'...
-Compiling module unisims_ver.CARRY4
-Compiling module unisims_ver.LUT5
 Compiling module work.softmax_exp_lut
+Compiling module unisims_ver.CARRY4
 Compiling module unisims_ver.x_lut2_mux4
 Compiling module unisims_ver.LUT2
 Compiling module unisims_ver.SRL16E_default
@@ -40,11 +41,12 @@ Compiling module work.softmax_online_nat
 Compiling module unisims_ver.RAM32M
 Compiling module work.softmax_out_fifo
 Compiling module unisims_ver.RAM64M
-Compiling module unisims_ver.RAM64X1D
 Compiling module work.softmax_in_buf
 Compiling module work.softmax_max
+Compiling module unisims_ver.GND
+Compiling module unisims_ver.VCC
 Compiling module unisims_ver.DSP48E1(ACASCREG=2,ALUMODEREG=0,...
-Compiling module unisims_ver.DSP48E1(ALUMODEREG=0,CARRYINREG=...
+Compiling module unisims_ver.DSP48E1(ALUMODEREG=0,BCASCREG=0,...
 Compiling module work.softmax_mul25
 Compiling module work.softmax_recip
 Compiling module work.softmax_requant

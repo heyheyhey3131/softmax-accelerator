@@ -1,0 +1,38 @@
+run_all finished 2026-12-07 15:54:45
+failed steps: none
+steps run: 2 of 12 (partial run)
+
+===== sealed artifacts (sha256, taken after the last step; NOT a clean full run) =====
+4d4f0db4b32a6d394ddb3d613416fcce1c49aaeef9311c65ce44e7c7dfb845d6  report/report.md  (179065 bytes, mtime 2026-12-07 15:53:57)
+24f109f4e88251abdcb332f2076c8137219f96245b3b7d9906ea5e369f0d359d  report/report.docx  (1474500 bytes, mtime 2026-12-07 15:54:44)
+95a21bb3de8d77a2b19229bf1449e3a0896333ab55287b8a1fe15480ed1d03ff  results/report_values.json  (16792 bytes, mtime 2026-12-07 15:54:44)
+ffe7afe1060ddefeb5c2e7cdc44ccfddb31b00be279f8b321db165f0d2be89e4  results/manifest.json  (79328 bytes, mtime 2026-12-07 15:54:45)
+
+[run_all 15:53:57] limitations OK  (30s)  log: logs/run_all_limitations.log
+[run_all 15:54:45] report     OK  (48s)  log: logs/run_all_report.log
+
+===== limitations =====
+[limitations] -> results/limitations.md, adversarial_check.csv, pv_error.csv
+[top1_eval] N=8 uniform done
+[top1_eval] N=8 attn done
+[top1_eval] N=8 neartie done
+[top1_eval] N=64 uniform done
+[top1_eval] N=64 attn done
+[top1_eval] N=64 neartie done
+[top1_eval] N=128 uniform done
+[top1_eval] N=128 attn done
+[top1_eval] N=128 neartie done
+[top1_eval] N=256 uniform done
+[top1_eval] N=256 attn done
+[top1_eval] N=256 neartie done
+[top1_eval] scheme B: strict top-1 min 100.00%, MAX 1.0000 LSB, tie-broken rows 14962; scheme A MAX 1.0323 LSB; pre-rounding error of touched elements <= 0.00089 LSB -> results/top1_eval.md (OK)
+[bounds] 1/5 exhaustive 33,488,896 denominator scan...
+[bounds] 2/5 global analytical proofs over all 256^256 legal INT8 inputs...
+[bounds] 3/5 global EN_TOP1=1 proof & t1_n152 uniqueness theorem...
+[bounds] 4/5 independent axiom-level RTL check on sim/top_top1_*...
+[bounds] 5/5 N=8 uniform Q0.8 P99 information-theoretic lower bound...
+[bounds] ALL PROOFS & CHECKS PASSED (14.1s) -> results/formal_bounds.{json,md}
+
+===== report =====
+[report] E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\report\report.md (139645 chars) and E:\AntigravityOutputs\rtl_projects\softmax_proj_combined\report\report.docx written; 629 values filled
+[manifest] 56 source files, 24 variants, 25 SAIF workloads, 57 regression raw outputs, tool 2025.2 build 6299465 -> results/manifest.json (consistent)

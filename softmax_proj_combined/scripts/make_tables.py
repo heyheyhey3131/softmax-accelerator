@@ -41,9 +41,13 @@ PUBLISHED = [
 CPU_IMPLS = (("fp32", "CPU A) FP32 numpy"),
              ("fixed_fp32", "CPU B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR)"),
              ("golden_int", "CPU C) golden 整数(int64, PLA h=0.125, 4NR)"),
-             ("v2_dlut_int", "CPU D) v2 直查 LUT+2NR(int64)，与 v2_direct_seed2 同算法"),
-             ("v2_nat_int", "CPU E) v2 自然底单遍 online+2NR(int64)，与 v2_online_nat 同算法"),
-             ("v2_nat_int_it1", "CPU F) v2 自然底单遍 online+1NR(int64)，与 v2_online_nat 同算法"))
+             ("v2_dlut_int", "CPU D) v2 直查 LUT+2NR(numpy int64)，与 v2_direct_seed2 同算法"),
+             ("v2_nat_int", "CPU E) v2 自然底单遍 online+2NR(numpy int64)，与 v2_online_nat 同算法"),
+             ("v2_nat_int_it1", "CPU F) v2 自然底单遍 online+1NR(numpy int64)，与 v2_online_nat 同算法"),
+             ("c_fp32_o3", "CPU G) 原生 C (-O3) FP32 safe softmax"),
+             ("c_dlut_o3", "CPU H) 原生 C (-O3) v2 直查 LUT+2NR（全行 bit-exact）"),
+             ("c_nat_o3", "CPU I) 原生 C (-O3) v2 自然底单遍 online+2NR（全行 bit-exact）"),
+             ("c_nat_it1_o3", "CPU J) 原生 C (-O3) v2 自然底单遍 online+1NR（全行 bit-exact）"))
 
 
 def fnum(v, default=None):
@@ -279,8 +283,9 @@ def main():
                          "%.0f / %.0f" % (r_nat1["pj_op_total"], r_nat1["pj_op_dyn"]),
                          "%.2f / %.1f" % (r_nat1["gops_w_total"], r_nat1["gops_w_dyn"])])
     cmp_md.append("## 1. CPU 基线 vs 基线/v2 硬件设计（N=128）\n")
-    cmp_md.append("硬件行的功耗为各变体的向量无关估算值；CPU 行 B/C 是两遍 PLA 路线的软件，D 与 `v2_direct_seed2` 同算法，"
-                  "E/F 与 `v2_online_nat` 同算法（逐位一致）。跨算法的比值与同算法的比值在 5.5 的公平性说明中分开列出。\n")
+    cmp_md.append("硬件行的功耗为各变体的向量无关估算值；CPU 行 B/C 为两遍 PLA 路线的 Python/numpy 实现，D–F 为 v2 同算法 numpy 实现，"
+                  "G–J 为手工编写的原生 C（`-O3 -march=native` 编译）单线程实现且 H–J 全行与定点 golden 逐位一致。"
+                  "跨算法、同算法 numpy 与同算法原生 C 的吞吐及能效比值在 5.5 中分开列出。\n")
     cmp_md.append(md_table(["实现", "平台", "吞吐 Melem/s", "GOPS", "功耗 (W)", "pJ/op(总/动)", "GOPS/W(总/动)"], cmp_rows))
     cmp_md.append("## 2. 已发表工作（引自公开文献，工艺/位宽/功能范围不同，不可直接绝对值排序）\n")
     cmp_md.append(md_table(["作品", "工艺 / 平台", "频率", "资源 / 面积", "能效 / 效率", "精度"], PUBLISHED))
@@ -351,9 +356,10 @@ def main():
     if cpu_rows:
         fig, axs = plt.subplots(1, 2, figsize=(14.6, 4.6))
         bars = [("CPU FP32\n(numpy)", cpu_rows.get(("fp32", 128)), None, "#7f7f7f"),
-                ("CPU 两遍 PLA\n(FP32 复现)", cpu_rows.get(("fixed_fp32", 128)), None, "#a0a0a0"),
-                ("CPU v2 直查\n(同算法 int64)", cpu_rows.get(("v2_dlut_int", 128)), None, "#bcbd22"),
-                ("CPU 自然底 online\n(同算法 int64)", cpu_rows.get(("v2_nat_int", 128)), None, "#8c564b"),
+                ("CPU v2 直查\n(numpy int64)", cpu_rows.get(("v2_dlut_int", 128)), None, "#bcbd22"),
+                ("CPU 自然底\n(numpy int64)", cpu_rows.get(("v2_nat_int", 128)), None, "#8c564b"),
+                ("CPU 自然底\n(原生 C -O3)", cpu_rows.get(("c_nat_o3", 128)), None, "#9467bd"),
+                ("CPU v2 直查\n(原生 C -O3)", cpu_rows.get(("c_dlut_o3", 128)), None, "#1f77b4"),
                 ("基线 PLA\n(4NR)", None, r_pla, "#2ca02c"),
                 ("v2 直查 LUT\n(2NR)", None, r_dlut, "#17becf"),
                 ("v2 自然底\nOnline(2NR)", None, r_nat, "#e377c2"),

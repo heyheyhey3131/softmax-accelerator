@@ -1,0 +1,25 @@
+period_ns=5.0
+part=xc7k70tfbv676-1
+generics=EN_DIRECT_LUT=1 EN_ONLINE=2 USE_SEED_LUT=1 EN_MASK=1 EN_TOP1=1
+max_dsp=-1
+io_delay_ns=1.000
+wns_ns=1.290
+whs_ns=0.081
+wns_startpoint=g_exp.u_exp/g_dlut.u_dlut/d1_reg/CLKARDCLK
+wns_endpoint=acc_reg[24]/D
+wns_logic_levels=10
+wns_datapath_delay=3.553
+tns_failing_endpoints=0
+out_failing_endpoints=0
+int_failing_endpoints=0
+in2reg_failing_endpoints=0
+int_wns_ns=1.290
+int_startpoint=g_exp.u_exp/g_dlut.u_dlut/d1_reg/CLKARDCLK
+int_endpoint=acc_reg[24]/D
+int_logic_levels=10
+int_datapath_delay=3.553
+in2reg_wns_ns=2.255
+reg2out_wns_ns=1.522
+input_delay_ports=32
+input_delay_missing=0
+io_delay_applied=tcl_after_synth

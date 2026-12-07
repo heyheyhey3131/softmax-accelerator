@@ -15,16 +15,18 @@ baseline_cpu.py —— CPU 基线实测（与验收工作点 h=0.125 与 v2 直�
 输出：results/cpu_baseline.csv / .json / .md
 """
 import csv
+import ctypes
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
 
 import numpy as np
 
-from common import RES_DIR, md_table
+from common import MODEL_DIR, RES_DIR, VIVADO_BIN, md_table
 import golden_model as gm
 import golden_v2 as g2
 import softmax_ref as ref
@@ -142,6 +144,88 @@ def softmax_v2_nat_int_it1(q):
     return softmax_v2_nat_int(q, 1)
 
 
+# ------------------------------------------------------------------ Native C (-O3 -march=native) kernels
+def _find_gcc():
+    if os.environ.get("GCC_BIN") and os.path.exists(os.environ["GCC_BIN"]):
+        return os.environ["GCC_BIN"]
+    w = shutil.which("gcc")
+    if w:
+        return w
+    viv_root = os.path.dirname(os.path.dirname(VIVADO_BIN))
+    cands = [
+        os.path.join(viv_root, "tps", "mingw", "10.0.0", "win64.o", "nt", "bin", "gcc.exe"),
+        os.path.join(os.path.dirname(VIVADO_BIN), "tps", "mingw", "10.0.0", "win64.o", "nt", "bin", "gcc.exe"),
+        r"E:\AMDDesignTools\2025.2\tps\mingw\10.0.0\win64.o\nt\bin\gcc.exe",
+        r"C:\Program Files\CodeBlocks\MinGW\bin\gcc.exe",
+    ]
+    for c in cands:
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def load_c_kernels():
+    """Compile model/cpu_kernels.c with -O3 -march=native and return (lib, compiler_banner) or (None, None)."""
+    gcc = _find_gcc()
+    src = os.path.join(MODEL_DIR, "cpu_kernels.c")
+    if not gcc or not os.path.exists(src):
+        return None, None
+    ext = ".dll" if os.name == "nt" else ".so"
+    out = os.path.join(MODEL_DIR, "cpu_kernels" + ext)
+    ver_out = subprocess.check_output([gcc, "--version"], text=True, timeout=30).splitlines()[0].strip()
+    cmd = [gcc, "-O3", "-march=native", "-shared", "-o", out, src, "-lm"]
+    if os.name != "nt":
+        cmd.insert(3, "-fPIC")
+    subprocess.run(cmd, check=True, timeout=120)
+    lib = ctypes.CDLL(out)
+    u32p = ctypes.POINTER(ctypes.c_uint32)
+    i32p = ctypes.POINTER(ctypes.c_int32)
+    i8p = ctypes.POINTER(ctypes.c_int8)
+    u8p = ctypes.POINTER(ctypes.c_uint8)
+    fp = ctypes.POINTER(ctypes.c_float)
+    lib.c_fp32_softmax.argtypes = [fp, fp, ctypes.c_int, ctypes.c_int]
+    lib.c_v2_dlut_int.argtypes = [i8p, u8p, ctypes.c_int, ctypes.c_int, ctypes.c_int, u32p, u32p]
+    lib.c_v2_nat_int.argtypes = [i8p, u8p, ctypes.c_int, ctypes.c_int, ctypes.c_int, i32p, u32p, u32p]
+    return lib, ver_out + " (-O3 -march=native)"
+
+
+_C_EXP_LUT = np.array(g2.EXP_LUT + (0,) * (256 - g2.EXP_LUT_LEN), dtype=np.uint32)
+_C_SEED_LUT = np.array(g2.RECIP_SEED_LUT, dtype=np.uint32)
+_C_NAT_K = np.array(g2.NAT_K_LUT, dtype=np.int32)
+_C_NAT_M = np.array(g2.NAT_M20_LUT, dtype=np.uint32)
+
+
+def make_c_wrappers(lib, batch, n):
+    out_f = np.empty((batch, n), dtype=np.float32)
+    out_u = np.empty((batch, n), dtype=np.uint8)
+    p_exp = _C_EXP_LUT.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32))
+    p_seed = _C_SEED_LUT.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32))
+    p_nk = _C_NAT_K.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+    p_nm = _C_NAT_M.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32))
+
+    def c_fp32(xf):
+        lib.c_fp32_softmax(xf.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                           out_f.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), batch, n)
+        return out_f
+
+    def c_dlut(q):
+        lib.c_v2_dlut_int(q.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)),
+                          out_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), batch, n, 2, p_exp, p_seed)
+        return out_u
+
+    def c_nat2(q):
+        lib.c_v2_nat_int(q.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)),
+                         out_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), batch, n, 2, p_nk, p_nm, p_seed)
+        return out_u
+
+    def c_nat1(q):
+        lib.c_v2_nat_int(q.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)),
+                         out_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), batch, n, 1, p_nk, p_nm, p_seed)
+        return out_u
+
+    return c_fp32, c_dlut, c_nat2, c_nat1
+
+
 def measure_gemm(n=512, repeat=15):
     code = ("import numpy as np, time\n"
             "n=%d\n"
@@ -173,15 +257,17 @@ def bench(fn, arg):
 def main():
     os.makedirs(RES_DIR, exist_ok=True)
     rng = np.random.default_rng(20261201)
+    c_lib, c_compiler = load_c_kernels()
     info = dict(cpu=cpu_name(), logical_cpus=os.cpu_count(), python=sys.version.split()[0],
                 numpy=np.__version__, os=platform.platform(), repeat=REPEAT, total_elems=TOTAL_ELEMS,
-                threads="single process, single thread", aligned_h=H)
-    print("[baseline] CPU: %s | numpy %s | aligned h=%g" % (info["cpu"], info["numpy"], H))
+                threads="single process, single thread", aligned_h=H, c_compiler=(c_compiler or "none"))
+    print("[baseline] CPU: %s | numpy %s | C: %s | aligned h=%g" %
+          (info["cpu"], info["numpy"], info["c_compiler"], H))
     rows = []
     for n in N_LIST:
         bsz = TOTAL_ELEMS // n
-        q = rng.integers(-128, 128, (bsz, n)).astype(np.int8)
-        xf = q.astype(np.float32) * np.float32(0.125)
+        q = np.ascontiguousarray(rng.integers(-128, 128, (bsz, n)).astype(np.int8))
+        xf = np.ascontiguousarray(q.astype(np.float32) * np.float32(0.125))
         gi = softmax_golden_int(q)
         v2i = softmax_v2_dlut_int(q)
         nat2 = softmax_v2_nat_int(q)
@@ -195,12 +281,28 @@ def main():
         fx = softmax_fixed_fp32(q)
         err_fx = float(np.abs(fx.astype(np.float64) / 256 - pf).max())
         dif_fx = int(np.abs(fx.astype(np.int64) - gi.astype(np.int64)).max())
-        for name, fn, arg in (("fp32", softmax_fp32, xf),
-                              ("fixed_fp32", softmax_fixed_fp32, q),
-                              ("golden_int", softmax_golden_int, q),
-                              ("v2_dlut_int", softmax_v2_dlut_int, q),
-                              ("v2_nat_int", softmax_v2_nat_int, q),
-                              ("v2_nat_int_it1", softmax_v2_nat_int_it1, q)):
+        bench_list = [
+            ("fp32", softmax_fp32, xf),
+            ("fixed_fp32", softmax_fixed_fp32, q),
+            ("golden_int", softmax_golden_int, q),
+            ("v2_dlut_int", softmax_v2_dlut_int, q),
+            ("v2_nat_int", softmax_v2_nat_int, q),
+            ("v2_nat_int_it1", softmax_v2_nat_int_it1, q),
+        ]
+        if c_lib is not None:
+            c_fp32, c_dlut, c_nat2, c_nat1 = make_c_wrappers(c_lib, bsz, n)
+            # Bit-exact verification across ALL bsz rows!
+            assert np.array_equal(c_dlut(q), v2i), "C c_v2_dlut_int mismatch vs golden_v2!"
+            assert np.array_equal(c_nat2(q), nat2), "C c_v2_nat_int(2NR) mismatch vs golden_v2!"
+            assert np.array_equal(c_nat1(q), nat1), "C c_v2_nat_int(1NR) mismatch vs golden_v2!"
+            assert float(np.abs(c_fp32(xf) - pf).max()) < 1e-5, "C c_fp32_softmax mismatch vs numpy!"
+            bench_list += [
+                ("c_fp32_o3", c_fp32, xf),
+                ("c_dlut_o3", c_dlut, q),
+                ("c_nat_o3", c_nat2, q),
+                ("c_nat_it1_o3", c_nat1, q),
+            ]
+        for name, fn, arg in bench_list:
             t, t_med, t_max = bench(fn, arg)
             elems = bsz * n
             rows.append(dict(impl=name, n=n, batch=bsz, seconds=t, seconds_median=t_med,
@@ -210,7 +312,7 @@ def main():
                              melem_max=elems / t / 1e6,
                              max_abs_err_vs_fp32=(err_fx if name == "fixed_fp32" else ""),
                              max_lsb_diff_vs_golden=(dif_fx if name == "fixed_fp32" else "")))
-            print("[baseline] %-11s N=%3d batch=%6d : %8.2f Melem/s (median %.2f, slowest %.2f)" %
+            print("[baseline] %-14s N=%3d batch=%6d : %8.2f Melem/s (median %.2f, slowest %.2f)" %
                   (name, n, bsz, elems / t / 1e6, elems / t_med / 1e6, elems / t_max / 1e6))
     with open(os.path.join(RES_DIR, "cpu_baseline.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -225,16 +327,20 @@ def main():
         "fp32": "A) FP32 numpy",
         "fixed_fp32": "B) 两遍 PLA 定点算法的 FP32 复现(h=0.125, 4NR)",
         "golden_int": "C) golden 整数(int64, PLA h=0.125, 4NR)",
-        "v2_dlut_int": "D) v2 直查 LUT+2 步 NR(int64)，与 v2_direct_seed2 同算法",
-        "v2_nat_int": "E) v2 自然底单遍 online+2 步 NR(int64)，与 v2_online_nat 同算法",
-        "v2_nat_int_it1": "F) v2 自然底单遍 online+1 步 NR(int64)，与 v2_online_nat 同算法",
+        "v2_dlut_int": "D) v2 直查 LUT+2 步 NR(numpy int64)",
+        "v2_nat_int": "E) v2 自然底单遍 online+2 步 NR(numpy int64)",
+        "v2_nat_int_it1": "F) v2 自然底单遍 online+1 步 NR(numpy int64)",
+        "c_fp32_o3": "G) 原生 C (-O3 -march=native) FP32 safe softmax",
+        "c_dlut_o3": "H) 原生 C (-O3 -march=native) v2 直查 LUT+2 步 NR（全行 bit-exact）",
+        "c_nat_o3": "I) 原生 C (-O3 -march=native) v2 自然底单遍 online+2 步 NR（全行 bit-exact）",
+        "c_nat_it1_o3": "J) 原生 C (-O3 -march=native) v2 自然底单遍 online+1 步 NR（全行 bit-exact）",
     }
     md = ["# CPU 基线实测（自动生成：scripts/baseline_cpu.py）\n",
-          "- CPU：%s（%d 逻辑核）；Python %s，numpy %s；%s" %
-          (info["cpu"], info["logical_cpus"], info["python"], info["numpy"], info["os"]),
-          "- 口径：单进程单线程；每次约 2^20 元素批量；重复 %d 次。B/C 为两遍 PLA 路线（`h=0.125, iters=4`）的软件；"
-          "D 与硬件 `v2_direct_seed2` 同算法，E/F 与硬件 `v2_online_nat` 同算法（行间向量化、行内按到达顺序逐元素"
-          "累加并移位重归一）；B–F 均在抽样行上与对应 golden 逐位核对。"
+          "- CPU：%s（%d 逻辑核）；Python %s，numpy %s；C 编译器：%s；%s" %
+          (info["cpu"], info["logical_cpus"], info["python"], info["numpy"], info["c_compiler"], info["os"]),
+          "- 口径：单进程单线程；每次约 2^20 元素批量；重复 %d 次。A–F 为 Python/numpy 基线；"
+          "G–J 为手工编写的原生 C（`model/cpu_kernels.c`，`-O3 -march=native` 编译）单线程实现，"
+          "H–J 全部 2^20 元素均与对应定点 golden 逐位核对一致（0 误差），消除 Python/numpy 解释器开销对吞吐对照的干扰。"
           "表中同时给出最快、中位与最慢吞吐，避免单点抖动误导对比。\n" % REPEAT,
           md_table(["实现", "N", "batch", "最快 Melem/s", "中位 Melem/s", "最慢 Melem/s", "ns/elem(最快)", "kvec/s"],
                    [[name_cn[r["impl"]], r["n"], r["batch"], "%.2f" % r["melem_max"],

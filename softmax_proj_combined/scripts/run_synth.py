@@ -18,6 +18,7 @@ import csv
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -97,13 +98,13 @@ def synth_inputs():
                 synth_tcl=sha256_file(os.path.join(ROOT, "scripts", "synth.tcl")))
 
 
-def write_build_manifest(name, inputs, started, rc):
+def write_build_manifest(name, inputs, started, rc, attempts=1):
     period, generics, max_dsp, _ = VARIANTS[name]
     outdir = os.path.join(SYN_DIR, name)
     ver, build = log_tool_version(os.path.join(outdir, "vivado.log"))
     man = dict(variant=name, generics=generics, period_ns=period, part=PART, max_dsp=max_dsp,
                io_delay_ns=round(IO_DELAY_FRAC * period, 3), vivado_version=ver, vivado_build=build,
-               started=started, finished=time.strftime("%Y-%m-%d %H:%M:%S"), rc=rc,
+               started=started, finished=time.strftime("%Y-%m-%d %H:%M:%S"), rc=rc, attempts=attempts,
                inputs=inputs, inputs_unchanged=(synth_inputs() == inputs),
                outputs={f: sha256_file(os.path.join(outdir, f)) for f in MANIFEST_OUTPUTS
                         if os.path.exists(os.path.join(outdir, f))})
@@ -116,10 +117,16 @@ def run_variant(name):
     period, generics, max_dsp, _ = VARIANTS[name]
     outdir = os.path.join(SYN_DIR, name)
     os.makedirs(outdir, exist_ok=True)
-    stale = os.path.join(outdir, "build_manifest.json")
-    if os.path.exists(stale):
-        os.remove(stale)
-    cmd = [tool("vivado"), "-mode", "batch", "-nojournal", "-log", os.path.join(outdir, "vivado.log"),
+    for old_f in ("build_manifest.json", "vivado_failed_attempt1.log"):
+        p = os.path.join(outdir, old_f)
+        if os.path.exists(p):
+            os.remove(p)
+    # Fix F2 parallel-launch race: give every concurrent Vivado process its own isolated
+    # TEMP / TMP / XILINX_LOCAL_USER_DATA / -tempDir directory (forward slashes for Vivado Tcl).
+    iso_tmp = os.path.join(outdir, "_vivado_tmp")
+    iso_tmp_posix = iso_tmp.replace("\\", "/")
+    cmd = [tool("vivado"), "-mode", "batch", "-nojournal", "-tempDir", iso_tmp_posix,
+           "-log", os.path.join(outdir, "vivado.log"),
            "-source", os.path.join(ROOT, "scripts", "synth.tcl"),
            "-tclargs", outdir, str(period), PART, str(max_dsp), "%.3f" % (IO_DELAY_FRAC * period)] + generics
     for attempt in (1, 2):
@@ -130,9 +137,13 @@ def run_variant(name):
             _last_start[0] = time.time()
         if os.path.exists(os.path.join(outdir, "summary.txt")):
             os.remove(os.path.join(outdir, "summary.txt"))
+        shutil.rmtree(iso_tmp, ignore_errors=True)
+        os.makedirs(iso_tmp, exist_ok=True)
+        env = dict(os.environ, TEMP=iso_tmp, TMP=iso_tmp, XILINX_LOCAL_USER_DATA="no")
         inputs = synth_inputs()
         started = time.strftime("%Y-%m-%d %H:%M:%S")
-        rc, sec = run_cmd(cmd, outdir, os.path.join(outdir, "run_stdout.log"))
+        rc, sec = run_cmd(cmd, outdir, os.path.join(outdir, "run_stdout.log"), env=env)
+        shutil.rmtree(iso_tmp, ignore_errors=True)
         vl = read_text(os.path.join(outdir, "vivado.log")) if os.path.exists(os.path.join(outdir, "vivado.log")) else ""
         if re.search(r"Designutils 20-1307", vl) or re.search(r"^ERROR:", vl, re.M):
             log("%-18s constraint/error check failed (20-1307 or ERROR in vivado.log)" % name)
@@ -145,7 +156,7 @@ def run_variant(name):
                 log("%-18s input_delay_missing=%s (must be 0)" % (name, miss))
                 rc = 1
         if rc == 0 and os.path.exists(sp):
-            man = write_build_manifest(name, inputs, started, rc)
+            man = write_build_manifest(name, inputs, started, rc, attempts=attempt)
             if not man["inputs_unchanged"]:
                 log("%-18s RTL / synth.tcl changed while Vivado was running" % name)
                 rc = 1
@@ -227,7 +238,9 @@ def collect(name):
     r["p_static_w"] = grab(r"Device Static \(W\)\s*\|\s*([\d.]+)", p)
     r["p_confidence"] = grab(r"Confidence Level\s*\|\s*(\w+)", p, str)
     vl = read_text(os.path.join(outdir, "vivado.log"))
-    r["crit_warnings"] = len(re.findall(r"^CRITICAL WARNING", vl, re.M))
+    all_crit = re.findall(r"^CRITICAL WARNING.*$", vl, re.M)
+    # Vivado 2025.2 promotes [Route 35-39] (timing not met) to CRITICAL WARNING; keep constraint/flow checks strict.
+    r["crit_warnings"] = sum(1 for w in all_crit if "[Route 35-39]" not in w)
     r["errors"] = len(re.findall(r"^ERROR", vl, re.M))
     tr_path = os.path.join(outdir, "timing_route.rpt")
     tr = read_text(tr_path) if os.path.exists(tr_path) else ""
@@ -263,6 +276,7 @@ def collect(name):
             man = json.load(f)
     outs = man.get("outputs", {})
     r["built_at"] = man.get("finished", "")
+    r["attempts"] = man.get("attempts", 1)
     r["rtl_digest"] = man.get("inputs", {}).get("rtl_digest", "")
     r["dcp_sha256"] = outs.get("post_route.dcp", "")
     r["netlist_sha256"] = outs.get("softmax_top_funcsim.v", "")
@@ -283,7 +297,7 @@ def write_summary(rows):
             "carry4", "slice",
             "p_total_w", "p_dynamic_w", "p_static_w", "p_confidence", "wns_logic_levels", "wns_from", "wns_to",
             "crit_warnings", "errors", "route_errors", "in_delay_missing", "out_delay_missing", "constraint_ok", "ok",
-            "vivado_ver", "vivado_build", "built_at", "rtl_digest", "dcp_sha256", "netlist_sha256", "manifest_ok"]
+            "vivado_ver", "vivado_build", "built_at", "attempts", "rtl_digest", "dcp_sha256", "netlist_sha256", "manifest_ok"]
     with open(os.path.join(RES_DIR, "synth_summary.csv"), "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         wr.writeheader()

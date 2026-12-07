@@ -20,7 +20,13 @@
   3. 与自然底 online 同算法的 CPU 软件基线；固化 `pla_h0p125` 的同负载 SAIF；
   4. 同批证据清单（`syn/*/build_manifest.json`、`results/manifest.json`）与最终日志中的文档哈希。
 
-精度结论的边界：`MAX ≤ 1 LSB`、并列感知 top-1、P99 等都是已测集合（回归 + 扫描 + 定向对抗行）上的结论，不是对全部合法输入的证明；`P99 ≤ 0.5 LSB` 建议目标在 `N=8 uniform` 上未达到。组员姓名、学号与逐人贡献需由组员本人填写 `report/members.json`。
+- **终审收敛升级（关闭原“剩余诚实边界”全部可工程收敛项）**：
+  1. `scripts/verify_bounds.py`：完成全 33,488,896 分母穷举 + 凸包极值定理与 Q.20 上界解析证明，将 `PLA h=0.125 + 4NR`、`v2 Direct 95-LUT + 2NR`、`v2 自然底 Online + 2NR/1NR` 以及 `EN_TOP1=1` 的 `MAX ≤ 1.000 LSB` 与 top-1 从“已测样本”升级为**覆盖全部 `256^256` 合法 INT8 输入空间的数学定理**；同步给出 Direct `1NR` 合法反例（`1.0049 LSB`）、`t1_n152_forced_floor` 唯一解定理、不依赖 `golden_top1.py` 的独立 FP64 公理 RTL 核验，以及 `N=8 uniform` P99 等于理想 `FP64→Q0.8` 饱和下界（硬件额外 P99 = `0.0000 LSB`）的定量证明；
+  2. `model/cpu_kernels.c` + `scripts/baseline_cpu.py`：新增 `gcc -O3 -march=native` 编译的原生 C 单线程基线（全部 2^20 元素 bit-exact），消除 Python/numpy 解释器开销边界；
+  3. `rtl/softmax_recip.v` 种子 ROM 重定时（0 额外拍显著提升 200 MHz WNS）+ `rtl/softmax_top.v` 专用低扇出 `s_axis_tready` 输出寄存器 + `scripts/run_synth.py` 进程级 `_vivado_tmp` / `XILINX_LOCAL_USER_DATA=no` 隔离彻底根治 F2（全量 24 变体 0 次重试）；
+  4. `scripts/cross_device_check.py`：同批 Vivado 下完成第二颗器件 Kintex-7 `xc7k70tfbv676-1` 跨器件复跑，并与历史 Vivado 2019.2 / Zynq-7020 `xc7z020clg400-1` 形成三方跨版本/跨器件实测对照。
+
+仅剩客观条件与人工项：无物理 FPGA 板卡故功耗为 Vivado 门级 SAIF 估算、CPU 功耗按标称 PBP 假设；可选加分项（RMSNorm / 多路并行 PE / GPU / ASIC 后端）未做；组员姓名、学号与逐人贡献需由组员本人填写 `report/members.json` 后提交。
 
 ---
 
@@ -28,10 +34,9 @@
 
 - **操作系统**：Windows（PowerShell / CMD）
 - **Python 3.12+**：`numpy`、`matplotlib`、`python-docx`
-- **Vivado**（含 `xsim` 与综合/实现工具链）：默认在 `D:\Applications\Xilinx\Vivado\2019.2\bin` 查找，可用环境变量 `VIVADO_BIN` 覆盖。版本号与 build 号由脚本从 `vivado -version` 与各工具日志头读取并写入结果文件；回归、综合、功耗三处版本不一致时 `build_report.py` / `make_manifest.py` 会报错
-- **目标器件**：默认 `xc7z020clg400-1`，可用 `FPGA_PART` 覆盖
-
-本工程只在一台 Windows 机器、一个 Vivado 版本和一个器件上跑过；换机器或器件后请以新生成的 `results/manifest.json` 为准。
+- **MinGW `gcc`**（用于 `-O3 -march=native` 编译 `model/cpu_kernels.c`，自动搜索 PATH 与 Vivado 内置 `tps/mingw`）
+- **Vivado**（含 `xsim` 与综合/实现工具链）：自动检测 `D:\Applications\Xilinx\Vivado\2019.2\bin` 与 `E:\AMDDesignTools\2025.2\Vivado\bin`，可用环境变量 `VIVADO_BIN` 覆盖。版本号与 build 号由脚本从 `vivado -version` 与各工具日志头读取并写入结果文件
+- **目标器件**：Vivado 2025.2 默认 `xc7a100tcsg324-1`（可用 `FPGA_PART` 覆盖），跨器件复跑默认 `xc7k70tfbv676-1`（可用 `XDEV_PART` 覆盖）
 
 ---
 
@@ -40,8 +45,9 @@
 在 `softmax_proj_combined/` 目录下运行（随机种子基值固定为 `20261201`）：
 
 ```powershell
-# 一键全流程，11 步：回归 → 全变体综合实现 → 门级 SAIF 功耗 → whatif → CPU 基线 → 扫参 → online 评估
-#                    → 边界/O=PV/严格 top-1 评估 → 表格 → 图 → 报告 + 证据清单
+# 一键全流程，12 步：回归 → 主器件全变体综合实现 → 跨器件 Kintex-7 复跑 → 门级 SAIF 功耗
+#                    → whatif → CPU 基线（含原生 C -O3）→ 扫参 → online 评估
+#                    → 边界/O=PV/严格 top-1/全域解析上界证明 → 表格 → 图 → 报告 + 证据清单
 .\run_all.bat
 # 或等价命令：
 python scripts/run_all.py

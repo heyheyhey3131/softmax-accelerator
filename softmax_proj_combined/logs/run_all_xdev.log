@@ -1,0 +1,16 @@
+[xdev 15:15:30] Running 7 variants on xc7k70tfbv676-1 (28 nm Kintex-7 `-1`) with Vivado 2025.2 (SW Build 6299465)
+[xdev 15:16:58] full               on xc7k70tfbv676-1 rc=0 in 87s
+[xdev 15:17:12] v2_direct_seed2    on xc7k70tfbv676-1 rc=0 in 87s
+[xdev 15:17:35] full_p4p0          on xc7k70tfbv676-1 rc=0 in 95s
+[xdev 15:18:32] v2_direct_p4p0     on xc7k70tfbv676-1 rc=0 in 95s
+[xdev 15:18:50] v2_online_nat      on xc7k70tfbv676-1 rc=0 in 98s
+[xdev 15:19:12] v2_online_nat_top1 on xc7k70tfbv676-1 rc=0 in 96s
+[xdev 15:20:03] v2_full_mask_top1  on xc7k70tfbv676-1 rc=0 in 91s
+[xdev 15:20:04] full               xc7k70tfbv676-1 T=5.0ns WNS=+1.476 INT_WNS=+1.476 LUT=677 FF=613 DSP=3 MET
+[xdev 15:20:04] full_p4p0          xc7k70tfbv676-1 T=4.0ns WNS=+0.791 INT_WNS=+0.841 LUT=692 FF=613 DSP=3 MET
+[xdev 15:20:04] v2_direct_seed2    xc7k70tfbv676-1 T=5.0ns WNS=+1.323 INT_WNS=+1.323 LUT=442 FF=294 DSP=2 MET
+[xdev 15:20:04] v2_direct_p4p0     xc7k70tfbv676-1 T=4.0ns WNS=+0.550 INT_WNS=+0.550 LUT=483 FF=318 DSP=2 MET
+[xdev 15:20:04] v2_online_nat      xc7k70tfbv676-1 T=5.0ns WNS=+1.287 INT_WNS=+1.287 LUT=558 FF=437 DSP=2 MET
+[xdev 15:20:04] v2_online_nat_top1 xc7k70tfbv676-1 T=5.0ns WNS=+1.539 INT_WNS=+1.664 LUT=707 FF=507 DSP=2 MET
+[xdev 15:20:04] v2_full_mask_top1  xc7k70tfbv676-1 T=5.0ns WNS=+1.290 INT_WNS=+1.290 LUT=1082 FF=856 DSP=3 MET
+[xdev 15:20:04] ALL CROSS-DEVICE CHECKS PASSED -> results/cross_device.{csv,json,md}
